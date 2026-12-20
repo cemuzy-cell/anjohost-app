@@ -157,7 +157,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-background lg:grid lg:grid-cols-[248px_1fr]">
       <aside className="hidden border-r border-sidebar-border bg-sidebar lg:flex lg:flex-col">
         <div className="flex items-center gap-3 px-5 py-6">
-          <SuhLogo className="h-8" />
           <AppWordmark />
         </div>
         <div className="px-4">
@@ -216,7 +215,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen flex-col pb-20 lg:pb-0">
         <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-background/85 px-4 py-3 backdrop-blur lg:hidden">
           <div className="flex items-center gap-2.5">
-            <SuhLogo className="h-7" />
             <AppWordmark />
           </div>
           <div className="flex items-center gap-2">

@@ -22,7 +22,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen">
       <header className="bg-ink text-ink-foreground">
         <div className="mx-auto flex max-w-7xl items-center gap-6 px-6 py-3">
-          <img src={logo.url} alt="Anjo Host" className="object-contain h-10" />
+          <span className="font-display text-lg font-semibold tracking-tight text-[#D3A85B]">Proprietário</span>
           <nav className="flex gap-1">
             <Link to="/proprietario/painel" className={link} activeProps={active}>Meu imóvel</Link>
             {access?.isStaff && <Link to="/proprietario/master" className={link} activeProps={active}>{access?.isAdmin ? "Master" : "Equipe"}</Link>}

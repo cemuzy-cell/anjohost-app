@@ -44,7 +44,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col md:flex-row">
       <aside className="print:hidden bg-sidebar md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 flex flex-col">
         <div className="flex items-center justify-between p-5">
-          <Logo className="h-10" />
+          <span className="font-display text-lg font-semibold tracking-tight text-primary">Equipe e RH</span>
           <button onClick={signOut} className="md:hidden text-sidebar-foreground/70" aria-label="Sair">
             <LogOut className="h-5 w-5" />
           </button>

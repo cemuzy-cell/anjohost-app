@@ -171,8 +171,8 @@ function LeadsPage() {
   return (
     <div className="flex min-h-screen">
       <aside className="hidden w-64 shrink-0 flex-col bg-sidebar p-5 text-sidebar-foreground md:flex">
-        <img src={logo} alt="Anjo Host" className="object-contain w-28" />
-        <p className="mt-2 text-xs uppercase tracking-[0.2em] text-sidebar-foreground/50">CRM de captação</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/50">Módulo</p>
+        <p className="mt-1 font-display text-lg font-semibold text-primary">CRM de Captação</p>
         <nav className="mt-8 space-y-1">
           {[{ value: "todos" as const, label: "Todos os leads" }, ...TIPOS].map((t) => (
             <button

@@ -65,9 +65,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex h-screen overflow-hidden bg-background">
       <aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex">
         <div className="px-5 pt-5 pb-4">
-          <img src={logo.url} alt="Anjo Host" className="object-contain h-10 w-auto" />
-          <p className="mt-3 font-display text-sm font-semibold tracking-wide text-primary">
-            Anjo Host Atendimento
+          <p className="font-display text-sm font-semibold tracking-wide text-primary">
+            Atendimento
           </p>
         </div>
         <nav className="scrollbar-thin flex-1 space-y-5 overflow-y-auto px-3 py-2">
@@ -161,7 +160,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile channel bar */}
         <div className="scrollbar-thin flex items-center gap-1 overflow-x-auto border-b bg-sidebar px-2 py-2 md:hidden">
-          <img src={logo.url} alt="Anjo Host" className="object-contain mr-2 h-7 w-auto" />
           {CHANNELS.filter((c) => c.id !== "guesty_outros").map((c) => (
             <Link
               key={c.id}

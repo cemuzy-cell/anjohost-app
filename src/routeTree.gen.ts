@@ -15,8 +15,10 @@ import { Route as ComissoesRouteRouteImport } from './routes/comissoes/route'
 import { Route as CrmRouteRouteImport } from './routes/crm/route'
 import { Route as InventarioRouteRouteImport } from './routes/inventario/route'
 import { Route as LimpezasRouteRouteImport } from './routes/limpezas/route'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as OperacaoRouteRouteImport } from './routes/operacao/route'
 import { Route as ProprietarioRouteRouteImport } from './routes/proprietario/route'
+import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as ReservasRouteRouteImport } from './routes/reservas/route'
 import { Route as RhRouteRouteImport } from './routes/rh/route'
 import { Route as AtendimentoIndexRouteImport } from './routes/atendimento/index'
@@ -166,6 +168,11 @@ const LimpezasRouteRoute = LimpezasRouteRouteImport.update({
   path: '/limpezas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OperacaoRouteRoute = OperacaoRouteRouteImport.update({
   id: '/operacao',
   path: '/operacao',
@@ -174,6 +181,11 @@ const OperacaoRouteRoute = OperacaoRouteRouteImport.update({
 const ProprietarioRouteRoute = ProprietarioRouteRouteImport.update({
   id: '/proprietario',
   path: '/proprietario',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
+  id: '/redefinir-senha',
+  path: '/redefinir-senha',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReservasRouteRoute = ReservasRouteRouteImport.update({
@@ -844,6 +856,8 @@ export interface FileRoutesByFullPath {
   '/proprietario': typeof ProprietarioRouteRouteWithChildren
   '/reservas': typeof ReservasRouteRouteWithChildren
   '/rh': typeof RhRouteRouteWithChildren
+  '/login': typeof LoginRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
   '/atendimento/auth': typeof AtendimentoAuthRoute
   '/atendimento/reset-password': typeof AtendimentoResetPasswordRoute
   '/comissoes/auth': typeof ComissoesAuthRoute
@@ -956,6 +970,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/reservas': typeof ReservasAppIndexRoute
+  '/login': typeof LoginRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
   '/atendimento': typeof AtendimentoIndexRoute
   '/comissoes': typeof ComissoesIndexRoute
   '/crm': typeof CrmIndexRoute
@@ -1075,6 +1091,8 @@ export interface FileRoutesById {
   '/proprietario': typeof ProprietarioRouteRouteWithChildren
   '/reservas': typeof ReservasRouteRouteWithChildren
   '/rh': typeof RhRouteRouteWithChildren
+  '/login': typeof LoginRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
   '/atendimento/_authenticated': typeof AtendimentoAuthenticatedRouteRouteWithChildren
   '/comissoes/_authenticated': typeof ComissoesAuthenticatedRouteRouteWithChildren
   '/crm/_authenticated': typeof CrmAuthenticatedRouteRouteWithChildren
@@ -1205,6 +1223,8 @@ export interface FileRouteTypes {
     | '/proprietario'
     | '/reservas'
     | '/rh'
+    | '/login'
+    | '/redefinir-senha'
     | '/atendimento/auth'
     | '/atendimento/reset-password'
     | '/comissoes/auth'
@@ -1317,6 +1337,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/reservas'
+    | '/login'
+    | '/redefinir-senha'
     | '/atendimento'
     | '/comissoes'
     | '/crm'
@@ -1435,6 +1457,8 @@ export interface FileRouteTypes {
     | '/proprietario'
     | '/reservas'
     | '/rh'
+    | '/login'
+    | '/redefinir-senha'
     | '/atendimento/_authenticated'
     | '/comissoes/_authenticated'
     | '/crm/_authenticated'
@@ -1564,6 +1588,8 @@ export interface RootRouteChildren {
   ProprietarioRouteRoute: typeof ProprietarioRouteRouteWithChildren
   ReservasRouteRoute: typeof ReservasRouteRouteWithChildren
   RhRouteRoute: typeof RhRouteRouteWithChildren
+  LoginRoute: typeof LoginRoute
+  RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   ApiCrmPublicLeadsCalculadoraRoute: typeof ApiCrmPublicLeadsCalculadoraRoute
   ApiProprietarioPublicCleaningReportRoute: typeof ApiProprietarioPublicCleaningReportRoute
   ApiReservasChannexWebhookRoute: typeof ApiReservasChannexWebhookRoute
@@ -1623,6 +1649,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LimpezasRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/operacao': {
       id: '/operacao'
       path: '/operacao'
@@ -1635,6 +1668,13 @@ declare module '@tanstack/react-router' {
       path: '/proprietario'
       fullPath: '/proprietario'
       preLoaderRoute: typeof ProprietarioRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/redefinir-senha': {
+      id: '/redefinir-senha'
+      path: '/redefinir-senha'
+      fullPath: '/redefinir-senha'
+      preLoaderRoute: typeof RedefinirSenhaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reservas': {
@@ -2901,6 +2941,8 @@ const rootRouteChildren: RootRouteChildren = {
   ProprietarioRouteRoute: ProprietarioRouteRouteWithChildren,
   ReservasRouteRoute: ReservasRouteRouteWithChildren,
   RhRouteRoute: RhRouteRouteWithChildren,
+  LoginRoute: LoginRoute,
+  RedefinirSenhaRoute: RedefinirSenhaRoute,
   ApiCrmPublicLeadsCalculadoraRoute: ApiCrmPublicLeadsCalculadoraRoute,
   ApiProprietarioPublicCleaningReportRoute:
     ApiProprietarioPublicCleaningReportRoute,

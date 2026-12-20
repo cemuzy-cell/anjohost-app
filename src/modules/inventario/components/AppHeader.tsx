@@ -11,7 +11,7 @@ export function AppHeader({ children }: { children?: React.ReactNode }) {
     <header className="sticky top-0 z-20 bg-ink text-ink-foreground">
       <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
         <Link to="/inventario" className="shrink-0">
-          <img src={logo} alt="Anjo Host" className="object-contain h-10 w-auto" />
+          <span className="font-display text-lg font-semibold tracking-tight text-[#D3A85B]">Inventário</span>
         </Link>
         <nav className="flex gap-1 text-sm">
           <Link to="/inventario" activeOptions={{ exact: true }} className="rounded-lg px-3 py-2 text-ink-muted hover:text-brand" activeProps={{ className: "text-brand font-semibold" }}>

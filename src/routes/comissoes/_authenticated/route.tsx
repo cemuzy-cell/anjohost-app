@@ -37,8 +37,7 @@ function Layout() {
       <header className="border-b bg-sidebar/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
           <Link to="/comissoes/painel" className="flex items-center gap-2">
-            <img src={logo.url} alt="Anjo Host" className="object-contain h-9 w-9 rounded-md" />
-            <span className="font-semibold">Anjo Host <span className="text-primary">Commission</span></span>
+            <span className="font-display text-lg font-semibold tracking-tight text-primary">Comissões</span>
           </Link>
           <nav className="flex flex-wrap gap-1 md:ml-6">
             <Link to="/comissoes/painel" className={link} activeProps={active}>Minhas comissões</Link>

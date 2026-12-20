@@ -169,10 +169,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const brand = (
     <Link to="/limpezas/painel" onClick={() => setOpen(false)} className="flex items-center gap-2.5">
-      <img src={logo} alt="Anjo Host" className="object-contain h-10 w-auto" />
       <div className="leading-none">
-        <div className="font-display text-lg font-bold text-wine">Anjo Host</div>
-        <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Gestão de limpezas</div>
+        <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Módulo</div>
+        <div className="mt-1 font-display text-lg font-semibold text-wine">Limpezas</div>
       </div>
     </Link>
   );
