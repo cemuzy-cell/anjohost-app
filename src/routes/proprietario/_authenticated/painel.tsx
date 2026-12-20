@@ -490,7 +490,7 @@ function Precificador({ propertyId, neighborhood, month, occ }: { propertyId: st
   return (
     <section className="mt-8 rounded-xl border bg-card p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="flex items-center gap-3 font-semibold"><span className="font-display text-lg text-primary">Precificador</span><span className="text-sm text-muted-foreground">ocupação do mercado</span></h3>
+        <h3 className="flex items-center gap-3 font-semibold"><span className="font-display text-lg text-primary">AnjoPrice</span><span className="text-sm text-muted-foreground">ocupação do mercado</span></h3>
         <p className="text-xs text-muted-foreground">Fonte: PriceLabs (anúncios Airbnb da região)</p>
       </div>
       <div className="mt-4 grid grid-cols-3 gap-3">

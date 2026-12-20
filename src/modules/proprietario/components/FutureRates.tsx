@@ -12,7 +12,7 @@ export function FutureRates({ propertyId, month }: { propertyId: string; month: 
   return (
     <section aria-label="Diárias futuras" className="mt-8 border-y py-6">
       <div className="flex items-center justify-between gap-3">
-        <div><p className="text-xs font-semibold uppercase tracking-wide text-primary">Precificador · preços futuros</p><h3 className="mt-1 text-xl font-semibold">Diárias por canal</h3></div>
+        <div><p className="text-xs font-semibold uppercase tracking-wide text-primary">AnjoPrice · preços futuros</p><h3 className="mt-1 text-xl font-semibold">Diárias por canal</h3></div>
         <Button variant="outline" size="icon" aria-label="Atualizar diárias" title="Atualizar diárias" disabled={q.isFetching} onClick={() => q.refetch()}><RefreshCw className={q.isFetching ? "animate-spin motion-reduce:animate-none" : ""} /></Button>
       </div>
       <p className="mt-2 max-w-3xl text-sm text-muted-foreground">Diária de hospedagem calculada com os acréscimos cadastrados no PMS, sem adicionar limpeza ou taxas extras. Não é repasse líquido: a comissão do canal e a administração não foram descontadas. Promoções, planos tarifários e descontos podem mudar o preço final anunciado no Airbnb e Booking.</p>

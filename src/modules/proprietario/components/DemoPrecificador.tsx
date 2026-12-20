@@ -19,9 +19,9 @@ export function DemoPrecificador({ property, month, occupied }: { property: Demo
   const city = rows.reduce((s, r) => s + r.city, 0) / days;
   const mine = occupied.size / days * 100;
   const current = rows.find(r => r.day === selected);
-  return <section aria-label="Precificador demonstrativo" className="mt-8 border-t pt-6">
+  return <section aria-label="AnjoPrice demonstrativo" className="mt-8 border-t pt-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h3 className="flex flex-wrap items-center gap-3"><span className="font-display text-lg text-primary">Precificador</span><span className="text-sm text-muted-foreground">Ocupação do mercado</span></h3>
+      <h3 className="flex flex-wrap items-center gap-3"><span className="font-display text-lg text-primary">AnjoPrice</span><span className="text-sm text-muted-foreground">Ocupação do mercado</span></h3>
       <span className="text-xs font-medium text-muted-foreground">Dados simulados · Não são dados reais da PriceLabs</span>
     </div>
     <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
