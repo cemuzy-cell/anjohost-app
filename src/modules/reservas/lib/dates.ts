@@ -10,9 +10,9 @@ export function parseKey(k: string): Date {
   return new Date(Date.UTC(y, m - 1, d));
 }
 
+/** Hoje no horario de Brasilia (vale no navegador e no servidor). */
 export function todayKey(): string {
-  const now = new Date();
-  return toKey(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
 
 export function addDays(k: string, n: number): string {

@@ -1,6 +1,17 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase as typedClient } from "@/integrations/supabase/client";
 import { addDays, range, weekday } from "./dates";
+import { channexEnqueue } from "./channex.functions";
+
+/** Avisa a Channex do que mudou (so imoveis conectados; erros aparecem no indicador de sincronizacao). */
+export function notifyChannex(listings: Listing[], ids: string[], from: string, to: string, reason: string) {
+  const connected = ids.filter((id) => listings.find((l) => l.id === id)?.channex_rate_plan_id);
+  if (!connected.length || to < from) return Promise.resolve(null);
+  return channexEnqueue({ data: { listingIds: connected, from, to, reason } }).catch((e: unknown) => ({
+    ok: false as const,
+    error: e instanceof Error ? e.message : String(e),
+  }));
+}
 
 // As tabelas do modulo Reservas ainda nao estao nos tipos gerados; usamos o cliente sem tipos.
 export const db = typedClient as unknown as SupabaseClient;
@@ -15,6 +26,7 @@ export type Listing = {
   active: boolean;
   sort_order: number;
   channex_room_type_id: string | null;
+  channex_rate_plan_id: string | null;
 };
 
 export type Rate = {
@@ -67,7 +79,7 @@ export function translate(msg: string): string {
 export async function loadListings(): Promise<Listing[]> {
   const { data, error } = await db
     .from("ch_listings")
-    .select("id,name,short_name,base_price,min_stay,max_guests,active,sort_order,channex_room_type_id")
+    .select("id,name,short_name,base_price,min_stay,max_guests,active,sort_order,channex_room_type_id,channex_rate_plan_id")
     .eq("active", true)
     .order("sort_order")
     .order("name");
@@ -135,6 +147,7 @@ export async function applyPricing(input: PricingInput, current: Map<string, Rat
       const { error } = await db.from("ch_rates").delete().eq("listing_id", id).in("date", days);
       fail(error);
     }
+    void notifyChannex(listings, input.listingIds, days[0]!, days[days.length - 1]!, "preco");
     return days.length * input.listingIds.length;
   }
 
@@ -163,6 +176,7 @@ export async function applyPricing(input: PricingInput, current: Map<string, Rat
     const { error } = await db.from("ch_rates").upsert(rows.slice(i, i + 500), { onConflict: "listing_id,date" });
     fail(error);
   }
+  void notifyChannex(listings, input.listingIds, days[0]!, days[days.length - 1]!, "preco");
   return rows.length;
 }
 

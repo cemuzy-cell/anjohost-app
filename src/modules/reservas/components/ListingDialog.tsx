@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Listing } from "../lib/db";
 import { archiveListing, saveListing } from "../lib/db";
+import { channexConnect } from "../lib/channex.functions";
 
 type Props = {
   listing: Partial<Listing> | null;
@@ -34,6 +35,22 @@ export function ListingDialog({ listing, onClose, onSaved }: Props) {
       onClose();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível salvar.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function connect() {
+    if (!f.id) return;
+    setBusy(true);
+    try {
+      const r = await channexConnect({ data: { listingId: f.id, appUrl: window.location.origin } });
+      if (!r.ok) throw new Error(r.error);
+      toast.success("Imóvel conectado à Channex e preços enviados");
+      onSaved();
+      onClose();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível conectar.");
     } finally {
       setBusy(false);
     }
@@ -84,6 +101,21 @@ export function ListingDialog({ listing, onClose, onSaved }: Props) {
               <Input type="number" min={1} value={f.max_guests ?? ""} onChange={(e) => setF({ ...f, max_guests: e.target.value ? Number(e.target.value) : null })} />
             </div>
           </div>
+          {f.id && (
+            <div className="rounded-xl border border-border bg-secondary/50 p-3 text-sm">
+              {f.channex_rate_plan_id ? (
+                <p className="text-foreground">
+                  <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-[#4F7A73]" />
+                  Conectado à Channex. Preços, mínimos e datas fechadas vão para os canais automaticamente.
+                </p>
+              ) : (
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-muted-foreground">Ainda não conectado aos canais (Airbnb, Booking, Decolar).</p>
+                  <Button size="sm" variant="outline" onClick={connect} disabled={busy}>Conectar à Channex</Button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
         <DialogFooter className="gap-2 sm:justify-between">
           {f.id ? (

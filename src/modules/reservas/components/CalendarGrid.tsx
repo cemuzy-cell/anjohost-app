@@ -102,7 +102,10 @@ export function CalendarGrid({ listings, days, rates, bookings, onSelect, onBook
                 style={{ width: NAME_W, minWidth: NAME_W }}
                 title="Editar imóvel"
               >
-                <span className="truncate text-sm font-semibold text-foreground">{l.short_name || l.name}</span>
+                <span className="flex items-center gap-1.5 truncate text-sm font-semibold text-foreground">
+                  {l.channex_rate_plan_id && <span className="h-2 w-2 shrink-0 rounded-full bg-[#4F7A73]" title="Conectado à Channex" />}
+                  <span className="truncate">{l.short_name || l.name}</span>
+                </span>
                 <span className="text-[11px] text-muted-foreground">
                   base R$ {Number(l.base_price).toLocaleString("pt-BR")} · mín {l.min_stay}n
                 </span>

@@ -111,6 +111,7 @@ import { Route as RhAuthenticatedMinhaSenhaRouteImport } from './routes/rh/_auth
 import { Route as RhAuthenticatedPainelRouteImport } from './routes/rh/_authenticated/painel'
 import { Route as ApiCrmPublicLeadsCalculadoraRouteImport } from './routes/api/crm/public/leads-calculadora'
 import { Route as ApiProprietarioPublicCleaningReportRouteImport } from './routes/api/proprietario/public/cleaning-report'
+import { Route as ApiReservasChannexWebhookRouteImport } from './routes/api/reservas/channex/webhook'
 import { Route as AtendimentoAuthenticatedInboxChannelRouteImport } from './routes/atendimento/_authenticated/inbox.$channel'
 import { Route as LimpezasAuthenticatedApartamentosIdRouteImport } from './routes/limpezas/_authenticated/apartamentos.$id'
 import { Route as LimpezasAuthenticatedChamadosIndexRouteImport } from './routes/limpezas/_authenticated/chamados.index'
@@ -690,6 +691,12 @@ const ApiProprietarioPublicCleaningReportRoute =
     path: '/api/proprietario/public/cleaning-report',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiReservasChannexWebhookRoute =
+  ApiReservasChannexWebhookRouteImport.update({
+    id: '/api/reservas/channex/webhook',
+    path: '/api/reservas/channex/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AtendimentoAuthenticatedInboxChannelRoute =
   AtendimentoAuthenticatedInboxChannelRouteImport.update({
     id: '/inbox/$channel',
@@ -921,6 +928,7 @@ export interface FileRoutesByFullPath {
   '/reservas/': typeof ReservasAppIndexRoute
   '/api/crm/public/leads-calculadora': typeof ApiCrmPublicLeadsCalculadoraRoute
   '/api/proprietario/public/cleaning-report': typeof ApiProprietarioPublicCleaningReportRoute
+  '/api/reservas/channex/webhook': typeof ApiReservasChannexWebhookRoute
   '/atendimento/inbox/$channel': typeof AtendimentoAuthenticatedInboxChannelRouteWithChildren
   '/limpezas/apartamentos/$id': typeof LimpezasAuthenticatedApartamentosIdRoute
   '/limpezas/chamados/$id': typeof LimpezasAuthenticatedChamadosIdRoute
@@ -1031,6 +1039,7 @@ export interface FileRoutesByTo {
   '/limpezas/cadastro': typeof LimpezasCadastroIndexRoute
   '/api/crm/public/leads-calculadora': typeof ApiCrmPublicLeadsCalculadoraRoute
   '/api/proprietario/public/cleaning-report': typeof ApiProprietarioPublicCleaningReportRoute
+  '/api/reservas/channex/webhook': typeof ApiReservasChannexWebhookRoute
   '/limpezas/apartamentos/$id': typeof LimpezasAuthenticatedApartamentosIdRoute
   '/limpezas/chamados/$id': typeof LimpezasAuthenticatedChamadosIdRoute
   '/limpezas/cursos/$id': typeof LimpezasAuthenticatedCursosIdRoute
@@ -1158,6 +1167,7 @@ export interface FileRoutesById {
   '/reservas/_app/': typeof ReservasAppIndexRoute
   '/api/crm/public/leads-calculadora': typeof ApiCrmPublicLeadsCalculadoraRoute
   '/api/proprietario/public/cleaning-report': typeof ApiProprietarioPublicCleaningReportRoute
+  '/api/reservas/channex/webhook': typeof ApiReservasChannexWebhookRoute
   '/atendimento/_authenticated/inbox/$channel': typeof AtendimentoAuthenticatedInboxChannelRouteWithChildren
   '/limpezas/_authenticated/apartamentos/$id': typeof LimpezasAuthenticatedApartamentosIdRoute
   '/limpezas/_authenticated/chamados/$id': typeof LimpezasAuthenticatedChamadosIdRoute
@@ -1279,6 +1289,7 @@ export interface FileRouteTypes {
     | '/reservas/'
     | '/api/crm/public/leads-calculadora'
     | '/api/proprietario/public/cleaning-report'
+    | '/api/reservas/channex/webhook'
     | '/atendimento/inbox/$channel'
     | '/limpezas/apartamentos/$id'
     | '/limpezas/chamados/$id'
@@ -1389,6 +1400,7 @@ export interface FileRouteTypes {
     | '/limpezas/cadastro'
     | '/api/crm/public/leads-calculadora'
     | '/api/proprietario/public/cleaning-report'
+    | '/api/reservas/channex/webhook'
     | '/limpezas/apartamentos/$id'
     | '/limpezas/chamados/$id'
     | '/limpezas/cursos/$id'
@@ -1515,6 +1527,7 @@ export interface FileRouteTypes {
     | '/reservas/_app/'
     | '/api/crm/public/leads-calculadora'
     | '/api/proprietario/public/cleaning-report'
+    | '/api/reservas/channex/webhook'
     | '/atendimento/_authenticated/inbox/$channel'
     | '/limpezas/_authenticated/apartamentos/$id'
     | '/limpezas/_authenticated/chamados/$id'
@@ -1553,6 +1566,7 @@ export interface RootRouteChildren {
   RhRouteRoute: typeof RhRouteRouteWithChildren
   ApiCrmPublicLeadsCalculadoraRoute: typeof ApiCrmPublicLeadsCalculadoraRoute
   ApiProprietarioPublicCleaningReportRoute: typeof ApiProprietarioPublicCleaningReportRoute
+  ApiReservasChannexWebhookRoute: typeof ApiReservasChannexWebhookRoute
   ApiCrmPublicV1LeadsRoute: typeof ApiCrmPublicV1LeadsRoute
   ApiInventarioPublicV1VistoriasRoute: typeof ApiInventarioPublicV1VistoriasRoute
   ApiOperacaoPublicFotoIdRoute: typeof ApiOperacaoPublicFotoIdRoute
@@ -2281,6 +2295,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiProprietarioPublicCleaningReportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/reservas/channex/webhook': {
+      id: '/api/reservas/channex/webhook'
+      path: '/api/reservas/channex/webhook'
+      fullPath: '/api/reservas/channex/webhook'
+      preLoaderRoute: typeof ApiReservasChannexWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/atendimento/_authenticated/inbox/$channel': {
       id: '/atendimento/_authenticated/inbox/$channel'
       path: '/inbox/$channel'
@@ -2883,6 +2904,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCrmPublicLeadsCalculadoraRoute: ApiCrmPublicLeadsCalculadoraRoute,
   ApiProprietarioPublicCleaningReportRoute:
     ApiProprietarioPublicCleaningReportRoute,
+  ApiReservasChannexWebhookRoute: ApiReservasChannexWebhookRoute,
   ApiCrmPublicV1LeadsRoute: ApiCrmPublicV1LeadsRoute,
   ApiInventarioPublicV1VistoriasRoute: ApiInventarioPublicV1VistoriasRoute,
   ApiOperacaoPublicFotoIdRoute: ApiOperacaoPublicFotoIdRoute,

@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { CalendarDays, ChevronLeft, ChevronRight, Plus, RefreshCw, Tag } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, CloudDownload, CloudUpload, Plus, RefreshCw, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CalendarGrid, type Selection } from "@/modules/reservas/components/CalendarGrid";
 import { PricingPanel } from "@/modules/reservas/components/PricingPanel";
 import { BookingDialog, type BookingDraft } from "@/modules/reservas/components/BookingDialog";
 import { ListingDialog } from "@/modules/reservas/components/ListingDialog";
-import { CHANNELS, loadListings, loadWindow, type Booking, type Listing, type Rate } from "@/modules/reservas/lib/db";
+import { CHANNELS, db, loadListings, loadWindow, type Booking, type Listing, type Rate } from "@/modules/reservas/lib/db";
+import { channexFullSync, channexProcessQueue, channexPullBookings } from "@/modules/reservas/lib/channex.functions";
 import { addDays, brl, monthTitle, range, todayKey } from "@/modules/reservas/lib/dates";
 
 export const Route = createFileRoute("/reservas/_app/")({
@@ -29,6 +30,45 @@ function ReservasPage() {
   const [listingDraft, setListingDraft] = useState<Partial<Listing> | null>(null);
 
   const days = useMemo(() => range(start, span), [start, span]);
+  const [sync, setSync] = useState<{ pending: number; errors: number; last: string | null; busy: string | null }>({
+    pending: 0,
+    errors: 0,
+    last: null,
+    busy: null,
+  });
+  const connected = listings.some((l) => l.channex_rate_plan_id);
+
+  const loadSync = useCallback(async () => {
+    const [p, e, l] = await Promise.all([
+      db.from("ch_sync_queue").select("id", { count: "exact", head: true }).eq("status", "pendente"),
+      db.from("ch_sync_queue").select("id", { count: "exact", head: true }).eq("status", "erro"),
+      db.from("ch_sync_log").select("created_at,kind,error,warnings").order("created_at", { ascending: false }).limit(1),
+    ]);
+    const last = (l.data?.[0] as { created_at: string } | undefined)?.created_at ?? null;
+    setSync((s) => ({ ...s, pending: p.count ?? 0, errors: e.count ?? 0, last }));
+  }, []);
+
+  async function runSync(kind: "push" | "full" | "pull", silent = false) {
+    setSync((s) => ({ ...s, busy: kind }));
+    try {
+      const fn = kind === "push" ? channexProcessQueue : kind === "full" ? channexFullSync : channexPullBookings;
+      const r = await fn();
+      if (!r.ok) throw new Error(r.error);
+      const res = r.result as Record<string, number | string | null>;
+      if (!silent) {
+        if (kind === "pull") toast.success(`${res["saved"] ?? 0} reserva(s) recebida(s)${res["conflicts"] ? ` · ${res["conflicts"]} com conflito` : ""}`);
+        else if (kind === "full") toast.success(`Sincronização completa enviada (${res["listings"]} imóvel/is)`);
+        else toast.success(res["sent"] ? "Alterações enviadas à Channex" : "Nada pendente");
+        if (res["warnings"]) toast.warning(`A Channex devolveu avisos: ${String(res["warnings"]).slice(0, 180)}`);
+      }
+      if (kind === "pull" && res["saved"]) await reload();
+    } catch (e) {
+      if (!silent) toast.error(e instanceof Error ? e.message : "Falha na sincronização.");
+    } finally {
+      setSync((s) => ({ ...s, busy: null }));
+      void loadSync();
+    }
+  }
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -47,6 +87,17 @@ function ReservasPage() {
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  // ao abrir: busca reservas novas dos canais (1 chamada para todos os imoveis)
+  const pulledOnce = useMemo(() => ({ done: false }), []);
+  useEffect(() => {
+    void loadSync();
+    if (connected && !pulledOnce.done) {
+      pulledOnce.done = true;
+      void runSync("pull", true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [connected]);
 
   // indicadores do periodo visivel
   const stats = useMemo(() => {
@@ -122,6 +173,32 @@ function ReservasPage() {
         </div>
       </header>
 
+      {connected && (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+          <div className="text-sm">
+            <span className="font-semibold text-foreground">Channex</span>
+            <span className="ml-2 text-muted-foreground">
+              {sync.pending ? `${sync.pending} alteração(ões) na fila` : "tudo enviado"}
+              {sync.errors ? ` · ${sync.errors} com erro` : ""}
+              {sync.last ? ` · último envio ${new Date(sync.last).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}` : ""}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" disabled={!!sync.busy} onClick={() => void runSync("pull")}>
+              <CloudDownload className="h-4 w-4" /> {sync.busy === "pull" ? "Buscando…" : "Buscar reservas"}
+            </Button>
+            <Button size="sm" variant="outline" disabled={!!sync.busy} onClick={() => void runSync("push")}>
+              <CloudUpload className="h-4 w-4" /> {sync.busy === "push" ? "Enviando…" : "Enviar pendentes"}
+            </Button>
+            <Button size="sm" variant="ghost" disabled={!!sync.busy} onClick={() => {
+              if (window.confirm("Enviar 500 dias de preços e disponibilidade de todos os imóveis? Use no máximo 1 vez por dia.")) void runSync("full");
+            }}>
+              {sync.busy === "full" ? "Sincronizando…" : "Sincronização completa"}
+            </Button>
+          </div>
+        </section>
+      )}
+
       <section className="grid gap-3 sm:grid-cols-3">
         {[
           ["Ocupação no período", `${stats.occupancy}%`],
@@ -159,7 +236,10 @@ function ReservasPage() {
         listings={listings}
         rates={rates}
         onClose={() => setSelection(null)}
-        onSaved={() => void reload()}
+        onSaved={() => {
+          void reload();
+          setTimeout(() => void loadSync(), 4000);
+        }}
         onNewBooking={(s) => {
           setSelection(null);
           setBookingDraft({ listing_id: s.listingId, check_in: s.from, check_out: addDays(s.to, 1), channel: "direto" });

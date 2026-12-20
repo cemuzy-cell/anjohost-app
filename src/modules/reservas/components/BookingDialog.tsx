@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { Booking, Listing, Rate } from "../lib/db";
-import { CHANNELS, quote, saveBooking } from "../lib/db";
+import { CHANNELS, notifyChannex, quote, saveBooking } from "../lib/db";
 import { addDays, brl } from "../lib/dates";
 
 export type BookingDraft = Partial<Booking> & { listing_id: string; check_in: string; check_out: string };
@@ -48,6 +48,11 @@ export function BookingDialog({ draft, listings, rates, onClose, onSaved }: Prop
     setBusy(true);
     try {
       await saveBooking({ ...f, guest_name: f.guest_name.trim(), total, status: status ?? f.status ?? "confirmada" });
+      // disponibilidade mudou: avisa a Channex nas datas antigas e novas
+      const from = [f.check_in, draft?.check_in].filter(Boolean).sort()[0]!;
+      const to = addDays([f.check_out, draft?.check_out].filter(Boolean).sort().reverse()[0]!, -1);
+      const ids = [...new Set([f.listing_id, draft?.listing_id].filter(Boolean) as string[])];
+      void notifyChannex(listings, ids, from, to, "reserva");
       toast.success(status === "cancelada" ? "Reserva cancelada" : f.id ? "Reserva atualizada" : "Reserva criada");
       onSaved();
       onClose();
