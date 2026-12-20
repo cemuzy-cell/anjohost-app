@@ -4,6 +4,7 @@ Um só app com todos os módulos da operação:
 
 | Módulo | Caminho |
 |---|---|
+| Reservas | `/reservas` |
 | Limpezas | `/limpezas` |
 | CRM de Captação | `/crm` |
 | Inventário | `/inventario` |
