@@ -50,11 +50,26 @@ export function BookingDialog({ draft, listings, rates, onClose, onSaved }: Prop
       await saveBooking({ ...f, guest_name: f.guest_name.trim(), total, status: status ?? f.status ?? "confirmada" });
       // disponibilidade mudou: avisa a Channex nas datas antigas e novas
       // reserva nova: so as datas dela; alteracao: datas antigas e novas (e o imovel antigo, se mudou)
+      // so as noites afetadas: as da reserva nova e, se foi alterada, as antigas (sem os dias do meio)
       const old = f.id ? draft : null;
-      const from = [f.check_in, old?.check_in].filter(Boolean).sort()[0]!;
-      const to = addDays([f.check_out, old?.check_out].filter(Boolean).sort().reverse()[0]!, -1);
-      const ids = [...new Set([f.listing_id, old?.listing_id].filter(Boolean) as string[])];
-      void notifyChannex(listings, ids.map((listingId) => ({ listingId, from, to, fields: ["availability"] })), "reserva");
+      const noites = new Map<string, Set<string>>();
+      const marcar = (listingId: string | undefined, de: string | undefined, ate: string | undefined) => {
+        if (!listingId || !de || !ate) return;
+        const s = noites.get(listingId) ?? new Set<string>();
+        for (let d = de; d < ate; d = addDays(d, 1)) s.add(d);
+        noites.set(listingId, s);
+      };
+      marcar(f.listing_id, f.check_in, f.check_out);
+      if (old) marcar(old.listing_id, old.check_in, old.check_out);
+      const faixas: { listingId: string; from: string; to: string; fields: ["availability"] }[] = [];
+      for (const [listingId, s] of noites) {
+        for (const d of [...s].sort()) {
+          const ult = faixas[faixas.length - 1];
+          if (ult && ult.listingId === listingId && addDays(ult.to, 1) === d) ult.to = d;
+          else faixas.push({ listingId, from: d, to: d, fields: ["availability"] });
+        }
+      }
+      void notifyChannex(listings, faixas, "reserva");
       toast.success(status === "cancelada" ? "Reserva cancelada" : f.id ? "Reserva atualizada" : "Reserva criada");
       onSaved();
       onClose();
