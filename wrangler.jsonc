@@ -1,4 +1,12 @@
 {
   "name": "anjohost-app",
-  "compatibility_flags": ["nodejs_compat"]
+  "compatibility_flags": ["nodejs_compat"],
+  // valores publicos; chaves secretas ficam como Secret no painel do Cloudflare
+  "vars": {
+    "SUPABASE_URL": "https://psneiavobxqmgbettszj.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_NuJ8pR21ghepEBbKA-rDYg_RwAzn5pm",
+    "APP_URL": "https://anjohost-app.cemuzy.workers.dev",
+    "CHANNEX_BASE_URL": "https://staging.channex.io/api/v1"
+  },
+  "keep_vars": true
 }
