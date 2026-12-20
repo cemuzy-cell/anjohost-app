@@ -1,0 +1,60 @@
+-- Funcoes de negocio (RPC) dos apps originais.
+-- O codigo destas funcoes vive nos bancos antigos do Lovable Cloud e precisa ser copiado de la.
+-- Assinaturas conforme os tipos gerados:
+
+-- [limpezas] assign_company_cleaning: { Args: { _cleaner?: string; _cleaning: string } Returns: undefined }
+-- [limpezas] can_access_media: { Args: { _name: string; _write: boolean } Returns: boolean }
+-- [limpezas] can_read_team_member: { Args: { _user: string }; Returns: boolean }
+-- [limpezas] can_see_apartment: { Args: { _apt: string }; Returns: boolean }
+-- [limpezas] can_see_cleaning: { Args: { _cleaning: string }; Returns: boolean }
+-- [limpezas] can_see_course: { Args: { _c: string }; Returns: boolean }
+-- [limpezas] can_see_ticket: { Args: { _t: string }; Returns: boolean }
+-- [limpezas] cleaning_types: { Args: never; Returns: string[] }
+-- [limpezas] client_update_apartment_sync: { Args: { _apt: string; _guesty: string; _ical: string; _stays: string } Returns: undefined }
+-- [limpezas] is_company_operator: { Args: { _company: string }; Returns: boolean }
+-- [limpezas] my_company_id: { Args: never; Returns: string }
+-- [limpezas] refresh_cleaner_clearance: { Args: { _uid: string }; Returns: boolean }
+-- [limpezas] request_cleaning: { Args: { _apt: string _date: string _notes: string _time: string _type: string } Returns: string }
+-- [limpezas] reset_cleaner_contract: { Args: { _uid: string }; Returns: undefined }
+-- [limpezas] review_professional: { Args: { _app: string; _approve: boolean } Returns: undefined }
+-- [limpezas] set_cleaner_clearance: { Args: { _cleared: boolean; _uid: string } Returns: undefined }
+-- [limpezas] submit_course_quiz: { Args: { _answers: Json; _course: string } Returns: Json }
+-- [crm] can_manage_leads: { Args: { _user_id: string }; Returns: boolean }
+-- [crm] crm_leads_por_telefone: { Args: { _telefone: string } Returns: { atualizado_em: string criado_em: string etapa: Database["public"]["Enums"]["lead_etapa"] id: string origem: string proprietario: string responsavel: string tipo: Database["public"]["Enums"]["lead_tipo"] }[] }
+-- [crm] crm_registrar_lead_externo: { Args: { _atendente: string _bairro: string _email: string _nome: string _observacoes: string _origem: string _telefone: string _tipo: Database["public"]["Enums"]["lead_tipo"] } Returns: { criado: boolean id: string }[] }
+-- [crm] get_anuncio_modalidade: { Args: { _id: string }; Returns: string }
+-- [crm] get_anuncio_publico: { Args: { _id: string } Returns: { area: number bairro: string banheiros: number caracteristicas: string condominio: number contato_whatsapp: string descricao: string endereco: string fotos: string[] id: string iptu: number link: string quartos: number rendimento_mensal: number suites: number tipo_i
+-- [crm] get_anuncio_video_paths: { Args: never Returns: { path: string }[] }
+-- [crm] get_anuncio_videos: { Args: { _id: string } Returns: { videos: string[] }[] }
+-- [crm] is_team: { Args: { _user_id: string }; Returns: boolean }
+-- [crm] lead_phone_key: { Args: { _telefone: string }; Returns: string }
+-- [crm] list_anuncios_precos_mensais: { Args: { _id?: string } Returns: { id: string modalidade: string valores_mensais: number[] }[] }
+-- [crm] list_anuncios_publicos: { Args: never Returns: { area: number bairro: string capa: string cidade: string condicao: string estado: string id: string modalidade: string quartos: number rendimento_mensal: number tipo_imovel: string titulo: string valor: number }[] }
+-- [crm] list_team_names: { Args: never Returns: { id: string nome: string }[] }
+-- [rh] is_manager_of: { Args: { _employee: string; _manager: string } Returns: boolean }
+-- [rh] is_staff: { Args: { _u: string }; Returns: boolean }
+-- [rh] owns_record: { Args: { _rec: string; _u: string }; Returns: boolean }
+-- [proprietario] book_appointment_slot: { Args: { _property: string; _slot: string; _subject: string } Returns: undefined }
+-- [proprietario] can_access_property: { Args: { _pid: string }; Returns: boolean }
+-- [proprietario] cancel_appointment_booking: { Args: { _slot: string } Returns: undefined }
+-- [proprietario] is_finance: { Args: { _uid: string }; Returns: boolean }
+-- [proprietario] is_property_owner: { Args: { _pid: string; _uid: string } Returns: boolean }
+-- [proprietario] is_staff: { Args: { _uid: string }; Returns: boolean }
+-- [comissoes] group_monthly_totals: { Args: { _month: string } Returns: { entries: number pending: number rule_id: string rule_name: string total: number }[] }
+-- [comissoes] is_validator: { Args: { _user_id: string }; Returns: boolean }
+-- [operacao] is_manager: { Args: { _user_id: string }; Returns: boolean }
+-- [operacao] is_staff: { Args: { _user_id: string }; Returns: boolean }
+-- [operacao] touch_last_seen: { Args: never; Returns: undefined }
+-- [atendimento] apply_message_status: { Args: { p_error: string p_external_id: string p_status: string p_ts: string } Returns: boolean }
+-- [atendimento] claim_conversation: { Args: { p_id: string }; Returns: undefined }
+-- [atendimento] ingest_message: { Args: { p_body: string p_channel: Database["public"]["Enums"]["channel"] p_contact_name: string p_contact_phone: string p_conv_external_id: string p_created_at: string p_direction: string p_mark_unread?: boolean p_media_id: string p_media_type: string p_msg_external_id: string p_sender_name: strin
+-- [atendimento] is_approved: { Args: { _user_id: string }; Returns: boolean }
+-- [atendimento] is_demo: { Args: { _user_id: string }; Returns: boolean }
+-- [atendimento] is_master: { Args: { _user_id: string }; Returns: boolean }
+-- [atendimento] mark_conversation_read: { Args: { p_id: string }; Returns: undefined }
+-- [atendimento] record_outbound_image: { Args: { p_body: string p_conversation_id: string p_error: string p_external_id: string p_media_id: string p_mime: string p_name: string p_sender_name: string p_sent_by: string p_status: string } Returns: string }
+-- [atendimento] record_outbound_message: { Args: { p_body: string p_conversation_id: string p_error: string p_external_id: string p_sender_name: string p_sent_by: string p_status: string } Returns: string }
+-- [atendimento] release_conversation: { Args: { p_id: string }; Returns: undefined }
+-- [atendimento] set_conversation_status: { Args: { p_id: string; p_status: string } Returns: undefined }
+-- [atendimento] set_message_media: { Args: { p_external_id: string p_media_id: string p_mime: string p_name: string } Returns: boolean }
+-- [atendimento] transfer_conversation: { Args: { p_id: string; p_user: string } Returns: undefined }
