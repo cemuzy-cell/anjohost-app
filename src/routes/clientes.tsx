@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Cobranca } from "@/components/Cobranca";
 import { BlocosPicker, Painel, Vazio } from "@/components/Painel";
 import { BLOCOS, PLANOS, blocoLabel, carregarAcesso, listarClientes, sb, trocarCliente, type Cliente } from "@/lib/access";
 import { convidarPessoa } from "@/lib/acessos.functions";
@@ -24,8 +26,10 @@ export const Route = createFileRoute("/clientes")({
   component: ClientesPage,
 });
 
+const MENSAL_PADRAO: Partial<Record<Cliente["plano"], number>> = { essencial: 100, operacao: 200 };
+
 type Form = Omit<Cliente, "id" | "created_at"> & { id?: string; adminNome: string; adminEmail: string };
-const NOVO: Form = { nome: "", documento: "", email: "", telefone: "", cidade: "", plano: "operacao", blocos: ["operacao", "comercial", "gestao", "financeiro"], ativo: true, observacoes: "", adminNome: "", adminEmail: "" };
+const NOVO: Form = { nome: "", documento: "", email: "", telefone: "", cidade: "", plano: "operacao", blocos: ["operacao", "comercial", "gestao", "financeiro"], ativo: true, observacoes: "", mensalidade: 200, dia_vencimento: 10, adminNome: "", adminEmail: "" };
 
 function ClientesPage() {
   const [clientes, setClientes] = useState<Cliente[] | null>(null);
@@ -61,7 +65,7 @@ function ClientesPage() {
     setSalvando(true);
     try {
       const { adminNome, adminEmail, id, ...dados } = form;
-      const linha = { ...dados, nome: dados.nome.trim(), documento: dados.documento || null, email: dados.email || null, telefone: dados.telefone || null, cidade: dados.cidade || null, observacoes: dados.observacoes || null };
+      const linha = { ...dados, mensalidade: Number(dados.mensalidade) || 0, dia_vencimento: Math.min(28, Math.max(1, Number(dados.dia_vencimento) || 10)), nome: dados.nome.trim(), documento: dados.documento || null, email: dados.email || null, telefone: dados.telefone || null, cidade: dados.cidade || null, observacoes: dados.observacoes || null };
       let clienteId = id;
       if (id) {
         const { error } = await sb.from("ah_clientes").update(linha).eq("id", id);
@@ -92,6 +96,15 @@ function ClientesPage() {
       subtitulo={clientes ? `${ativos} cliente(s) ativo(s) · cada cliente vê só os próprios dados` : "Carregando…"}
       acoes={<Button onClick={() => setForm({ ...NOVO })} className="gap-2"><Plus className="h-4 w-4" /> Novo cliente</Button>}
     >
+      <Tabs defaultValue="clientes">
+      <TabsList className="mb-5">
+        <TabsTrigger value="clientes">Clientes</TabsTrigger>
+        <TabsTrigger value="cobranca">Cobrança</TabsTrigger>
+      </TabsList>
+      <TabsContent value="cobranca">
+        {clientes ? <Cobranca clientes={clientes} /> : null}
+      </TabsContent>
+      <TabsContent value="clientes">
       <div className="relative mb-4 max-w-sm">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6A6259]" />
         <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nome, cidade, e-mail…" className="bg-white pl-9" />
@@ -110,7 +123,7 @@ function ClientesPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="truncate font-display text-lg font-semibold text-[#1A201E]">{c.nome}</h2>
-                    <span className="rounded-full bg-[#EEE8DE] px-2 py-0.5 text-[11px] font-medium text-[#1E3D3A]">{PLANOS[c.plano]}</span>
+                    <span className="rounded-full bg-[#EEE8DE] px-2 py-0.5 text-[11px] font-medium text-[#1E3D3A]">{PLANOS[c.plano]}{Number(c.mensalidade) > 0 ? ` · ${Number(c.mensalidade).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}/mês` : ""}</span>
                     {!c.ativo && <span className="rounded-full bg-[#B42318]/10 px-2 py-0.5 text-[11px] font-medium text-[#B42318]">inativo</span>}
                     {c.id === atual && <span className="rounded-full bg-[#D3A85B]/20 px-2 py-0.5 text-[11px] font-medium text-[#8a6420]">você está aqui</span>}
                   </div>
@@ -136,6 +149,9 @@ function ClientesPage() {
         </div>
       )}
 
+      </TabsContent>
+      </Tabs>
+
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
           <DialogHeader><DialogTitle>{form?.id ? "Editar cliente" : "Novo cliente"}</DialogTitle></DialogHeader>
@@ -151,10 +167,14 @@ function ClientesPage() {
               <Campo label="Plano">
                 <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#EEE8DE] p-1 text-sm">
                   {(["essencial", "operacao", "personalizado"] as const).map((p) => (
-                    <button key={p} type="button" onClick={() => setForm({ ...form, plano: p })} className={"rounded-lg px-2 py-1.5 font-medium " + (form.plano === p ? "bg-white shadow-sm" : "text-[#6A6259]")}>{PLANOS[p]}</button>
+                    <button key={p} type="button" onClick={() => setForm({ ...form, plano: p, mensalidade: MENSAL_PADRAO[p] ?? form.mensalidade })} className={"rounded-lg px-2 py-1.5 font-medium " + (form.plano === p ? "bg-white shadow-sm" : "text-[#6A6259]")}>{PLANOS[p]}</button>
                   ))}
                 </div>
               </Campo>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Campo label="Mensalidade (R$)"><Input inputMode="decimal" value={String(form.mensalidade).replace(".", ",")} onChange={(e) => setForm({ ...form, mensalidade: Number(e.target.value.replace(/\./g, "").replace(",", ".")) || 0 })} /></Campo>
+                <Campo label="Dia do vencimento"><Input type="number" min={1} max={28} value={form.dia_vencimento} onChange={(e) => setForm({ ...form, dia_vencimento: Number(e.target.value) })} /></Campo>
+              </div>
               <Campo label="Blocos contratados">
                 <BlocosPicker valor={form.blocos} onChange={(b) => setForm({ ...form, blocos: b })} />
                 <p className="mt-1.5 text-xs text-[#6A6259]">{BLOCOS.filter((b) => form.blocos.includes(b.id)).map((b) => b.descricao).join(" · ") || "Nenhum bloco"}</p>

@@ -29,6 +29,8 @@ export type Cliente = {
   blocos: Bloco[];
   ativo: boolean;
   observacoes: string | null;
+  mensalidade: number;
+  dia_vencimento: number;
   created_at: string;
 };
 
