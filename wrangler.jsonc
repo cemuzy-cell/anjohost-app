@@ -1,0 +1,4 @@
+{
+  "name": "anjohost-app",
+  "compatibility_flags": ["nodejs_compat"]
+}
