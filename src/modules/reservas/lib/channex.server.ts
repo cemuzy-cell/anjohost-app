@@ -73,9 +73,10 @@ type ListingRow = {
   channex_property_id: string | null;
   channex_room_type_id: string | null;
   channex_rate_plan_id: string | null;
+  cliente_id: string | null;
 };
 
-const LISTING_COLS = "id,name,base_price,min_stay,max_guests,channex_property_id,channex_room_type_id,channex_rate_plan_id";
+const LISTING_COLS = "id,name,base_price,min_stay,max_guests,channex_property_id,channex_room_type_id,channex_rate_plan_id,cliente_id";
 
 /** Cria imovel, tipo de quarto e tarifa na Channex (um imovel Channex por apartamento). */
 export async function connectListing(listingId: string, appUrl: string) {
@@ -241,9 +242,9 @@ async function buildAri(l: ListingRow, from: string, to: string, fields: AriFiel
   return { restrictions, availability };
 }
 
-async function log(kind: string, res: { data?: { id: string }[]; meta?: { warnings?: unknown[] } } | null, count: number, error?: string) {
+async function log(kind: string, res: { data?: { id: string }[]; meta?: { warnings?: unknown[] } } | null, count: number, clienteId: string | null) {
   const warnings = res?.meta?.warnings?.length ? JSON.stringify(res.meta.warnings).slice(0, 2000) : null;
-  await db().from("ch_sync_log").insert({ kind, task_id: res?.data?.[0]?.id ?? null, values_count: count, warnings, error: error ?? null });
+  await db().from("ch_sync_log").insert({ kind, task_id: res?.data?.[0]?.id ?? null, values_count: count, warnings, error: null, ...(clienteId ? { cliente_id: clienteId } : {}) });
   return { taskId: res?.data?.[0]?.id ?? null, warnings };
 }
 
@@ -277,18 +278,19 @@ async function pushAri(items: AriItem[], kind: string): Promise<AriResult> {
     }
     return m;
   };
+  const clienteDe = (prop: string) => items.find((i) => i.listing.channex_property_id === prop)?.listing.cliente_id ?? null;
   const tasksA: string[] = [];
   const tasksR: string[] = [];
   const warns: string[] = [];
-  for (const [, vals] of byProp(availability)) {
+  for (const [prop, vals] of byProp(availability)) {
     const res = await channex<{ data: { id: string }[]; meta: { warnings?: unknown[] } }>("POST", "/availability", { values: vals }, { ari: true });
-    const l = await log(`${kind}:availability`, res, vals.length);
+    const l = await log(`${kind}:availability`, res, vals.length, clienteDe(prop));
     if (l.taskId) tasksA.push(l.taskId);
     if (l.warnings) warns.push(l.warnings);
   }
-  for (const [, vals] of byProp(restrictions)) {
+  for (const [prop, vals] of byProp(restrictions)) {
     const res = await channex<{ data: { id: string }[]; meta: { warnings?: unknown[] } }>("POST", "/restrictions", { values: vals }, { ari: true });
-    const l = await log(`${kind}:restrictions`, res, vals.length);
+    const l = await log(`${kind}:restrictions`, res, vals.length, clienteDe(prop));
     if (l.taskId) tasksR.push(l.taskId);
     if (l.warnings) warns.push(l.warnings);
   }

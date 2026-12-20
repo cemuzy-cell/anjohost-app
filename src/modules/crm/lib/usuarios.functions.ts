@@ -18,7 +18,7 @@ export const listarUsuarios = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/modules/crm/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin.auth.admin.listUsers({ perPage: 200 });
+    const { data, error } = await (await import("@/lib/tenant-context.server")).listarUsuariosDoCliente(supabaseAdmin, { perPage: 200 });
     if (error) throw new Error(error.message);
     const { data: roles } = await supabaseAdmin.from("user_roles").select("user_id, role");
     return data.users.map((u) => ({
@@ -44,6 +44,7 @@ export const criarUsuario = createServerFn({ method: "POST" })
       user_metadata: { nome: data.nome },
     });
     if (error || !created.user) throw new Error(error?.message ?? "Erro ao criar usuário");
+    await vincular(context, created.user.id, false);
     await supabaseAdmin.from("profiles").upsert({ id: created.user.id, email: data.email, nome: data.nome });
     await supabaseAdmin.from("user_roles").insert({ user_id: created.user.id, role: "equipe" });
     return { ok: true };
@@ -85,3 +86,10 @@ export const alterarSupervisao = createServerFn({ method: "POST" })
 export const meuPapel = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => ({ roles: await getRoles(context.userId) }));
+
+/** Inclui a pessoa recem-criada na equipe do cliente atual (tabela ah_membros). */
+async function vincular(context: { supabase: unknown }, userId: string, admin: boolean) {
+  const { error } = await (context.supabase as { rpc: (f: string, a: Record<string, unknown>) => Promise<{ error: { message: string } | null }> })
+    .rpc("vincular_membro", { _user: userId, _papel: admin ? "admin" : "membro" });
+  if (error) throw new Error("Conta criada, mas não foi possível incluir na equipe: " + error.message);
+}

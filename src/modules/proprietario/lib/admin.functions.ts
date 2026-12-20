@@ -116,7 +116,7 @@ export const listUsers = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/modules/proprietario/integrations/supabase/client.server");
     const users: Any[] = [];
     for (let page = 1; page < 50; page++) {
-      const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 200 });
+      const { data, error } = await (await import("@/lib/tenant-context.server")).listarUsuariosDoCliente(supabaseAdmin, { page, perPage: 200 });
       if (error) throw new Error(error.message);
       users.push(...data.users);
       if (data.users.length < 200) break;

@@ -12,7 +12,7 @@ export const listAccountEmails = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/modules/limpezas/integrations/supabase/client.server");
     const result: { id: string; email: string }[] = [];
     for (let page = 1; ; page++) {
-      const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 100 });
+      const { data, error } = await (await import("@/lib/tenant-context.server")).listarUsuariosDoCliente(supabaseAdmin, { page, perPage: 100 });
       if (error) throw new Error(error.message);
       result.push(...data.users.map(u => ({ id: u.id, email: u.email ?? "" })));
       if (data.users.length < 100) break;
@@ -76,6 +76,7 @@ export const createUser = createServerFn({ method: "POST" })
     });
     if (error || !created.user) throw new Error(error?.message ?? "Erro ao criar usuário");
     const id = created.user.id;
+    await vincular(context, id, data.role === "master");
     await supabaseAdmin.from("profiles").update({
       full_name: data.name,
       company_id: data.role === "client" ? data.companyId : null,
@@ -144,3 +145,10 @@ export const changeMyEmail = createServerFn({ method: "POST" })
     }
     return { ok: true };
   });
+
+/** Inclui a pessoa recem-criada na equipe do cliente atual (tabela ah_membros). */
+async function vincular(context: { supabase: unknown }, userId: string, admin: boolean) {
+  const { error } = await (context.supabase as { rpc: (f: string, a: Record<string, unknown>) => Promise<{ error: { message: string } | null }> })
+    .rpc("vincular_membro", { _user: userId, _papel: admin ? "admin" : "membro" });
+  if (error) throw new Error("Conta criada, mas não foi possível incluir na equipe: " + error.message);
+}

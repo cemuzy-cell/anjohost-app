@@ -10,9 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AcessosRouteImport } from './routes/acessos'
 import { Route as AtendimentoRouteRouteImport } from './routes/atendimento/route'
+import { Route as ClientesRouteImport } from './routes/clientes'
 import { Route as ComissoesRouteRouteImport } from './routes/comissoes/route'
 import { Route as CrmRouteRouteImport } from './routes/crm/route'
+import { Route as FinanceiroRouteRouteImport } from './routes/financeiro/route'
 import { Route as InventarioRouteRouteImport } from './routes/inventario/route'
 import { Route as LimpezasRouteRouteImport } from './routes/limpezas/route'
 import { Route as LoginRouteImport } from './routes/login'
@@ -34,6 +37,7 @@ import { Route as CrmIndexRouteImport } from './routes/crm/index'
 import { Route as CrmAuthenticatedRouteRouteImport } from './routes/crm/_authenticated/route'
 import { Route as CrmAuthRouteImport } from './routes/crm/auth'
 import { Route as CrmImoveisRouteImport } from './routes/crm/imoveis'
+import { Route as FinanceiroIndexRouteImport } from './routes/financeiro/index'
 import { Route as InventarioIndexRouteImport } from './routes/inventario/index'
 import { Route as InventarioAuthRouteImport } from './routes/inventario/auth'
 import { Route as InventarioDistratoRouteImport } from './routes/inventario/distrato'
@@ -143,9 +147,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcessosRoute = AcessosRouteImport.update({
+  id: '/acessos',
+  path: '/acessos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AtendimentoRouteRoute = AtendimentoRouteRouteImport.update({
   id: '/atendimento',
   path: '/atendimento',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClientesRoute = ClientesRouteImport.update({
+  id: '/clientes',
+  path: '/clientes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ComissoesRouteRoute = ComissoesRouteRouteImport.update({
@@ -156,6 +170,11 @@ const ComissoesRouteRoute = ComissoesRouteRouteImport.update({
 const CrmRouteRoute = CrmRouteRouteImport.update({
   id: '/crm',
   path: '/crm',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinanceiroRouteRoute = FinanceiroRouteRouteImport.update({
+  id: '/financeiro',
+  path: '/financeiro',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InventarioRouteRoute = InventarioRouteRouteImport.update({
@@ -262,6 +281,11 @@ const CrmImoveisRoute = CrmImoveisRouteImport.update({
   id: '/imoveis',
   path: '/imoveis',
   getParentRoute: () => CrmRouteRoute,
+} as any)
+const FinanceiroIndexRoute = FinanceiroIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => FinanceiroRouteRoute,
 } as any)
 const InventarioIndexRoute = InventarioIndexRouteImport.update({
   id: '/',
@@ -850,12 +874,15 @@ export interface FileRoutesByFullPath {
   '/atendimento': typeof AtendimentoRouteRouteWithChildren
   '/comissoes': typeof ComissoesRouteRouteWithChildren
   '/crm': typeof CrmRouteRouteWithChildren
+  '/financeiro': typeof FinanceiroRouteRouteWithChildren
   '/inventario': typeof InventarioRouteRouteWithChildren
   '/limpezas': typeof LimpezasRouteRouteWithChildren
   '/operacao': typeof OperacaoRouteRouteWithChildren
   '/proprietario': typeof ProprietarioRouteRouteWithChildren
   '/reservas': typeof ReservasRouteRouteWithChildren
   '/rh': typeof RhRouteRouteWithChildren
+  '/acessos': typeof AcessosRoute
+  '/clientes': typeof ClientesRoute
   '/login': typeof LoginRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/atendimento/auth': typeof AtendimentoAuthRoute
@@ -878,6 +905,7 @@ export interface FileRoutesByFullPath {
   '/atendimento/': typeof AtendimentoIndexRoute
   '/comissoes/': typeof ComissoesIndexRoute
   '/crm/': typeof CrmIndexRoute
+  '/financeiro/': typeof FinanceiroIndexRoute
   '/inventario/': typeof InventarioIndexRoute
   '/limpezas/': typeof LimpezasIndexRoute
   '/operacao/': typeof OperacaoIndexRoute
@@ -970,6 +998,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/reservas': typeof ReservasAppIndexRoute
+  '/acessos': typeof AcessosRoute
+  '/clientes': typeof ClientesRoute
   '/login': typeof LoginRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/atendimento': typeof AtendimentoIndexRoute
@@ -996,6 +1026,7 @@ export interface FileRoutesByTo {
   '/proprietario/demo': typeof ProprietarioDemoRoute
   '/reservas/auth': typeof ReservasAuthRoute
   '/rh/auth': typeof RhAuthRoute
+  '/financeiro': typeof FinanceiroIndexRoute
   '/inventario': typeof InventarioIndexRoute
   '/atendimento/equipe': typeof AtendimentoAuthenticatedEquipeRoute
   '/atendimento/supervisao': typeof AtendimentoAuthenticatedSupervisaoRoute
@@ -1085,12 +1116,15 @@ export interface FileRoutesById {
   '/atendimento': typeof AtendimentoRouteRouteWithChildren
   '/comissoes': typeof ComissoesRouteRouteWithChildren
   '/crm': typeof CrmRouteRouteWithChildren
+  '/financeiro': typeof FinanceiroRouteRouteWithChildren
   '/inventario': typeof InventarioRouteRouteWithChildren
   '/limpezas': typeof LimpezasRouteRouteWithChildren
   '/operacao': typeof OperacaoRouteRouteWithChildren
   '/proprietario': typeof ProprietarioRouteRouteWithChildren
   '/reservas': typeof ReservasRouteRouteWithChildren
   '/rh': typeof RhRouteRouteWithChildren
+  '/acessos': typeof AcessosRoute
+  '/clientes': typeof ClientesRoute
   '/login': typeof LoginRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/atendimento/_authenticated': typeof AtendimentoAuthenticatedRouteRouteWithChildren
@@ -1121,6 +1155,7 @@ export interface FileRoutesById {
   '/atendimento/': typeof AtendimentoIndexRoute
   '/comissoes/': typeof ComissoesIndexRoute
   '/crm/': typeof CrmIndexRoute
+  '/financeiro/': typeof FinanceiroIndexRoute
   '/inventario/': typeof InventarioIndexRoute
   '/limpezas/': typeof LimpezasIndexRoute
   '/operacao/': typeof OperacaoIndexRoute
@@ -1217,12 +1252,15 @@ export interface FileRouteTypes {
     | '/atendimento'
     | '/comissoes'
     | '/crm'
+    | '/financeiro'
     | '/inventario'
     | '/limpezas'
     | '/operacao'
     | '/proprietario'
     | '/reservas'
     | '/rh'
+    | '/acessos'
+    | '/clientes'
     | '/login'
     | '/redefinir-senha'
     | '/atendimento/auth'
@@ -1245,6 +1283,7 @@ export interface FileRouteTypes {
     | '/atendimento/'
     | '/comissoes/'
     | '/crm/'
+    | '/financeiro/'
     | '/inventario/'
     | '/limpezas/'
     | '/operacao/'
@@ -1337,6 +1376,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/reservas'
+    | '/acessos'
+    | '/clientes'
     | '/login'
     | '/redefinir-senha'
     | '/atendimento'
@@ -1363,6 +1404,7 @@ export interface FileRouteTypes {
     | '/proprietario/demo'
     | '/reservas/auth'
     | '/rh/auth'
+    | '/financeiro'
     | '/inventario'
     | '/atendimento/equipe'
     | '/atendimento/supervisao'
@@ -1451,12 +1493,15 @@ export interface FileRouteTypes {
     | '/atendimento'
     | '/comissoes'
     | '/crm'
+    | '/financeiro'
     | '/inventario'
     | '/limpezas'
     | '/operacao'
     | '/proprietario'
     | '/reservas'
     | '/rh'
+    | '/acessos'
+    | '/clientes'
     | '/login'
     | '/redefinir-senha'
     | '/atendimento/_authenticated'
@@ -1487,6 +1532,7 @@ export interface FileRouteTypes {
     | '/atendimento/'
     | '/comissoes/'
     | '/crm/'
+    | '/financeiro/'
     | '/inventario/'
     | '/limpezas/'
     | '/operacao/'
@@ -1582,12 +1628,15 @@ export interface RootRouteChildren {
   AtendimentoRouteRoute: typeof AtendimentoRouteRouteWithChildren
   ComissoesRouteRoute: typeof ComissoesRouteRouteWithChildren
   CrmRouteRoute: typeof CrmRouteRouteWithChildren
+  FinanceiroRouteRoute: typeof FinanceiroRouteRouteWithChildren
   InventarioRouteRoute: typeof InventarioRouteRouteWithChildren
   LimpezasRouteRoute: typeof LimpezasRouteRouteWithChildren
   OperacaoRouteRoute: typeof OperacaoRouteRouteWithChildren
   ProprietarioRouteRoute: typeof ProprietarioRouteRouteWithChildren
   ReservasRouteRoute: typeof ReservasRouteRouteWithChildren
   RhRouteRoute: typeof RhRouteRouteWithChildren
+  AcessosRoute: typeof AcessosRoute
+  ClientesRoute: typeof ClientesRoute
   LoginRoute: typeof LoginRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   ApiCrmPublicLeadsCalculadoraRoute: typeof ApiCrmPublicLeadsCalculadoraRoute
@@ -1614,11 +1663,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/acessos': {
+      id: '/acessos'
+      path: '/acessos'
+      fullPath: '/acessos'
+      preLoaderRoute: typeof AcessosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/atendimento': {
       id: '/atendimento'
       path: '/atendimento'
       fullPath: '/atendimento'
       preLoaderRoute: typeof AtendimentoRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clientes': {
+      id: '/clientes'
+      path: '/clientes'
+      fullPath: '/clientes'
+      preLoaderRoute: typeof ClientesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/comissoes': {
@@ -1633,6 +1696,13 @@ declare module '@tanstack/react-router' {
       path: '/crm'
       fullPath: '/crm'
       preLoaderRoute: typeof CrmRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/financeiro': {
+      id: '/financeiro'
+      path: '/financeiro'
+      fullPath: '/financeiro'
+      preLoaderRoute: typeof FinanceiroRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/inventario': {
@@ -1781,6 +1851,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/crm/imoveis'
       preLoaderRoute: typeof CrmImoveisRouteImport
       parentRoute: typeof CrmRouteRoute
+    }
+    '/financeiro/': {
+      id: '/financeiro/'
+      path: '/'
+      fullPath: '/financeiro/'
+      preLoaderRoute: typeof FinanceiroIndexRouteImport
+      parentRoute: typeof FinanceiroRouteRoute
     }
     '/inventario/': {
       id: '/inventario/'
@@ -2653,6 +2730,18 @@ const CrmRouteRouteWithChildren = CrmRouteRoute._addFileChildren(
   CrmRouteRouteChildren,
 )
 
+interface FinanceiroRouteRouteChildren {
+  FinanceiroIndexRoute: typeof FinanceiroIndexRoute
+}
+
+const FinanceiroRouteRouteChildren: FinanceiroRouteRouteChildren = {
+  FinanceiroIndexRoute: FinanceiroIndexRoute,
+}
+
+const FinanceiroRouteRouteWithChildren = FinanceiroRouteRoute._addFileChildren(
+  FinanceiroRouteRouteChildren,
+)
+
 interface InventarioRouteRouteChildren {
   InventarioAuthRoute: typeof InventarioAuthRoute
   InventarioDistratoRoute: typeof InventarioDistratoRoute
@@ -2935,12 +3024,15 @@ const rootRouteChildren: RootRouteChildren = {
   AtendimentoRouteRoute: AtendimentoRouteRouteWithChildren,
   ComissoesRouteRoute: ComissoesRouteRouteWithChildren,
   CrmRouteRoute: CrmRouteRouteWithChildren,
+  FinanceiroRouteRoute: FinanceiroRouteRouteWithChildren,
   InventarioRouteRoute: InventarioRouteRouteWithChildren,
   LimpezasRouteRoute: LimpezasRouteRouteWithChildren,
   OperacaoRouteRoute: OperacaoRouteRouteWithChildren,
   ProprietarioRouteRoute: ProprietarioRouteRouteWithChildren,
   ReservasRouteRoute: ReservasRouteRouteWithChildren,
   RhRouteRoute: RhRouteRouteWithChildren,
+  AcessosRoute: AcessosRoute,
+  ClientesRoute: ClientesRoute,
   LoginRoute: LoginRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   ApiCrmPublicLeadsCalculadoraRoute: ApiCrmPublicLeadsCalculadoraRoute,

@@ -41,6 +41,7 @@ export const createEmployee = createServerFn({ method: "POST" })
     });
     if (error || !created.user) throw new Error(error?.message.includes("already") ? "E-mail já cadastrado." : "Erro ao criar usuário.");
     const id = created.user.id;
+    await vincular(context, id, false);
     if (data.cargo) await supabaseAdmin.from("profiles").update({ cargo: data.cargo }).eq("id", id);
     if (data.role !== "funcionario") {
       await supabaseAdmin.from("user_roles").delete().eq("user_id", id);
@@ -63,3 +64,10 @@ export const createEmployee = createServerFn({ method: "POST" })
     }
     return { id, recordId: recordId as string };
   });
+
+/** Inclui a pessoa recem-criada na equipe do cliente atual (tabela ah_membros). */
+async function vincular(context: { supabase: unknown }, userId: string, admin: boolean) {
+  const { error } = await (context.supabase as { rpc: (f: string, a: Record<string, unknown>) => Promise<{ error: { message: string } | null }> })
+    .rpc("vincular_membro", { _user: userId, _papel: admin ? "admin" : "membro" });
+  if (error) throw new Error("Conta criada, mas não foi possível incluir na equipe: " + error.message);
+}

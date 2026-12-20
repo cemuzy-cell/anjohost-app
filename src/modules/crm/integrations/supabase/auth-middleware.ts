@@ -100,12 +100,14 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
       throw new Error('Unauthorized: No user ID found in token');
     }
 
-    return next({
+    const { tenantStore } = await import('@/lib/tenant-context.server');
+    const { data: clienteId } = await (supabase as unknown as { rpc: (f: string) => Promise<{ data: string | null }> }).rpc('cliente_atual');
+    return tenantStore.run({ clienteId: clienteId ?? null }, () => next({
       context: {
         supabase,
         userId: data.claims.sub,
         claims: data.claims,
       },
-    });
+    }));
   },
 );

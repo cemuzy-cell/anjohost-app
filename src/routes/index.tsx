@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ModuleBar } from "@/components/ModuleBar";
 import { MODULES, type ModuleInfo } from "@/lib/modules";
 import { useSessionUser } from "@/lib/session";
+import { useAcesso } from "@/lib/access";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/")({
   component: Hub,
 });
 
-const GROUPS: ModuleInfo["group"][] = ["Operação", "Comercial", "Gestão"];
+const GROUPS: ModuleInfo["group"][] = ["Operação", "Comercial", "Gestão", "Financeiro"];
 
 function greeting() {
   const h = Number(new Intl.DateTimeFormat("pt-BR", { hour: "numeric", hour12: false, timeZone: "America/Sao_Paulo" }).format(new Date()));
@@ -26,6 +27,8 @@ function greeting() {
 
 function Hub() {
   const { user } = useSessionUser();
+  const acesso = useAcesso();
+  const liberados = acesso ? MODULES.filter((m) => acesso.blocos.includes(m.bloco)) : [];
   const first = user?.name.split(" ")[0] ?? "";
   const today = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Sao_Paulo" }).format(new Date());
 
@@ -40,16 +43,35 @@ function Hub() {
           <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight sm:text-5xl">
             {greeting()}{first ? <>, <span className="text-[#D3A85B]">{first}</span></> : null}.
           </h1>
-          <p className="mt-3 max-w-xl text-[15px] text-[#F4EFE7]/70">Escolha por onde começar. Você troca de módulo a qualquer momento pela barra de cima.</p>
+          <p className="mt-3 max-w-xl text-[15px] text-[#F4EFE7]/70">
+            {acesso?.cliente_nome ? <><span className="text-[#F4EFE7]">{acesso.cliente_nome}</span> · </> : null}
+            Escolha por onde começar. Você troca de módulo a qualquer momento pela barra de cima.
+          </p>
+          {(acesso?.master || acesso?.papel === "admin") && (
+            <div className="mt-6 flex flex-wrap gap-2">
+              {acesso.master && (
+                <a href="/clientes" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#D3A85B] px-4 text-sm font-semibold text-[#152E2B] hover:bg-[#ddb46a]">Painel de clientes</a>
+              )}
+              {acesso.papel === "admin" && (
+                <a href="/acessos" className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/20 px-4 text-sm font-medium text-[#F4EFE7] hover:bg-white/10">Acessos da equipe</a>
+              )}
+            </div>
+          )}
         </div>
       </section>
 
       <main className="mx-auto max-w-6xl space-y-10 px-5 py-10 sm:px-8">
-        {GROUPS.map((g) => (
+        {acesso && !acesso.cliente_id && !acesso.master && (
+          <div className="rounded-2xl border border-[#E4DCCF] bg-white p-6 text-sm text-[#6A6259]">
+            <p className="font-display text-lg font-semibold text-[#1A201E]">Seu acesso ainda não foi liberado</p>
+            <p className="mt-1">Peça ao administrador da sua empresa para incluir você na equipe do app.</p>
+          </div>
+        )}
+        {GROUPS.filter((g) => liberados.some((m) => m.group === g)).map((g) => (
           <section key={g}>
             <h2 className="mb-3 pl-1 font-sans text-xs font-semibold uppercase tracking-[0.16em] text-[#6A6259]">{g}</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {MODULES.filter((m) => m.group === g).map((m) => (
+              {liberados.filter((m) => m.group === g).map((m) => (
                 <a
                   key={m.id}
                   href={m.home}

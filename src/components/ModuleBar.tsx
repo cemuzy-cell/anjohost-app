@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, LayoutGrid, LogOut } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Building2, Check, ChevronDown, LayoutGrid, LogOut, ShieldCheck, Users } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,6 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { MODULES, moduleById } from "@/lib/modules";
 import { initials, signOutEverywhere, useSessionUser } from "@/lib/session";
+import { listarClientes, trocarCliente, useAcesso, type Cliente } from "@/lib/access";
 
 export function BrandMark({ className = "" }: { className?: string }) {
   return (
@@ -26,8 +28,15 @@ export function BrandMark({ className = "" }: { className?: string }) {
 /** Barra unica do app: marca, troca de modulo e conta. Aparece em todas as telas logadas. */
 export function ModuleBar({ current }: { current: string }) {
   const { user } = useSessionUser();
+  const acesso = useAcesso();
   const mod = moduleById(current);
   const Icon = mod?.icon ?? LayoutGrid;
+  const visiveis = acesso ? MODULES.filter((m) => acesso.blocos.includes(m.bloco)) : MODULES;
+  const [clientes, setClientes] = useState<Cliente[]>([]);
+  useEffect(() => {
+    if (acesso?.cliente_id) void listarClientes().then(setClientes).catch(() => setClientes([]));
+  }, [acesso?.cliente_id]);
+  const podeTrocar = clientes.length > 1;
 
   return (
     <header className="app-topbar sticky top-0 z-50 bg-[#152E2B] shadow-[inset_0_-1px_0_rgb(255_255_255/0.08)] text-[#F4EFE7] print:hidden">
@@ -39,6 +48,11 @@ export function ModuleBar({ current }: { current: string }) {
           </span>
         </Link>
 
+        {acesso?.cliente_nome && (acesso.master || clientes.length > 1) && (
+          <span className="hidden max-w-[160px] truncate rounded-md bg-white/[0.08] px-2 py-1 text-[11px] font-medium text-[#F4EFE7]/80 xl:inline" title="Cliente atual">
+            {acesso.cliente_nome}
+          </span>
+        )}
         <span className="mx-1 hidden h-6 w-px bg-white/15 sm:block" />
 
         {/* Celular: seletor de modulo */}
@@ -53,7 +67,7 @@ export function ModuleBar({ current }: { current: string }) {
               <a href="/" className="gap-2"><LayoutGrid className="h-4 w-4" /> Início</a>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            {MODULES.map((m) => (
+            {visiveis.map((m) => (
               <DropdownMenuItem key={m.id} asChild>
                 <a href={m.home} className={"gap-2 " + (m.id === current ? "font-semibold" : "")}>
                   <m.icon className="h-4 w-4" /> {m.title}
@@ -65,7 +79,7 @@ export function ModuleBar({ current }: { current: string }) {
 
         {/* Computador: abas dos modulos */}
         <nav className="hidden min-w-0 flex-1 items-center gap-0.5 overflow-x-auto [scrollbar-width:none] lg:flex">
-          {MODULES.map((m) => {
+          {visiveis.map((m) => {
             const active = m.id === current;
             return (
               <a
@@ -98,11 +112,41 @@ export function ModuleBar({ current }: { current: string }) {
               <DropdownMenuLabel className="font-normal">
                 <div className="truncate text-sm font-semibold">{user?.name ?? "Conta"}</div>
                 <div className="truncate text-xs text-muted-foreground">{user?.email}</div>
+                {acesso?.cliente_nome && (
+                  <div className="mt-1.5 flex items-center gap-1.5 truncate text-xs text-[#1E3D3A]">
+                    <Building2 className="h-3.5 w-3.5 shrink-0" /> {acesso.cliente_nome}
+                  </div>
+                )}
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <a href="/" className="gap-2"><LayoutGrid className="h-4 w-4" /> Todos os módulos</a>
               </DropdownMenuItem>
+              {acesso?.papel === "admin" && (
+                <DropdownMenuItem asChild>
+                  <a href="/acessos" className="gap-2"><Users className="h-4 w-4" /> Acessos da equipe</a>
+                </DropdownMenuItem>
+              )}
+              {acesso?.master && (
+                <DropdownMenuItem asChild>
+                  <a href="/clientes" className="gap-2"><ShieldCheck className="h-4 w-4" /> Painel de clientes</a>
+                </DropdownMenuItem>
+              )}
+              {podeTrocar && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Trocar de cliente</DropdownMenuLabel>
+                  <div className="max-h-56 overflow-y-auto">
+                    {clientes.map((c) => (
+                      <DropdownMenuItem key={c.id} onSelect={() => c.id !== acesso?.cliente_id && void trocarCliente(c.id)} className="gap-2">
+                        <span className="w-4">{c.id === acesso?.cliente_id && <Check className="h-4 w-4 text-[#1E3D3A]" />}</span>
+                        <span className="truncate">{c.nome}</span>
+                        {!c.ativo && <span className="ml-auto text-[10px] text-muted-foreground">inativo</span>}
+                      </DropdownMenuItem>
+                    ))}
+                  </div>
+                </>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => void signOutEverywhere()} className="gap-2 text-destructive focus:text-destructive">
                 <LogOut className="h-4 w-4" /> Sair

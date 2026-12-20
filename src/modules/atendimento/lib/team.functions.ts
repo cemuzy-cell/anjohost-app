@@ -53,6 +53,7 @@ export const createTeamMember = createServerFn({ method: "POST" })
       return { ok: false as const, error: "Não foi possível criar a conta. Tente de novo." };
     }
     const id = created.user.id;
+    await vincular(context, id, false);
     // Keep the account unapproved until its final roles are in place.
     const [{ error: pErr }, { error: rErr }] = await Promise.all([
       supabaseAdmin.from("profiles").update({ full_name: data.fullName }).eq("id", id),
@@ -146,3 +147,10 @@ export const updateTeamMemberCredentials = createServerFn({ method: "POST" })
     }
     return { ok: true as const };
   });
+
+/** Inclui a pessoa recem-criada na equipe do cliente atual (tabela ah_membros). */
+async function vincular(context: { supabase: unknown }, userId: string, admin: boolean) {
+  const { error } = await (context.supabase as { rpc: (f: string, a: Record<string, unknown>) => Promise<{ error: { message: string } | null }> })
+    .rpc("vincular_membro", { _user: userId, _papel: admin ? "admin" : "membro" });
+  if (error) throw new Error("Conta criada, mas não foi possível incluir na equipe: " + error.message);
+}

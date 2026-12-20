@@ -13,7 +13,7 @@ export const listarUsuarios = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const admin = await exigirMaster(context);
-    const { data, error } = await admin.auth.admin.listUsers({ perPage: 200 });
+    const { data, error } = await (await import("@/lib/tenant-context.server")).listarUsuariosDoCliente(admin, { perPage: 200 });
     if (error) throw new Error(error.message);
     const { data: roles } = await admin.from("user_roles").select("user_id,role");
     return data.users.map((u) => ({

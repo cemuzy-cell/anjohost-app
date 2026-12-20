@@ -1,0 +1,40 @@
+import type { ReactNode } from "react";
+import { Lock } from "lucide-react";
+import { useAcesso, blocoLabel } from "@/lib/access";
+import { moduleById } from "@/lib/modules";
+
+/** Mostra o modulo so se o bloco dele estiver liberado para a pessoa no cliente atual. */
+export function BlocoGuard({ modulo, children }: { modulo: string; children: ReactNode }) {
+  const acesso = useAcesso();
+  const mod = moduleById(modulo);
+  if (!mod || !acesso) return <>{children}</>; // sem sessao: o proprio modulo leva ao login
+  if (!acesso.cliente_id && !acesso.master) {
+    return <Aviso titulo="Seu acesso ainda não foi liberado" texto="Peça ao administrador da sua empresa para incluir você na equipe do app." />;
+  }
+  if (!acesso.blocos.includes(mod.bloco)) {
+    return (
+      <Aviso
+        titulo={`${mod.title} não está no seu acesso`}
+        texto={`Este módulo faz parte do bloco ${blocoLabel(mod.bloco)}. Peça ao administrador para liberar esse bloco para você.`}
+      />
+    );
+  }
+  return <>{children}</>;
+}
+
+function Aviso({ titulo, texto }: { titulo: string; texto: string }) {
+  return (
+    <div className="flex min-h-[calc(100dvh-3.5rem)] items-center justify-center bg-[#F7F3EC] px-5">
+      <div className="max-w-md rounded-2xl border border-[#E4DCCF] bg-white p-8 text-center shadow-[0_8px_24px_-20px_rgb(30_61_58/0.35)]">
+        <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#1E3D3A]/[0.07] text-[#1E3D3A]">
+          <Lock className="h-5 w-5" />
+        </span>
+        <h1 className="mt-4 font-display text-2xl font-semibold text-[#1A201E]">{titulo}</h1>
+        <p className="mt-2 text-sm leading-relaxed text-[#6A6259]">{texto}</p>
+        <a href="/" className="mt-6 inline-flex h-10 items-center rounded-xl bg-[#1E3D3A] px-5 text-sm font-semibold text-[#F4EFE7] hover:bg-[#173230]">
+          Voltar ao início
+        </a>
+      </div>
+    </div>
+  );
+}
