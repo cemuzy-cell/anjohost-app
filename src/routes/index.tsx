@@ -36,7 +36,7 @@ function Hub() {
       <section className="relative overflow-hidden bg-[#152E2B] text-[#F4EFE7]">
         <div className="pointer-events-none absolute -right-32 -top-48 h-[420px] w-[420px] rounded-full bg-[#D3A85B]/10 blur-3xl" />
         <div className="relative mx-auto max-w-6xl px-5 pb-12 pt-10 sm:px-8">
-          <p className="text-sm capitalize text-[#F4EFE7]/60">{today}</p>
+          <p className="text-sm text-[#F4EFE7]/60">{today.charAt(0).toUpperCase() + today.slice(1)}</p>
           <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight sm:text-5xl">
             {greeting()}{first ? <>, <span className="text-[#D3A85B]">{first}</span></> : null}.
           </h1>

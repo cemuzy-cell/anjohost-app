@@ -281,7 +281,7 @@
 /* Barra unica de 3.5rem: telas dos modulos descontam a altura dela */
 [class*="mod-"] .h-screen { height: calc(100dvh - 3.5rem); }
 [class*="mod-"] .min-h-screen { min-height: calc(100dvh - 3.5rem); }
-[class*="mod-"] :is(.sticky.top-0, .md\:sticky.md\:top-0) { top: 3.5rem; }
+[class*="mod-"] :is(.sticky.top-0, .md\:sticky.md\:top-0):not(.app-topbar) { top: 3.5rem; }
 [class*="mod-"] aside.h-screen, [class*="mod-"] aside.md\:h-screen { max-height: calc(100dvh - 3.5rem); overflow-y: auto; }
 
 @layer base {

@@ -30,7 +30,7 @@ export function ModuleBar({ current }: { current: string }) {
   const Icon = mod?.icon ?? LayoutGrid;
 
   return (
-    <header className="app-topbar sticky top-0 z-50 border-b border-white/10 bg-[#152E2B] text-[#F4EFE7] print:hidden">
+    <header className="app-topbar sticky top-0 z-50 bg-[#152E2B] shadow-[inset_0_-1px_0_rgb(255_255_255/0.08)] text-[#F4EFE7] print:hidden">
       <div className="flex h-14 items-center gap-2 px-3 sm:px-4">
         <Link to="/" className="flex shrink-0 items-center gap-2 rounded-lg px-1.5 py-1 transition hover:bg-white/5">
           <BrandMark className="h-7 w-7 text-[#D3A85B]" />
