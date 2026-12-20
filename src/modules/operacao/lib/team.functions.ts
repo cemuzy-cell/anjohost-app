@@ -70,7 +70,7 @@ export const createTeamAccount = createServerFn({ method: "POST" })
         work_start: data.workStart,
         work_end: data.workEnd,
       },
-      { onConflict: "user_id" },
+      { onConflict: "user_id,role" },
     );
     if (roleError) {
       console.error("role insert failed:", roleError.message);

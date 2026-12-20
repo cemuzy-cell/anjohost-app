@@ -1230,7 +1230,6 @@ create unique index if not exists property_owners_property_id_user_id_key on pub
 create unique index if not exists region_m2_index_neighborhood_month_key on public.region_m2_index (neighborhood, month);
 create unique index if not exists reservations_apartment_id_external_uid_key on public.reservations (apartment_id, external_uid);
 create unique index if not exists reservations_stays_id_key on public.reservations (stays_id);
-create unique index if not exists user_roles_user_id_key on public.user_roles (user_id);
 create unique index if not exists user_roles_user_id_role_key on public.user_roles (user_id, role);
 
 do $$ begin alter table public.apartment_prices add constraint apartment_prices_apartment_id_fkey foreign key (apartment_id) references public.apartments (id) on delete cascade; exception when duplicate_object then null; end $$;

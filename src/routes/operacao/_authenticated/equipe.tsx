@@ -96,7 +96,7 @@ function EquipePage() {
           work_start: keepHours ? hours.start : null,
           work_end: keepHours ? hours.end : null,
         },
-        { onConflict: "user_id" },
+        { onConflict: "user_id,role" },
       );
       if (error) throw error;
     },
