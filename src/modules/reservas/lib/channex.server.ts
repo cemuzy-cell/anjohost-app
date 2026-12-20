@@ -249,19 +249,34 @@ async function pushAri(items: AriItem[], kind: string): Promise<AriResult> {
       if (avail) availability.push(...v.availability);
     }
   }
+  // a Channex aceita uma propriedade por chamada: agrupa por imovel (1 chamada de cada tipo por imovel)
   const out: AriResult = { restrictionsTask: null, availabilityTask: null, values: restrictions.length + availability.length, warnings: null };
-  if (availability.length) {
-    const res = await channex<{ data: { id: string }[]; meta: { warnings?: unknown[] } }>("POST", "/availability", { values: availability }, { ari: true });
-    const l = await log(`${kind}:availability`, res, availability.length);
-    out.availabilityTask = l.taskId;
-    out.warnings = l.warnings;
+  const byProp = <T extends Json>(vals: T[]) => {
+    const m = new Map<string, T[]>();
+    for (const v of vals) {
+      const k = String(v["property_id"]);
+      m.set(k, [...(m.get(k) ?? []), v]);
+    }
+    return m;
+  };
+  const tasksA: string[] = [];
+  const tasksR: string[] = [];
+  const warns: string[] = [];
+  for (const [, vals] of byProp(availability)) {
+    const res = await channex<{ data: { id: string }[]; meta: { warnings?: unknown[] } }>("POST", "/availability", { values: vals }, { ari: true });
+    const l = await log(`${kind}:availability`, res, vals.length);
+    if (l.taskId) tasksA.push(l.taskId);
+    if (l.warnings) warns.push(l.warnings);
   }
-  if (restrictions.length) {
-    const res = await channex<{ data: { id: string }[]; meta: { warnings?: unknown[] } }>("POST", "/restrictions", { values: restrictions }, { ari: true });
-    const l = await log(`${kind}:restrictions`, res, restrictions.length);
-    out.restrictionsTask = l.taskId;
-    out.warnings = [out.warnings, l.warnings].filter(Boolean).join(" | ") || null;
+  for (const [, vals] of byProp(restrictions)) {
+    const res = await channex<{ data: { id: string }[]; meta: { warnings?: unknown[] } }>("POST", "/restrictions", { values: vals }, { ari: true });
+    const l = await log(`${kind}:restrictions`, res, vals.length);
+    if (l.taskId) tasksR.push(l.taskId);
+    if (l.warnings) warns.push(l.warnings);
   }
+  out.availabilityTask = tasksA.join(",") || null;
+  out.restrictionsTask = tasksR.join(",") || null;
+  out.warnings = warns.join(" | ") || null;
   return out;
 }
 
@@ -273,7 +288,7 @@ async function connectedListings(ids?: string[]) {
   return (data ?? []) as ListingRow[];
 }
 
-/** Processa a fila: junta as alteracoes pendentes e manda em 2 chamadas. */
+/** Processa a fila: junta as alteracoes pendentes de cada imovel e manda 1 chamada por tipo por imovel. */
 export async function processQueue() {
   const { data: pending, error } = await db()
     .from("ch_sync_queue")
@@ -300,34 +315,38 @@ export async function processQueue() {
     if (reason === "reserva" || reason === "conexao") g.avail.push(range);
     groups.set(p.listing_id as string, g);
   }
-  const items: AriItem[] = [];
+  let sent = 0;
+  let failed = 0;
+  const tasks: string[] = [];
+  const warnings: string[] = [];
   for (const [id, g] of groups) {
-    if (g.rates.length) items.push({ listing: byId.get(id)!, ranges: mergeRanges(g.rates), rates: true, availability: false });
-    if (g.avail.length) items.push({ listing: byId.get(id)!, ranges: mergeRanges(g.avail), rates: false, availability: true });
-  }
-  const ids = usable.map((p) => p.id);
-  try {
-    const r = await pushAri(items, "delta");
-    await db()
-      .from("ch_sync_queue")
-      .update({
-        status: "enviado",
-        sent_at: new Date().toISOString(),
-        task_ids: [r.availabilityTask, r.restrictionsTask].filter(Boolean).join(","),
-        warnings: r.warnings,
-        error: null,
-      })
-      .in("id", ids);
-    return { sent: usable.length, ...r };
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    for (const p of usable)
+    const listing = byId.get(id)!;
+    const items: AriItem[] = [];
+    if (g.rates.length) items.push({ listing, ranges: mergeRanges(g.rates), rates: true, availability: false });
+    if (g.avail.length) items.push({ listing, ranges: mergeRanges(g.avail), rates: false, availability: true });
+    const rows = usable.filter((p) => p.listing_id === id);
+    try {
+      const r = await pushAri(items, "delta");
+      const t = [r.availabilityTask, r.restrictionsTask].filter(Boolean).join(",");
+      if (t) tasks.push(t);
+      if (r.warnings) warnings.push(r.warnings);
       await db()
         .from("ch_sync_queue")
-        .update({ attempts: (p.attempts as number) + 1, error: msg, status: (p.attempts as number) + 1 >= 5 ? "erro" : "pendente" })
-        .eq("id", p.id);
-    throw e;
+        .update({ status: "enviado", sent_at: new Date().toISOString(), task_ids: t || null, warnings: r.warnings, error: null })
+        .in("id", rows.map((p) => p.id));
+      sent += rows.length;
+    } catch (e) {
+      failed += rows.length;
+      const msg = e instanceof Error ? e.message : String(e);
+      for (const p of rows)
+        await db()
+          .from("ch_sync_queue")
+          .update({ attempts: (p.attempts as number) + 1, error: msg, status: (p.attempts as number) + 1 >= 5 ? "erro" : "pendente" })
+          .eq("id", p.id);
+    }
   }
+  if (failed && !sent) throw new ChannexError("Nenhuma alteração foi aceita pela Channex. Veja os erros na fila.");
+  return { sent, failed, tasks: tasks.join(",") || null, warnings: warnings.join(" | ") || null };
 }
 
 /** Sincronizacao completa (500 dias, todos os imoveis): 1 chamada de disponibilidade + 1 de tarifas. */
