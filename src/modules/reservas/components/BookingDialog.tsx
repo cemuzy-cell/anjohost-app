@@ -107,6 +107,20 @@ export function BookingDialog({ draft, listings, rates, onClose, onSaved }: Prop
               <Input value={f.phone ?? ""} onChange={(e) => set({ phone: e.target.value })} placeholder="+55 21 9…" />
             </div>
           </div>
+          <div className="grid grid-cols-3 gap-3">
+            <div className="space-y-1.5">
+              <Label>E-mail</Label>
+              <Input type="email" value={f.email ?? ""} onChange={(e) => set({ email: e.target.value })} placeholder="opcional" />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Hora de entrada</Label>
+              <Input type="time" value={f.hora_entrada ?? ""} onChange={(e) => set({ hora_entrada: e.target.value })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Hora de saída</Label>
+              <Input type="time" value={f.hora_saida ?? ""} onChange={(e) => set({ hora_saida: e.target.value })} />
+            </div>
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label>Canal</Label>

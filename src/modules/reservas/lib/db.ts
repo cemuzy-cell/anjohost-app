@@ -63,6 +63,10 @@ export type Booking = {
   total: number | null;
   status: "confirmada" | "pendente" | "cancelada";
   notes: string | null;
+  email?: string | null;
+  hora_entrada?: string | null;
+  hora_saida?: string | null;
+  valor_pago?: number;
 };
 
 export const CHANNELS: Record<string, { label: string; className: string }> = {
@@ -107,7 +111,7 @@ export async function loadWindow(start: string, days: number) {
     db.from("ch_rates").select("listing_id,date,price,min_stay,closed").gte("date", start).lt("date", end),
     db
       .from("ch_bookings")
-      .select("id,listing_id,guest_name,guests,phone,channel,check_in,check_out,total,status,notes")
+      .select("id,listing_id,guest_name,guests,phone,channel,check_in,check_out,total,status,notes,email,hora_entrada,hora_saida,valor_pago")
       .neq("status", "cancelada")
       .lt("check_in", end)
       .gt("check_out", start)
@@ -229,6 +233,9 @@ export async function saveBooking(b: Partial<Booking> & Pick<Booking, "listing_i
     total: b.total ?? null,
     status: b.status ?? "confirmada",
     notes: b.notes || null,
+    email: b.email || null,
+    hora_entrada: b.hora_entrada || null,
+    hora_saida: b.hora_saida || null,
   };
   const q = b.id ? db.from("ch_bookings").update(payload).eq("id", b.id) : db.from("ch_bookings").insert(payload);
   const { error } = await q;

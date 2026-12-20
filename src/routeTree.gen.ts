@@ -38,6 +38,7 @@ import { Route as CrmAuthenticatedRouteRouteImport } from './routes/crm/_authent
 import { Route as CrmAuthRouteImport } from './routes/crm/auth'
 import { Route as CrmImoveisRouteImport } from './routes/crm/imoveis'
 import { Route as FinanceiroIndexRouteImport } from './routes/financeiro/index'
+import { Route as HTokenRouteImport } from './routes/h/$token'
 import { Route as InventarioIndexRouteImport } from './routes/inventario/index'
 import { Route as InventarioAuthRouteImport } from './routes/inventario/auth'
 import { Route as InventarioDistratoRouteImport } from './routes/inventario/distrato'
@@ -103,6 +104,13 @@ import { Route as OperacaoAuthenticatedRepasseRouteImport } from './routes/opera
 import { Route as ProprietarioAuthenticatedMasterRouteImport } from './routes/proprietario/_authenticated/master'
 import { Route as ProprietarioAuthenticatedPainelRouteImport } from './routes/proprietario/_authenticated/painel'
 import { Route as ReservasAppIndexRouteImport } from './routes/reservas/_app/index'
+import { Route as ReservasAppAvaliacoesRouteImport } from './routes/reservas/_app/avaliacoes'
+import { Route as ReservasAppGuiaRouteImport } from './routes/reservas/_app/guia'
+import { Route as ReservasAppHojeRouteImport } from './routes/reservas/_app/hoje'
+import { Route as ReservasAppHospedesRouteImport } from './routes/reservas/_app/hospedes'
+import { Route as ReservasAppMensagensRouteImport } from './routes/reservas/_app/mensagens'
+import { Route as ReservasAppRegrasRouteImport } from './routes/reservas/_app/regras'
+import { Route as ReservasAppTarefasRouteImport } from './routes/reservas/_app/tarefas'
 import { Route as RhAuthenticatedBeneficiosRouteImport } from './routes/rh/_authenticated/beneficios'
 import { Route as RhAuthenticatedCadastroFacialRouteImport } from './routes/rh/_authenticated/cadastro-facial'
 import { Route as RhAuthenticatedCadastrosRouteImport } from './routes/rh/_authenticated/cadastros'
@@ -286,6 +294,11 @@ const FinanceiroIndexRoute = FinanceiroIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => FinanceiroRouteRoute,
+} as any)
+const HTokenRoute = HTokenRouteImport.update({
+  id: '/h/$token',
+  path: '/h/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const InventarioIndexRoute = InventarioIndexRouteImport.update({
   id: '/',
@@ -646,6 +659,41 @@ const ReservasAppIndexRoute = ReservasAppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ReservasAppRouteRoute,
 } as any)
+const ReservasAppAvaliacoesRoute = ReservasAppAvaliacoesRouteImport.update({
+  id: '/avaliacoes',
+  path: '/avaliacoes',
+  getParentRoute: () => ReservasAppRouteRoute,
+} as any)
+const ReservasAppGuiaRoute = ReservasAppGuiaRouteImport.update({
+  id: '/guia',
+  path: '/guia',
+  getParentRoute: () => ReservasAppRouteRoute,
+} as any)
+const ReservasAppHojeRoute = ReservasAppHojeRouteImport.update({
+  id: '/hoje',
+  path: '/hoje',
+  getParentRoute: () => ReservasAppRouteRoute,
+} as any)
+const ReservasAppHospedesRoute = ReservasAppHospedesRouteImport.update({
+  id: '/hospedes',
+  path: '/hospedes',
+  getParentRoute: () => ReservasAppRouteRoute,
+} as any)
+const ReservasAppMensagensRoute = ReservasAppMensagensRouteImport.update({
+  id: '/mensagens',
+  path: '/mensagens',
+  getParentRoute: () => ReservasAppRouteRoute,
+} as any)
+const ReservasAppRegrasRoute = ReservasAppRegrasRouteImport.update({
+  id: '/regras',
+  path: '/regras',
+  getParentRoute: () => ReservasAppRouteRoute,
+} as any)
+const ReservasAppTarefasRoute = ReservasAppTarefasRouteImport.update({
+  id: '/tarefas',
+  path: '/tarefas',
+  getParentRoute: () => ReservasAppRouteRoute,
+} as any)
 const RhAuthenticatedBeneficiosRoute =
   RhAuthenticatedBeneficiosRouteImport.update({
     id: '/beneficios',
@@ -892,6 +940,7 @@ export interface FileRoutesByFullPath {
   '/comissoes/reset-password': typeof ComissoesResetPasswordRoute
   '/crm/auth': typeof CrmAuthRoute
   '/crm/imoveis': typeof CrmImoveisRoute
+  '/h/$token': typeof HTokenRoute
   '/inventario/auth': typeof InventarioAuthRoute
   '/inventario/distrato': typeof InventarioDistratoRoute
   '/inventario/senha': typeof InventarioSenhaRoute
@@ -953,6 +1002,13 @@ export interface FileRoutesByFullPath {
   '/operacao/repasse': typeof OperacaoAuthenticatedRepasseRoute
   '/proprietario/master': typeof ProprietarioAuthenticatedMasterRoute
   '/proprietario/painel': typeof ProprietarioAuthenticatedPainelRoute
+  '/reservas/avaliacoes': typeof ReservasAppAvaliacoesRoute
+  '/reservas/guia': typeof ReservasAppGuiaRoute
+  '/reservas/hoje': typeof ReservasAppHojeRoute
+  '/reservas/hospedes': typeof ReservasAppHospedesRoute
+  '/reservas/mensagens': typeof ReservasAppMensagensRoute
+  '/reservas/regras': typeof ReservasAppRegrasRoute
+  '/reservas/tarefas': typeof ReservasAppTarefasRoute
   '/rh/beneficios': typeof RhAuthenticatedBeneficiosRoute
   '/rh/cadastro-facial': typeof RhAuthenticatedCadastroFacialRoute
   '/rh/cadastros': typeof RhAuthenticatedCadastrosRoute
@@ -1016,6 +1072,7 @@ export interface FileRoutesByTo {
   '/comissoes/reset-password': typeof ComissoesResetPasswordRoute
   '/crm/auth': typeof CrmAuthRoute
   '/crm/imoveis': typeof CrmImoveisRoute
+  '/h/$token': typeof HTokenRoute
   '/inventario/auth': typeof InventarioAuthRoute
   '/inventario/distrato': typeof InventarioDistratoRoute
   '/inventario/senha': typeof InventarioSenhaRoute
@@ -1070,6 +1127,13 @@ export interface FileRoutesByTo {
   '/operacao/repasse': typeof OperacaoAuthenticatedRepasseRoute
   '/proprietario/master': typeof ProprietarioAuthenticatedMasterRoute
   '/proprietario/painel': typeof ProprietarioAuthenticatedPainelRoute
+  '/reservas/avaliacoes': typeof ReservasAppAvaliacoesRoute
+  '/reservas/guia': typeof ReservasAppGuiaRoute
+  '/reservas/hoje': typeof ReservasAppHojeRoute
+  '/reservas/hospedes': typeof ReservasAppHospedesRoute
+  '/reservas/mensagens': typeof ReservasAppMensagensRoute
+  '/reservas/regras': typeof ReservasAppRegrasRoute
+  '/reservas/tarefas': typeof ReservasAppTarefasRoute
   '/rh/beneficios': typeof RhAuthenticatedBeneficiosRoute
   '/rh/cadastro-facial': typeof RhAuthenticatedCadastroFacialRoute
   '/rh/cadastros': typeof RhAuthenticatedCadastrosRoute
@@ -1142,6 +1206,7 @@ export interface FileRoutesById {
   '/comissoes/reset-password': typeof ComissoesResetPasswordRoute
   '/crm/auth': typeof CrmAuthRoute
   '/crm/imoveis': typeof CrmImoveisRoute
+  '/h/$token': typeof HTokenRoute
   '/inventario/auth': typeof InventarioAuthRoute
   '/inventario/distrato': typeof InventarioDistratoRoute
   '/inventario/senha': typeof InventarioSenhaRoute
@@ -1203,6 +1268,13 @@ export interface FileRoutesById {
   '/operacao/_authenticated/repasse': typeof OperacaoAuthenticatedRepasseRoute
   '/proprietario/_authenticated/master': typeof ProprietarioAuthenticatedMasterRoute
   '/proprietario/_authenticated/painel': typeof ProprietarioAuthenticatedPainelRoute
+  '/reservas/_app/avaliacoes': typeof ReservasAppAvaliacoesRoute
+  '/reservas/_app/guia': typeof ReservasAppGuiaRoute
+  '/reservas/_app/hoje': typeof ReservasAppHojeRoute
+  '/reservas/_app/hospedes': typeof ReservasAppHospedesRoute
+  '/reservas/_app/mensagens': typeof ReservasAppMensagensRoute
+  '/reservas/_app/regras': typeof ReservasAppRegrasRoute
+  '/reservas/_app/tarefas': typeof ReservasAppTarefasRoute
   '/rh/_authenticated/beneficios': typeof RhAuthenticatedBeneficiosRoute
   '/rh/_authenticated/cadastro-facial': typeof RhAuthenticatedCadastroFacialRoute
   '/rh/_authenticated/cadastros': typeof RhAuthenticatedCadastrosRoute
@@ -1270,6 +1342,7 @@ export interface FileRouteTypes {
     | '/comissoes/reset-password'
     | '/crm/auth'
     | '/crm/imoveis'
+    | '/h/$token'
     | '/inventario/auth'
     | '/inventario/distrato'
     | '/inventario/senha'
@@ -1331,6 +1404,13 @@ export interface FileRouteTypes {
     | '/operacao/repasse'
     | '/proprietario/master'
     | '/proprietario/painel'
+    | '/reservas/avaliacoes'
+    | '/reservas/guia'
+    | '/reservas/hoje'
+    | '/reservas/hospedes'
+    | '/reservas/mensagens'
+    | '/reservas/regras'
+    | '/reservas/tarefas'
     | '/rh/beneficios'
     | '/rh/cadastro-facial'
     | '/rh/cadastros'
@@ -1394,6 +1474,7 @@ export interface FileRouteTypes {
     | '/comissoes/reset-password'
     | '/crm/auth'
     | '/crm/imoveis'
+    | '/h/$token'
     | '/inventario/auth'
     | '/inventario/distrato'
     | '/inventario/senha'
@@ -1448,6 +1529,13 @@ export interface FileRouteTypes {
     | '/operacao/repasse'
     | '/proprietario/master'
     | '/proprietario/painel'
+    | '/reservas/avaliacoes'
+    | '/reservas/guia'
+    | '/reservas/hoje'
+    | '/reservas/hospedes'
+    | '/reservas/mensagens'
+    | '/reservas/regras'
+    | '/reservas/tarefas'
     | '/rh/beneficios'
     | '/rh/cadastro-facial'
     | '/rh/cadastros'
@@ -1519,6 +1607,7 @@ export interface FileRouteTypes {
     | '/comissoes/reset-password'
     | '/crm/auth'
     | '/crm/imoveis'
+    | '/h/$token'
     | '/inventario/auth'
     | '/inventario/distrato'
     | '/inventario/senha'
@@ -1580,6 +1669,13 @@ export interface FileRouteTypes {
     | '/operacao/_authenticated/repasse'
     | '/proprietario/_authenticated/master'
     | '/proprietario/_authenticated/painel'
+    | '/reservas/_app/avaliacoes'
+    | '/reservas/_app/guia'
+    | '/reservas/_app/hoje'
+    | '/reservas/_app/hospedes'
+    | '/reservas/_app/mensagens'
+    | '/reservas/_app/regras'
+    | '/reservas/_app/tarefas'
     | '/rh/_authenticated/beneficios'
     | '/rh/_authenticated/cadastro-facial'
     | '/rh/_authenticated/cadastros'
@@ -1639,6 +1735,7 @@ export interface RootRouteChildren {
   ClientesRoute: typeof ClientesRoute
   LoginRoute: typeof LoginRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
+  HTokenRoute: typeof HTokenRoute
   ApiCrmPublicLeadsCalculadoraRoute: typeof ApiCrmPublicLeadsCalculadoraRoute
   ApiProprietarioPublicCleaningReportRoute: typeof ApiProprietarioPublicCleaningReportRoute
   ApiReservasChannexWebhookRoute: typeof ApiReservasChannexWebhookRoute
@@ -1858,6 +1955,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/financeiro/'
       preLoaderRoute: typeof FinanceiroIndexRouteImport
       parentRoute: typeof FinanceiroRouteRoute
+    }
+    '/h/$token': {
+      id: '/h/$token'
+      path: '/h/$token'
+      fullPath: '/h/$token'
+      preLoaderRoute: typeof HTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/inventario/': {
       id: '/inventario/'
@@ -2312,6 +2416,55 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/reservas/'
       preLoaderRoute: typeof ReservasAppIndexRouteImport
+      parentRoute: typeof ReservasAppRouteRoute
+    }
+    '/reservas/_app/avaliacoes': {
+      id: '/reservas/_app/avaliacoes'
+      path: '/avaliacoes'
+      fullPath: '/reservas/avaliacoes'
+      preLoaderRoute: typeof ReservasAppAvaliacoesRouteImport
+      parentRoute: typeof ReservasAppRouteRoute
+    }
+    '/reservas/_app/guia': {
+      id: '/reservas/_app/guia'
+      path: '/guia'
+      fullPath: '/reservas/guia'
+      preLoaderRoute: typeof ReservasAppGuiaRouteImport
+      parentRoute: typeof ReservasAppRouteRoute
+    }
+    '/reservas/_app/hoje': {
+      id: '/reservas/_app/hoje'
+      path: '/hoje'
+      fullPath: '/reservas/hoje'
+      preLoaderRoute: typeof ReservasAppHojeRouteImport
+      parentRoute: typeof ReservasAppRouteRoute
+    }
+    '/reservas/_app/hospedes': {
+      id: '/reservas/_app/hospedes'
+      path: '/hospedes'
+      fullPath: '/reservas/hospedes'
+      preLoaderRoute: typeof ReservasAppHospedesRouteImport
+      parentRoute: typeof ReservasAppRouteRoute
+    }
+    '/reservas/_app/mensagens': {
+      id: '/reservas/_app/mensagens'
+      path: '/mensagens'
+      fullPath: '/reservas/mensagens'
+      preLoaderRoute: typeof ReservasAppMensagensRouteImport
+      parentRoute: typeof ReservasAppRouteRoute
+    }
+    '/reservas/_app/regras': {
+      id: '/reservas/_app/regras'
+      path: '/regras'
+      fullPath: '/reservas/regras'
+      preLoaderRoute: typeof ReservasAppRegrasRouteImport
+      parentRoute: typeof ReservasAppRouteRoute
+    }
+    '/reservas/_app/tarefas': {
+      id: '/reservas/_app/tarefas'
+      path: '/tarefas'
+      fullPath: '/reservas/tarefas'
+      preLoaderRoute: typeof ReservasAppTarefasRouteImport
       parentRoute: typeof ReservasAppRouteRoute
     }
     '/rh/_authenticated/beneficios': {
@@ -2945,10 +3098,24 @@ const ProprietarioRouteRouteWithChildren =
   ProprietarioRouteRoute._addFileChildren(ProprietarioRouteRouteChildren)
 
 interface ReservasAppRouteRouteChildren {
+  ReservasAppAvaliacoesRoute: typeof ReservasAppAvaliacoesRoute
+  ReservasAppGuiaRoute: typeof ReservasAppGuiaRoute
+  ReservasAppHojeRoute: typeof ReservasAppHojeRoute
+  ReservasAppHospedesRoute: typeof ReservasAppHospedesRoute
+  ReservasAppMensagensRoute: typeof ReservasAppMensagensRoute
+  ReservasAppRegrasRoute: typeof ReservasAppRegrasRoute
+  ReservasAppTarefasRoute: typeof ReservasAppTarefasRoute
   ReservasAppIndexRoute: typeof ReservasAppIndexRoute
 }
 
 const ReservasAppRouteRouteChildren: ReservasAppRouteRouteChildren = {
+  ReservasAppAvaliacoesRoute: ReservasAppAvaliacoesRoute,
+  ReservasAppGuiaRoute: ReservasAppGuiaRoute,
+  ReservasAppHojeRoute: ReservasAppHojeRoute,
+  ReservasAppHospedesRoute: ReservasAppHospedesRoute,
+  ReservasAppMensagensRoute: ReservasAppMensagensRoute,
+  ReservasAppRegrasRoute: ReservasAppRegrasRoute,
+  ReservasAppTarefasRoute: ReservasAppTarefasRoute,
   ReservasAppIndexRoute: ReservasAppIndexRoute,
 }
 
@@ -3035,6 +3202,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClientesRoute: ClientesRoute,
   LoginRoute: LoginRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
+  HTokenRoute: HTokenRoute,
   ApiCrmPublicLeadsCalculadoraRoute: ApiCrmPublicLeadsCalculadoraRoute,
   ApiProprietarioPublicCleaningReportRoute:
     ApiProprietarioPublicCleaningReportRoute,

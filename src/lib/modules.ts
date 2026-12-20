@@ -28,7 +28,7 @@ export type ModuleInfo = {
 };
 
 export const MODULES: ModuleInfo[] = [
-  { id: "reservas", title: "Reservas", short: "Reservas", description: "Calendário, preços por dia e canais", home: "/reservas", icon: CalendarRange, group: "Operação", bloco: "operacao" },
+  { id: "reservas", title: "Reservas", short: "Reservas", description: "Calendário, preços por dia e canais", home: "/reservas/hoje", icon: CalendarRange, group: "Operação", bloco: "operacao" },
   { id: "limpezas", title: "Limpezas", short: "Limpezas", description: "Agenda, checklist, fotos e equipe de limpeza", home: "/limpezas/painel", icon: Sparkles, group: "Operação", bloco: "operacao" },
   { id: "operacao", title: "Operação Dia e Noite", short: "Operação", description: "Check-ins, demandas, turnos e prestadores", home: "/operacao/painel", icon: SunMoon, group: "Operação", bloco: "operacao" },
   { id: "atendimento", title: "Atendimento", short: "Atendimento", description: "Caixa de entrada de hóspedes e supervisão", home: "/atendimento", icon: MessagesSquare, group: "Operação", bloco: "operacao" },
