@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Copy, Loader2, Plus, Star, Trash2 } from "lucide-react";
+import { Copy, Loader2, Plus, Sparkles, Star, Trash2 } from "lucide-react";
+import { sugerirRespostaAvaliacao } from "@/modules/reservas/lib/agente.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,6 +39,20 @@ function AvaliacoesPage() {
   const [nova, setNova] = useState<Omit<Avaliacao, "id" | "resposta" | "respondida_em"> | null>(null);
   const [respondendo, setRespondendo] = useState<Avaliacao | null>(null);
   const [texto, setTexto] = useState("");
+  const [gerandoIa, setGerandoIa] = useState(false);
+  async function gerarComIa() {
+    if (!respondendo) return;
+    setGerandoIa(true);
+    try {
+      const r = await sugerirRespostaAvaliacao({ data: { avaliacaoId: respondendo.id } });
+      if (r.ok) setTexto(r.texto);
+      else toast.error(r.error);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível gerar.");
+    } finally {
+      setGerandoIa(false);
+    }
+  }
   const [filtro, setFiltro] = useState<"todas" | "sem_resposta" | "baixas">("todas");
 
   const carregar = useCallback(async () => {
@@ -126,7 +141,7 @@ function AvaliacoesPage() {
       <Dialog open={!!respondendo} onOpenChange={(o) => !o && setRespondendo(null)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader><DialogTitle>Responder avaliação</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">Resposta sugerida conforme a nota. Ajuste, copie e publique no canal; depois salve aqui.</p>
+          <div className="flex items-start justify-between gap-3"><p className="text-sm text-muted-foreground">Resposta sugerida conforme a nota. Ajuste, copie e publique no canal; depois salve aqui.</p><Button size="sm" variant="outline" className="shrink-0 gap-1.5" disabled={gerandoIa} onClick={() => void gerarComIa()}>{gerandoIa ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} Escrever com IA</Button></div>
           <Textarea rows={6} value={texto} onChange={(e) => setTexto(e.target.value)} />
           <DialogFooter>
             <Button variant="outline" className="gap-1.5" onClick={() => { void navigator.clipboard.writeText(texto); toast.success("Copiada"); }}><Copy className="h-4 w-4" /> Copiar</Button>

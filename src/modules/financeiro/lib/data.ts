@@ -52,3 +52,29 @@ export async function salvarCanal(id: string, comissao_pct: number) {
   const { error } = await sb.from("fin_canais").update({ comissao_pct }).eq("id", id);
   falhou(error);
 }
+
+/** Dados para a Analitica: imoveis, reservas que tocam o periodo (e o anterior), extras e comissoes. */
+export async function carregarAnalitica(de: string, ate: string) {
+  const [im, rs, cn] = await Promise.all([
+    sb.from("ch_listings").select("id,name,taxa_limpeza,taxa_adm_pct,active").order("sort_order").order("name"),
+    sb.from("ch_bookings").select("id,listing_id,channel,check_in,check_out,total,status,created_at").lt("check_in", ate).gte("check_out", de),
+    sb.from("fin_canais").select("canal,comissao_pct"),
+  ]);
+  for (const r of [im, rs, cn]) falhou(r.error);
+  const reservas = (rs.data ?? []) as import("./analitica").ReservaA[];
+  const ids = reservas.map((r) => r.id);
+  let extras: import("./analitica").ExtraA[] = [];
+  for (let i = 0; i < ids.length; i += 300) {
+    const { data, error } = await sb.from("hosp_pedidos").select("booking_id,preco").in("booking_id", ids.slice(i, i + 300)).in("status", ["aceito", "pago"]);
+    falhou(error);
+    extras = extras.concat(((data ?? []) as { booking_id: string; preco: number }[]).map((e) => ({ ...e, preco: Number(e.preco) })));
+  }
+  const comissao = Object.fromEntries(((cn.data ?? []) as { canal: string; comissao_pct: number }[]).map((c) => [c.canal, Number(c.comissao_pct)]));
+  for (const [c, v] of Object.entries(CANAIS_PADRAO)) if (!(c in comissao)) comissao[c] = v;
+  return {
+    imoveis: ((im.data ?? []) as import("./analitica").ImovelA[]).map((i) => ({ ...i, taxa_limpeza: Number(i.taxa_limpeza), taxa_adm_pct: Number(i.taxa_adm_pct) })),
+    reservas: reservas.map((r) => ({ ...r, total: r.total == null ? null : Number(r.total) })),
+    extras,
+    comissao,
+  };
+}

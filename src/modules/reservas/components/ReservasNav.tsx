@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { CalendarDays, ClipboardList, Home, MessageSquare, Settings2, Star, Users, BookOpen } from "lucide-react";
+import { Bot, CalendarDays, ClipboardList, Home, MessageSquare, Settings2, Star, Users, BookOpen } from "lucide-react";
 import type { ReactNode } from "react";
 
 const ABAS = [
@@ -7,6 +7,7 @@ const ABAS = [
   { to: "/reservas", label: "Calendário", icon: CalendarDays, exato: true },
   { to: "/reservas/tarefas", label: "Tarefas", icon: ClipboardList },
   { to: "/reservas/mensagens", label: "Mensagens", icon: MessageSquare },
+  { to: "/reservas/agente", label: "Agente IA", icon: Bot },
   { to: "/reservas/hospedes", label: "Hóspedes", icon: Users },
   { to: "/reservas/avaliacoes", label: "Avaliações", icon: Star },
   { to: "/reservas/regras", label: "Regras", icon: Settings2 },
