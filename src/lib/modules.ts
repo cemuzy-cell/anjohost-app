@@ -2,6 +2,7 @@
 export type ModuleInfo = { id: string; title: string; description: string };
 
 export const MODULES: ModuleInfo[] = [
+  { id: "reservas", title: "Reservas", description: "Calendário de reservas e precificação por dia" },
   { id: "limpezas", title: "Limpezas", description: "Calendário, checklist, fotos e equipe de limpeza" },
   { id: "crm", title: "CRM de Captação", description: "Leads de captação, anúncios e contratos" },
   { id: "inventario", title: "Inventário", description: "Acomodações, fotos, textos e vistorias" },

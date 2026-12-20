@@ -17,6 +17,7 @@ import { Route as InventarioRouteRouteImport } from './routes/inventario/route'
 import { Route as LimpezasRouteRouteImport } from './routes/limpezas/route'
 import { Route as OperacaoRouteRouteImport } from './routes/operacao/route'
 import { Route as ProprietarioRouteRouteImport } from './routes/proprietario/route'
+import { Route as ReservasRouteRouteImport } from './routes/reservas/route'
 import { Route as RhRouteRouteImport } from './routes/rh/route'
 import { Route as AtendimentoIndexRouteImport } from './routes/atendimento/index'
 import { Route as AtendimentoAuthenticatedRouteRouteImport } from './routes/atendimento/_authenticated/route'
@@ -46,6 +47,8 @@ import { Route as ProprietarioIndexRouteImport } from './routes/proprietario/ind
 import { Route as ProprietarioAuthenticatedRouteRouteImport } from './routes/proprietario/_authenticated/route'
 import { Route as ProprietarioAuthRouteImport } from './routes/proprietario/auth'
 import { Route as ProprietarioDemoRouteImport } from './routes/proprietario/demo'
+import { Route as ReservasAppRouteRouteImport } from './routes/reservas/_app/route'
+import { Route as ReservasAuthRouteImport } from './routes/reservas/auth'
 import { Route as RhIndexRouteImport } from './routes/rh/index'
 import { Route as RhAuthenticatedRouteRouteImport } from './routes/rh/_authenticated/route'
 import { Route as RhAuthRouteImport } from './routes/rh/auth'
@@ -93,6 +96,7 @@ import { Route as OperacaoAuthenticatedRelatoriosRouteImport } from './routes/op
 import { Route as OperacaoAuthenticatedRepasseRouteImport } from './routes/operacao/_authenticated/repasse'
 import { Route as ProprietarioAuthenticatedMasterRouteImport } from './routes/proprietario/_authenticated/master'
 import { Route as ProprietarioAuthenticatedPainelRouteImport } from './routes/proprietario/_authenticated/painel'
+import { Route as ReservasAppIndexRouteImport } from './routes/reservas/_app/index'
 import { Route as RhAuthenticatedBeneficiosRouteImport } from './routes/rh/_authenticated/beneficios'
 import { Route as RhAuthenticatedCadastroFacialRouteImport } from './routes/rh/_authenticated/cadastro-facial'
 import { Route as RhAuthenticatedCadastrosRouteImport } from './routes/rh/_authenticated/cadastros'
@@ -169,6 +173,11 @@ const OperacaoRouteRoute = OperacaoRouteRouteImport.update({
 const ProprietarioRouteRoute = ProprietarioRouteRouteImport.update({
   id: '/proprietario',
   path: '/proprietario',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReservasRouteRoute = ReservasRouteRouteImport.update({
+  id: '/reservas',
+  path: '/reservas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RhRouteRoute = RhRouteRouteImport.update({
@@ -315,6 +324,15 @@ const ProprietarioDemoRoute = ProprietarioDemoRouteImport.update({
   id: '/demo',
   path: '/demo',
   getParentRoute: () => ProprietarioRouteRoute,
+} as any)
+const ReservasAppRouteRoute = ReservasAppRouteRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => ReservasRouteRoute,
+} as any)
+const ReservasAuthRoute = ReservasAuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => ReservasRouteRoute,
 } as any)
 const RhIndexRoute = RhIndexRouteImport.update({
   id: '/',
@@ -586,6 +604,11 @@ const ProprietarioAuthenticatedPainelRoute =
     path: '/painel',
     getParentRoute: () => ProprietarioAuthenticatedRouteRoute,
   } as any)
+const ReservasAppIndexRoute = ReservasAppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ReservasAppRouteRoute,
+} as any)
 const RhAuthenticatedBeneficiosRoute =
   RhAuthenticatedBeneficiosRouteImport.update({
     id: '/beneficios',
@@ -812,6 +835,7 @@ export interface FileRoutesByFullPath {
   '/limpezas': typeof LimpezasRouteRouteWithChildren
   '/operacao': typeof OperacaoRouteRouteWithChildren
   '/proprietario': typeof ProprietarioRouteRouteWithChildren
+  '/reservas': typeof ReservasRouteRouteWithChildren
   '/rh': typeof RhRouteRouteWithChildren
   '/atendimento/auth': typeof AtendimentoAuthRoute
   '/atendimento/reset-password': typeof AtendimentoResetPasswordRoute
@@ -828,6 +852,7 @@ export interface FileRoutesByFullPath {
   '/operacao/auth': typeof OperacaoAuthRoute
   '/proprietario/auth': typeof ProprietarioAuthRoute
   '/proprietario/demo': typeof ProprietarioDemoRoute
+  '/reservas/auth': typeof ReservasAuthRoute
   '/rh/auth': typeof RhAuthRoute
   '/atendimento/': typeof AtendimentoIndexRoute
   '/comissoes/': typeof ComissoesIndexRoute
@@ -893,6 +918,7 @@ export interface FileRoutesByFullPath {
   '/rh/painel': typeof RhAuthenticatedPainelRoute
   '/inventario/vistoria/': typeof InventarioVistoriaIndexRoute
   '/limpezas/cadastro/': typeof LimpezasCadastroIndexRoute
+  '/reservas/': typeof ReservasAppIndexRoute
   '/api/crm/public/leads-calculadora': typeof ApiCrmPublicLeadsCalculadoraRoute
   '/api/proprietario/public/cleaning-report': typeof ApiProprietarioPublicCleaningReportRoute
   '/atendimento/inbox/$channel': typeof AtendimentoAuthenticatedInboxChannelRouteWithChildren
@@ -921,6 +947,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/reservas': typeof ReservasAppIndexRoute
   '/atendimento': typeof AtendimentoIndexRoute
   '/comissoes': typeof ComissoesIndexRoute
   '/crm': typeof CrmIndexRoute
@@ -943,6 +970,7 @@ export interface FileRoutesByTo {
   '/operacao/auth': typeof OperacaoAuthRoute
   '/proprietario/auth': typeof ProprietarioAuthRoute
   '/proprietario/demo': typeof ProprietarioDemoRoute
+  '/reservas/auth': typeof ReservasAuthRoute
   '/rh/auth': typeof RhAuthRoute
   '/inventario': typeof InventarioIndexRoute
   '/atendimento/equipe': typeof AtendimentoAuthenticatedEquipeRoute
@@ -1036,6 +1064,7 @@ export interface FileRoutesById {
   '/limpezas': typeof LimpezasRouteRouteWithChildren
   '/operacao': typeof OperacaoRouteRouteWithChildren
   '/proprietario': typeof ProprietarioRouteRouteWithChildren
+  '/reservas': typeof ReservasRouteRouteWithChildren
   '/rh': typeof RhRouteRouteWithChildren
   '/atendimento/_authenticated': typeof AtendimentoAuthenticatedRouteRouteWithChildren
   '/comissoes/_authenticated': typeof ComissoesAuthenticatedRouteRouteWithChildren
@@ -1043,6 +1072,7 @@ export interface FileRoutesById {
   '/limpezas/_authenticated': typeof LimpezasAuthenticatedRouteRouteWithChildren
   '/operacao/_authenticated': typeof OperacaoAuthenticatedRouteRouteWithChildren
   '/proprietario/_authenticated': typeof ProprietarioAuthenticatedRouteRouteWithChildren
+  '/reservas/_app': typeof ReservasAppRouteRouteWithChildren
   '/rh/_authenticated': typeof RhAuthenticatedRouteRouteWithChildren
   '/atendimento/auth': typeof AtendimentoAuthRoute
   '/atendimento/reset-password': typeof AtendimentoResetPasswordRoute
@@ -1059,6 +1089,7 @@ export interface FileRoutesById {
   '/operacao/auth': typeof OperacaoAuthRoute
   '/proprietario/auth': typeof ProprietarioAuthRoute
   '/proprietario/demo': typeof ProprietarioDemoRoute
+  '/reservas/auth': typeof ReservasAuthRoute
   '/rh/auth': typeof RhAuthRoute
   '/atendimento/': typeof AtendimentoIndexRoute
   '/comissoes/': typeof ComissoesIndexRoute
@@ -1124,6 +1155,7 @@ export interface FileRoutesById {
   '/rh/_authenticated/painel': typeof RhAuthenticatedPainelRoute
   '/inventario/vistoria/': typeof InventarioVistoriaIndexRoute
   '/limpezas/cadastro/': typeof LimpezasCadastroIndexRoute
+  '/reservas/_app/': typeof ReservasAppIndexRoute
   '/api/crm/public/leads-calculadora': typeof ApiCrmPublicLeadsCalculadoraRoute
   '/api/proprietario/public/cleaning-report': typeof ApiProprietarioPublicCleaningReportRoute
   '/atendimento/_authenticated/inbox/$channel': typeof AtendimentoAuthenticatedInboxChannelRouteWithChildren
@@ -1161,6 +1193,7 @@ export interface FileRouteTypes {
     | '/limpezas'
     | '/operacao'
     | '/proprietario'
+    | '/reservas'
     | '/rh'
     | '/atendimento/auth'
     | '/atendimento/reset-password'
@@ -1177,6 +1210,7 @@ export interface FileRouteTypes {
     | '/operacao/auth'
     | '/proprietario/auth'
     | '/proprietario/demo'
+    | '/reservas/auth'
     | '/rh/auth'
     | '/atendimento/'
     | '/comissoes/'
@@ -1242,6 +1276,7 @@ export interface FileRouteTypes {
     | '/rh/painel'
     | '/inventario/vistoria/'
     | '/limpezas/cadastro/'
+    | '/reservas/'
     | '/api/crm/public/leads-calculadora'
     | '/api/proprietario/public/cleaning-report'
     | '/atendimento/inbox/$channel'
@@ -1270,6 +1305,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/reservas'
     | '/atendimento'
     | '/comissoes'
     | '/crm'
@@ -1292,6 +1328,7 @@ export interface FileRouteTypes {
     | '/operacao/auth'
     | '/proprietario/auth'
     | '/proprietario/demo'
+    | '/reservas/auth'
     | '/rh/auth'
     | '/inventario'
     | '/atendimento/equipe'
@@ -1384,6 +1421,7 @@ export interface FileRouteTypes {
     | '/limpezas'
     | '/operacao'
     | '/proprietario'
+    | '/reservas'
     | '/rh'
     | '/atendimento/_authenticated'
     | '/comissoes/_authenticated'
@@ -1391,6 +1429,7 @@ export interface FileRouteTypes {
     | '/limpezas/_authenticated'
     | '/operacao/_authenticated'
     | '/proprietario/_authenticated'
+    | '/reservas/_app'
     | '/rh/_authenticated'
     | '/atendimento/auth'
     | '/atendimento/reset-password'
@@ -1407,6 +1446,7 @@ export interface FileRouteTypes {
     | '/operacao/auth'
     | '/proprietario/auth'
     | '/proprietario/demo'
+    | '/reservas/auth'
     | '/rh/auth'
     | '/atendimento/'
     | '/comissoes/'
@@ -1472,6 +1512,7 @@ export interface FileRouteTypes {
     | '/rh/_authenticated/painel'
     | '/inventario/vistoria/'
     | '/limpezas/cadastro/'
+    | '/reservas/_app/'
     | '/api/crm/public/leads-calculadora'
     | '/api/proprietario/public/cleaning-report'
     | '/atendimento/_authenticated/inbox/$channel'
@@ -1508,6 +1549,7 @@ export interface RootRouteChildren {
   LimpezasRouteRoute: typeof LimpezasRouteRouteWithChildren
   OperacaoRouteRoute: typeof OperacaoRouteRouteWithChildren
   ProprietarioRouteRoute: typeof ProprietarioRouteRouteWithChildren
+  ReservasRouteRoute: typeof ReservasRouteRouteWithChildren
   RhRouteRoute: typeof RhRouteRouteWithChildren
   ApiCrmPublicLeadsCalculadoraRoute: typeof ApiCrmPublicLeadsCalculadoraRoute
   ApiProprietarioPublicCleaningReportRoute: typeof ApiProprietarioPublicCleaningReportRoute
@@ -1579,6 +1621,13 @@ declare module '@tanstack/react-router' {
       path: '/proprietario'
       fullPath: '/proprietario'
       preLoaderRoute: typeof ProprietarioRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reservas': {
+      id: '/reservas'
+      path: '/reservas'
+      fullPath: '/reservas'
+      preLoaderRoute: typeof ReservasRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rh': {
@@ -1783,6 +1832,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/proprietario/demo'
       preLoaderRoute: typeof ProprietarioDemoRouteImport
       parentRoute: typeof ProprietarioRouteRoute
+    }
+    '/reservas/_app': {
+      id: '/reservas/_app'
+      path: ''
+      fullPath: '/reservas'
+      preLoaderRoute: typeof ReservasAppRouteRouteImport
+      parentRoute: typeof ReservasRouteRoute
+    }
+    '/reservas/auth': {
+      id: '/reservas/auth'
+      path: '/auth'
+      fullPath: '/reservas/auth'
+      preLoaderRoute: typeof ReservasAuthRouteImport
+      parentRoute: typeof ReservasRouteRoute
     }
     '/rh/': {
       id: '/rh/'
@@ -2112,6 +2175,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/proprietario/painel'
       preLoaderRoute: typeof ProprietarioAuthenticatedPainelRouteImport
       parentRoute: typeof ProprietarioAuthenticatedRouteRoute
+    }
+    '/reservas/_app/': {
+      id: '/reservas/_app/'
+      path: '/'
+      fullPath: '/reservas/'
+      preLoaderRoute: typeof ReservasAppIndexRouteImport
+      parentRoute: typeof ReservasAppRouteRoute
     }
     '/rh/_authenticated/beneficios': {
       id: '/rh/_authenticated/beneficios'
@@ -2724,6 +2794,31 @@ const ProprietarioRouteRouteChildren: ProprietarioRouteRouteChildren = {
 const ProprietarioRouteRouteWithChildren =
   ProprietarioRouteRoute._addFileChildren(ProprietarioRouteRouteChildren)
 
+interface ReservasAppRouteRouteChildren {
+  ReservasAppIndexRoute: typeof ReservasAppIndexRoute
+}
+
+const ReservasAppRouteRouteChildren: ReservasAppRouteRouteChildren = {
+  ReservasAppIndexRoute: ReservasAppIndexRoute,
+}
+
+const ReservasAppRouteRouteWithChildren =
+  ReservasAppRouteRoute._addFileChildren(ReservasAppRouteRouteChildren)
+
+interface ReservasRouteRouteChildren {
+  ReservasAppRouteRoute: typeof ReservasAppRouteRouteWithChildren
+  ReservasAuthRoute: typeof ReservasAuthRoute
+}
+
+const ReservasRouteRouteChildren: ReservasRouteRouteChildren = {
+  ReservasAppRouteRoute: ReservasAppRouteRouteWithChildren,
+  ReservasAuthRoute: ReservasAuthRoute,
+}
+
+const ReservasRouteRouteWithChildren = ReservasRouteRoute._addFileChildren(
+  ReservasRouteRouteChildren,
+)
+
 interface RhAuthenticatedRouteRouteChildren {
   RhAuthenticatedBeneficiosRoute: typeof RhAuthenticatedBeneficiosRoute
   RhAuthenticatedCadastroFacialRoute: typeof RhAuthenticatedCadastroFacialRoute
@@ -2783,6 +2878,7 @@ const rootRouteChildren: RootRouteChildren = {
   LimpezasRouteRoute: LimpezasRouteRouteWithChildren,
   OperacaoRouteRoute: OperacaoRouteRouteWithChildren,
   ProprietarioRouteRoute: ProprietarioRouteRouteWithChildren,
+  ReservasRouteRoute: ReservasRouteRouteWithChildren,
   RhRouteRoute: RhRouteRouteWithChildren,
   ApiCrmPublicLeadsCalculadoraRoute: ApiCrmPublicLeadsCalculadoraRoute,
   ApiProprietarioPublicCleaningReportRoute:

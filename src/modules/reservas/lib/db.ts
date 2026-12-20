@@ -1,0 +1,196 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { supabase as typedClient } from "@/integrations/supabase/client";
+import { addDays, range, weekday } from "./dates";
+
+// As tabelas do modulo Reservas ainda nao estao nos tipos gerados; usamos o cliente sem tipos.
+export const db = typedClient as unknown as SupabaseClient;
+
+export type Listing = {
+  id: string;
+  name: string;
+  short_name: string | null;
+  base_price: number;
+  min_stay: number;
+  max_guests: number | null;
+  active: boolean;
+  sort_order: number;
+  channex_room_type_id: string | null;
+};
+
+export type Rate = {
+  listing_id: string;
+  date: string;
+  price: number | null;
+  min_stay: number | null;
+  closed: boolean;
+};
+
+export type Booking = {
+  id: string;
+  listing_id: string;
+  guest_name: string;
+  guests: number | null;
+  phone: string | null;
+  channel: string;
+  check_in: string;
+  check_out: string;
+  total: number | null;
+  status: "confirmada" | "pendente" | "cancelada";
+  notes: string | null;
+};
+
+export const CHANNELS: Record<string, { label: string; className: string }> = {
+  direto: { label: "Direto", className: "bg-[#1E3D3A] text-[#F4EFE7]" },
+  airbnb: { label: "Airbnb", className: "bg-[#E0565B] text-white" },
+  booking: { label: "Booking", className: "bg-[#1F4F9E] text-white" },
+  expedia: { label: "Expedia", className: "bg-[#F2C14E] text-[#1A201E]" },
+  decolar: { label: "Decolar", className: "bg-[#7A3E9D] text-white" },
+  outro: { label: "Outro", className: "bg-[#6A6259] text-white" },
+};
+
+const OTHER = { label: "Outro", className: "bg-[#6A6259] text-white" };
+export function channelInfo(c: string): { label: string; className: string } {
+  return CHANNELS[c] ?? OTHER;
+}
+
+function fail(error: { message: string } | null) {
+  if (error) throw new Error(translate(error.message));
+}
+
+export function translate(msg: string): string {
+  if (msg.includes("ch_bookings_sem_sobreposicao")) return "Já existe uma reserva nessas datas para este imóvel.";
+  if (msg.includes("ch_bookings_datas")) return "O check-out precisa ser depois do check-in.";
+  if (msg.includes("does not exist")) return "As tabelas do módulo Reservas ainda não foram criadas no banco.";
+  return msg;
+}
+
+export async function loadListings(): Promise<Listing[]> {
+  const { data, error } = await db
+    .from("ch_listings")
+    .select("id,name,short_name,base_price,min_stay,max_guests,active,sort_order,channex_room_type_id")
+    .eq("active", true)
+    .order("sort_order")
+    .order("name");
+  fail(error);
+  return (data ?? []) as Listing[];
+}
+
+export async function loadWindow(start: string, days: number) {
+  const end = addDays(start, days);
+  const [rates, bookings] = await Promise.all([
+    db.from("ch_rates").select("listing_id,date,price,min_stay,closed").gte("date", start).lt("date", end),
+    db
+      .from("ch_bookings")
+      .select("id,listing_id,guest_name,guests,phone,channel,check_in,check_out,total,status,notes")
+      .neq("status", "cancelada")
+      .lt("check_in", end)
+      .gt("check_out", start)
+      .order("check_in"),
+  ]);
+  fail(rates.error);
+  fail(bookings.error);
+  return { rates: (rates.data ?? []) as Rate[], bookings: (bookings.data ?? []) as Booking[] };
+}
+
+export async function saveListing(l: Partial<Listing> & { name: string }) {
+  const payload = {
+    name: l.name,
+    short_name: l.short_name || null,
+    base_price: l.base_price ?? 0,
+    min_stay: l.min_stay ?? 1,
+    max_guests: l.max_guests ?? null,
+  };
+  const q = l.id ? db.from("ch_listings").update(payload).eq("id", l.id) : db.from("ch_listings").insert(payload);
+  const { error } = await q;
+  fail(error);
+}
+
+export async function archiveListing(id: string) {
+  const { error } = await db.from("ch_listings").update({ active: false }).eq("id", id);
+  fail(error);
+}
+
+export type PricingInput = {
+  listingIds: string[];
+  from: string;
+  to: string; // inclusivo
+  weekdays: number[];
+  mode: "fixo" | "percentual" | "base";
+  price?: number | undefined;
+  percent?: number | undefined;
+  minStay?: number | null | undefined;
+  closed?: boolean | null | undefined;
+};
+
+/** Grava preco/estadia minima/fechamento dia a dia (uma linha por imovel e data). */
+export async function applyPricing(input: PricingInput, current: Map<string, Rate>, listings: Listing[]) {
+  const days = range(input.from, Math.max(1, (Date.parse(input.to) - Date.parse(input.from)) / 86_400_000 + 1))
+    .filter((d) => input.weekdays.includes(weekday(d)));
+  if (!days.length) throw new Error("Nenhum dia da semana selecionado dentro do período.");
+  const byId = new Map(listings.map((l) => [l.id, l]));
+
+  if (input.mode === "base" && input.minStay === undefined && input.closed === undefined) {
+    // volta tudo ao padrao do imovel
+    for (const id of input.listingIds) {
+      const { error } = await db.from("ch_rates").delete().eq("listing_id", id).in("date", days);
+      fail(error);
+    }
+    return days.length * input.listingIds.length;
+  }
+
+  const rows = input.listingIds.flatMap((id) =>
+    days.map((date) => {
+      const cur = current.get(`${id}|${date}`);
+      const listing = byId.get(id);
+      const effective = cur?.price ?? listing?.base_price ?? 0;
+      let price: number | null = cur?.price ?? null;
+      if (input.mode === "fixo" && input.price != null) price = input.price;
+      if (input.mode === "percentual" && input.percent != null)
+        price = Math.max(0, Math.round(effective * (1 + input.percent / 100)));
+      if (input.mode === "base") price = null;
+      return {
+        listing_id: id,
+        date,
+        price,
+        min_stay: input.minStay === undefined ? cur?.min_stay ?? null : input.minStay,
+        closed: input.closed == null ? cur?.closed ?? false : input.closed,
+        updated_at: new Date().toISOString(),
+        synced_at: null,
+      };
+    }),
+  );
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error } = await db.from("ch_rates").upsert(rows.slice(i, i + 500), { onConflict: "listing_id,date" });
+    fail(error);
+  }
+  return rows.length;
+}
+
+export async function saveBooking(b: Partial<Booking> & Pick<Booking, "listing_id" | "guest_name" | "check_in" | "check_out">) {
+  const payload = {
+    listing_id: b.listing_id,
+    guest_name: b.guest_name,
+    guests: b.guests ?? null,
+    phone: b.phone || null,
+    channel: b.channel ?? "direto",
+    check_in: b.check_in,
+    check_out: b.check_out,
+    total: b.total ?? null,
+    status: b.status ?? "confirmada",
+    notes: b.notes || null,
+  };
+  const q = b.id ? db.from("ch_bookings").update(payload).eq("id", b.id) : db.from("ch_bookings").insert(payload);
+  const { error } = await q;
+  fail(error);
+}
+
+/** Soma das diarias do periodo (check-out nao conta). */
+export function quote(listing: Listing, checkIn: string, checkOut: string, rates: Map<string, Rate>) {
+  let total = 0;
+  let nights = 0;
+  for (let d = checkIn; d < checkOut; d = addDays(d, 1)) {
+    total += rates.get(`${listing.id}|${d}`)?.price ?? listing.base_price;
+    nights++;
+  }
+  return { total, nights };
+}
