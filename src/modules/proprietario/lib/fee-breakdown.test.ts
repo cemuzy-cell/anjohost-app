@@ -4,7 +4,7 @@ import type { Reservation } from "./finance";
 
 const res = (o: Partial<Reservation> = {}): Reservation => ({
   id: "r1", property_id: "p1", guest_name: "Ana", check_in: "2026-03-10", check_out: "2026-03-15",
-  total_value: 1000, override_value: null, override_note: null, status: "booked", stays_id: null, channel: "Booking (Guesty)",
+  total_value: 1000, override_value: null, override_note: null, status: "booked", canal_id: null, channel: "Booking (PMS)",
   channel_fee: 150, cleaning_fee: 150, base_value: 700, ...o,
 });
 
@@ -29,10 +29,10 @@ describe("reservation fee breakdown", () => {
     expect(b.adjustment).toBe(-100);
     expect(b.net).toBe(480);
   });
-  it("Guesty direct and site bookings are the Anjo Host channel", () => {
-    expect(channelKind("Direta (Guesty)")).toBe("suhcasa");
-    expect(channelKind("Direta (exportada Guesty)")).toBe("suhcasa");
-    expect(channelKind("Direto (Stays)")).toBe("direct");
+  it("PMS direct and site bookings are the Anjo Host channel", () => {
+    expect(channelKind("Direta (PMS)")).toBe("anjohost");
+    expect(channelKind("Direta (exportada PMS)")).toBe("anjohost");
+    expect(channelKind("Direto (canal)")).toBe("direct");
     expect(channelKind("API airbnb")).toBe("airbnb");
     expect(channelKind("Hoteis.com")).toBe("expedia");
   });
@@ -48,7 +48,7 @@ describe("cleaning fee larger than the reservation", () => {
   it("a zero-value reservation stays at zero", () => {
     expect(feeBreakdown(res({ total_value: 0, channel_fee: 0, cleaning_fee: 150, base_value: -150 }), true, 20).base).toBe(0);
   });
-  it("Stays rows with a positive stored base keep it", () => {
+  it("canal rows with a positive stored base keep it", () => {
     expect(feeBreakdown(res({ total_value: 100, channel_fee: 10, cleaning_fee: 150, base_value: 800 }), true, 20).base).toBe(800);
   });
 });

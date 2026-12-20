@@ -48,7 +48,7 @@ export type Database = {
           bedrooms: number
           company_id: string | null
           created_at: string
-          guesty_listing_id: string | null
+          pms_listing_id: string | null
           ical_url: string | null
           id: string
           last_sync_at: string | null
@@ -58,7 +58,7 @@ export type Database = {
           notes: string | null
           photo_path: string | null
           size: Database["public"]["Enums"]["apt_size"]
-          stays_listing_id: string | null
+          canal_listing_id: string | null
           wifi: string | null
           with_laundry: boolean
         }
@@ -69,7 +69,7 @@ export type Database = {
           bedrooms?: number
           company_id?: string | null
           created_at?: string
-          guesty_listing_id?: string | null
+          pms_listing_id?: string | null
           ical_url?: string | null
           id?: string
           last_sync_at?: string | null
@@ -79,7 +79,7 @@ export type Database = {
           notes?: string | null
           photo_path?: string | null
           size?: Database["public"]["Enums"]["apt_size"]
-          stays_listing_id?: string | null
+          canal_listing_id?: string | null
           wifi?: string | null
           with_laundry?: boolean
         }
@@ -90,7 +90,7 @@ export type Database = {
           bedrooms?: number
           company_id?: string | null
           created_at?: string
-          guesty_listing_id?: string | null
+          pms_listing_id?: string | null
           ical_url?: string | null
           id?: string
           last_sync_at?: string | null
@@ -100,7 +100,7 @@ export type Database = {
           notes?: string | null
           photo_path?: string | null
           size?: Database["public"]["Enums"]["apt_size"]
-          stays_listing_id?: string | null
+          canal_listing_id?: string | null
           wifi?: string | null
           with_laundry?: boolean
         }
@@ -387,7 +387,7 @@ export type Database = {
           created_at: string
           email: string | null
           id: string
-          is_aahost_cleaning_client: boolean
+          is_anjohost_cleaning_client: boolean
           name: string
           phone: string | null
           sheet_tab: string | null
@@ -397,7 +397,7 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
-          is_aahost_cleaning_client?: boolean
+          is_anjohost_cleaning_client?: boolean
           name: string
           phone?: string | null
           sheet_tab?: string | null
@@ -407,7 +407,7 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
-          is_aahost_cleaning_client?: boolean
+          is_anjohost_cleaning_client?: boolean
           name?: string
           phone?: string | null
           sheet_tab?: string | null
@@ -417,32 +417,32 @@ export type Database = {
       company_integrations: {
         Row: {
           company_id: string
-          guesty_client_id: string | null
-          guesty_client_secret: string | null
+          pms_client_id: string | null
+          pms_client_secret: string | null
           provider: string
-          stays_client_id: string | null
-          stays_client_secret: string | null
-          stays_domain: string | null
+          canal_client_id: string | null
+          canal_client_secret: string | null
+          canal_domain: string | null
           updated_at: string
         }
         Insert: {
           company_id: string
-          guesty_client_id?: string | null
-          guesty_client_secret?: string | null
+          pms_client_id?: string | null
+          pms_client_secret?: string | null
           provider?: string
-          stays_client_id?: string | null
-          stays_client_secret?: string | null
-          stays_domain?: string | null
+          canal_client_id?: string | null
+          canal_client_secret?: string | null
+          canal_domain?: string | null
           updated_at?: string
         }
         Update: {
           company_id?: string
-          guesty_client_id?: string | null
-          guesty_client_secret?: string | null
+          pms_client_id?: string | null
+          pms_client_secret?: string | null
           provider?: string
-          stays_client_id?: string | null
-          stays_client_secret?: string | null
-          stays_domain?: string | null
+          canal_client_id?: string | null
+          canal_client_secret?: string | null
+          canal_domain?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -670,7 +670,7 @@ export type Database = {
         }
         Relationships: []
       }
-      guesty_tokens: {
+      pms_tokens: {
         Row: {
           access_token: string
           company_id: string
@@ -688,7 +688,7 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "guesty_tokens_company_id_fkey"
+            foreignKeyName: "pms_tokens_company_id_fkey"
             columns: ["company_id"]
             isOneToOne: true
             referencedRelation: "companies"
@@ -1189,7 +1189,7 @@ export type Database = {
       can_see_ticket: { Args: { _t: string }; Returns: boolean }
       cleaning_types: { Args: never; Returns: string[] }
       client_update_apartment_sync: {
-        Args: { _apt: string; _guesty: string; _ical: string; _stays: string }
+        Args: { _apt: string; _pms: string; _ical: string; _canal: string }
         Returns: undefined
       }
       has_role: {

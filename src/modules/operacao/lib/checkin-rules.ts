@@ -1,4 +1,4 @@
-/** Calendar date (YYYY-MM-DD) in SuhCasa's local time, Rio de Janeiro. */
+/** Calendar date (YYYY-MM-DD) in AnjoHost's local time, Rio de Janeiro. */
 export function localDateKey(value: string | Date) {
   const d = typeof value === "string" ? new Date(value) : value;
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(d);

@@ -81,7 +81,7 @@ export function Commissions() {
         "Base (R$)": x.value, "% administração": Number(r.property.admin_fee_pct), "Comissão de administração (R$)": x.commission,
       })));
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(det), "Reservas");
-      XLSX.writeFile(wb, `Comissoes_Suhcasa_${month}.xlsx`);
+      XLSX.writeFile(wb, `Comissoes_Anjohost_${month}.xlsx`);
     } catch (e) { toast.error((e as Error).message); }
   }
 

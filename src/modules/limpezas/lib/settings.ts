@@ -45,7 +45,7 @@ export function useSettings() {
 
 /* ---- "Ver como faxineira" (preview mode, supervisor only) ---- */
 export type Preview = { cleanerId: string; name: string } | null;
-const KEY = "aahost-preview-cleaner";
+const KEY = "anjohost-preview-cleaner";
 const listeners = new Set<() => void>();
 let cache: string | null | undefined;
 

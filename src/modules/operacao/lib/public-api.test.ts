@@ -37,7 +37,7 @@ describe("public API", () => {
     expect(row.finalized_at).toBe("2026-10-01T10:00:00-03:00");
   });
 
-  it("keeps external ids apart from Guesty ones", () => {
+  it("keeps external ids apart from PMS ones", () => {
     const d = demandInputSchema.parse({ titulo: "x", categoria: "diversas", id_externo: "42" });
     expect(demandRow(d, "u").external_id).toBe("api:42");
   });

@@ -1,8 +1,8 @@
-// Server-only: sends owner blocks/own bookings to Guesty (calendar owner block) and Stays, recording the outcome on owner_blocks.
+// Server-only: sends owner blocks/own bookings to Pms (calendar owner block) and Canal, recording the outcome on owner_blocks.
 
 export type BlockData = { kind: string; start_date: string; end_date: string; guests_count: number | null; guest_full_name: string | null; guest_phone: string | null; note: string | null };
-export type BlockRow = BlockData & { id: string; created_by: string | null; stays_synced: boolean; guesty_synced: boolean };
-export type BlockProp = { stays_listing_id: string | null; guesty_listing_id: string | null };
+export type BlockRow = BlockData & { id: string; created_by: string | null; canal_synced: boolean; pms_synced: boolean };
+export type BlockProp = { canal_listing_id: string | null; pms_listing_id: string | null };
 
 export function blockNote(b: BlockData, owner?: string | null) {
   return [
@@ -16,11 +16,11 @@ export function blockNote(b: BlockData, owner?: string | null) {
   ].filter(Boolean).join(" | ");
 }
 
-async function pushToStays(listingId: string, b: BlockData, owner?: string | null) {
-  const domain = process.env["STAYS_DOMAIN"];
-  const id = process.env["STAYS_CLIENT_ID"];
-  const secret = process.env["STAYS_CLIENT_SECRET"];
-  if (!domain || !id || !secret) throw new Error("Credenciais da Stays não configuradas");
+async function pushToCanal(listingId: string, b: BlockData, owner?: string | null) {
+  const domain = process.env["CANAL_DOMAIN"];
+  const id = process.env["CANAL_CLIENT_ID"];
+  const secret = process.env["CANAL_CLIENT_SECRET"];
+  if (!domain || !id || !secret) throw new Error("Credenciais do canal não configuradas");
   const host = domain.replace(/^https?:\/\//, "").replace(/\/$/, "");
   const res = await fetch(`https://${host}/external/v1/booking/reservations`, {
     method: "POST",
@@ -28,12 +28,12 @@ async function pushToStays(listingId: string, b: BlockData, owner?: string | nul
     body: JSON.stringify({ type: "blocked", listingId, checkInDate: b.start_date, checkOutDate: b.end_date, internalNote: blockNote(b, owner), cleaningTaskAfter: true }),
   });
   const text = await res.text();
-  if (!res.ok) throw new Error(`Stays [${res.status}]: ${text.slice(0, 300)}`);
+  if (!res.ok) throw new Error(`canal [${res.status}]: ${text.slice(0, 300)}`);
   const json = JSON.parse(text || "{}");
   return String(json._id ?? json.id ?? "");
 }
 
-/** Sends a block to whichever systems still miss it (Guesty and Stays independently) and records the outcome. */
+/** Sends a block to whichever systems still miss it (Pms and Canal independently) and records the outcome. */
 export async function pushBlock(row: BlockRow, prop: BlockProp) {
   const { supabaseAdmin } = await import("@/modules/proprietario/integrations/supabase/client.server");
   let owner: string | null = null;
@@ -42,36 +42,36 @@ export async function pushBlock(row: BlockRow, prop: BlockProp) {
     owner = p ? [p.full_name, p.email].filter(Boolean).join(" · ") : null;
   }
   const errors: string[] = [];
-  let guesty = row.guesty_synced, stays = row.stays_synced;
+  let pms = row.pms_synced, canal = row.canal_synced;
 
-  if (!guesty) {
-    const ids = (prop.guesty_listing_id ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (!pms) {
+    const ids = (prop.pms_listing_id ?? "").split(",").map((s) => s.trim()).filter(Boolean);
     if (!ids.length) {
-      await supabaseAdmin.from("owner_blocks").update({ guesty_error: "Imóvel sem anúncio da Guesty" }).eq("id", row.id);
+      await supabaseAdmin.from("owner_blocks").update({ pms_error: "Imóvel sem anúncio da Pms" }).eq("id", row.id);
     } else {
       try {
-        const { blockGuestyDates } = await import("./guesty.server");
-        const done = await blockGuestyDates(ids, row.start_date, row.end_date, blockNote(row, owner));
-        await supabaseAdmin.from("owner_blocks").update({ guesty_synced: true, guesty_listing_ids: done.join(","), guesty_error: null, guesty_synced_at: new Date().toISOString() }).eq("id", row.id);
-        guesty = true;
+        const { blockPmsDates } = await import("./pms.server");
+        const done = await blockPmsDates(ids, row.start_date, row.end_date, blockNote(row, owner));
+        await supabaseAdmin.from("owner_blocks").update({ pms_synced: true, pms_listing_ids: done.join(","), pms_error: null, pms_synced_at: new Date().toISOString() }).eq("id", row.id);
+        pms = true;
       } catch (e) {
         const msg = (e as Error).message;
-        console.error("Guesty block failed", msg);
+        console.error("PMS block failed", msg);
         errors.push(msg);
-        await supabaseAdmin.from("owner_blocks").update({ guesty_error: msg }).eq("id", row.id);
+        await supabaseAdmin.from("owner_blocks").update({ pms_error: msg }).eq("id", row.id);
       }
     }
   }
-  if (!stays && prop.stays_listing_id) {
+  if (!canal && prop.canal_listing_id) {
     try {
-      const sid = await pushToStays(prop.stays_listing_id, row, owner);
-      await supabaseAdmin.from("owner_blocks").update({ stays_synced: true, stays_block_id: sid, stays_error: null }).eq("id", row.id);
-      stays = true;
+      const sid = await pushToCanal(prop.canal_listing_id, row, owner);
+      await supabaseAdmin.from("owner_blocks").update({ canal_synced: true, canal_block_id: sid, canal_error: null }).eq("id", row.id);
+      canal = true;
     } catch (e) {
       const msg = (e as Error).message;
-      console.error("Stays block failed", msg);
-      await supabaseAdmin.from("owner_blocks").update({ stays_error: msg }).eq("id", row.id);
+      console.error("canal block failed", msg);
+      await supabaseAdmin.from("owner_blocks").update({ canal_error: msg }).eq("id", row.id);
     }
   }
-  return { guesty, stays, errors };
+  return { pms, canal, errors };
 }

@@ -17,9 +17,9 @@ export const Route = createFileRoute("/limpezas/_authenticated/integracoes")({
   head: () => ({
     meta: [
       { title: "Integração com channel manager — Anjo Host" },
-      { name: "description", content: "Conecte a Guesty ou links de calendário para criar limpezas automaticamente." },
+      { name: "description", content: "Conecte o PMS ou links de calendário para criar limpezas automaticamente." },
       { property: "og:title", content: "Integração com channel manager — Anjo Host" },
-      { property: "og:description", content: "Conecte a Guesty ou links de calendário para criar limpezas automaticamente." },
+      { property: "og:description", content: "Conecte o PMS ou links de calendário para criar limpezas automaticamente." },
     ],
   }),
   component: Integrations,
@@ -40,7 +40,7 @@ function Integrations() {
       qc.invalidateQueries({ queryKey: ["apartments"] });
       qc.invalidateQueries({ queryKey: ["cleanings"] });
       qc.invalidateQueries({ queryKey: ["reservations"] });
-      toast.success(`${r.total} imóveis na Guesty: ${r.created} novo(s), ${r.updated} atualizado(s). ${r.cleanings} limpeza(s) criada(s).`);
+      toast.success(`${r.total} imóveis no PMS: ${r.created} novo(s), ${r.updated} atualizado(s). ${r.cleanings} limpeza(s) criada(s).`);
     },
     onError: (e) => toast.error((e as Error).message),
   });
@@ -60,7 +60,7 @@ function Integrations() {
     <>
       <PageHeader eyebrow="Calendário automático" title="Channel manager">
         <Button variant="outline" className="rounded-full" onClick={() => imp.mutate()} disabled={imp.isPending || !effectiveCompany}>
-          <RefreshCw className={`size-4 ${imp.isPending ? "animate-spin" : ""}`} /> Importar apartamentos e reservas da Guesty
+          <RefreshCw className={`size-4 ${imp.isPending ? "animate-spin" : ""}`} /> Importar apartamentos e reservas do PMS
         </Button>
         <Button className="rounded-full" onClick={() => run.mutate()} disabled={run.isPending}>
           <RefreshCw className={`size-4 ${run.isPending ? "animate-spin" : ""}`} /> Sincronizar agora
@@ -72,7 +72,7 @@ function Integrations() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         <section className="panel p-5 lg:col-span-4">
-          <span className="eyebrow">API Guesty</span>
+          <span className="eyebrow">API PMS</span>
           {isSup && (
             <div className="mt-3 space-y-1.5">
               <Label>Empresa</Label>
@@ -83,7 +83,7 @@ function Integrations() {
             </div>
           )}
           {effectiveCompany ? (
-            <GuestyForm key={effectiveCompany} companyId={effectiveCompany} />
+            <PmsForm key={effectiveCompany} companyId={effectiveCompany} />
           ) : (
             <p className="mt-3 text-sm text-muted-foreground">
               {isSup ? "Escolha uma empresa para configurar." : "Sua conta ainda não está ligada a uma empresa. Fale com a Anjo Host."}
@@ -180,7 +180,7 @@ function SheetPanel({ isMaster }: { isMaster: boolean }) {
   );
 }
 
-function GuestyForm({ companyId }: { companyId: string }) {
+function PmsForm({ companyId }: { companyId: string }) {
   const qc = useQueryClient();
   const { data } = useQuery({
     queryKey: ["integration", companyId],
@@ -189,14 +189,14 @@ function GuestyForm({ companyId }: { companyId: string }) {
       return data;
     },
   });
-  const [f, setF] = useState({ guesty_client_id: "", guesty_client_secret: "" });
+  const [f, setF] = useState({ pms_client_id: "", pms_client_secret: "" });
   useEffect(() => {
-    if (data) setF({ guesty_client_id: data.guesty_client_id ?? "", guesty_client_secret: data.guesty_client_secret ?? "" });
+    if (data) setF({ pms_client_id: data.pms_client_id ?? "", pms_client_secret: data.pms_client_secret ?? "" });
   }, [data]);
 
   const save = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("company_integrations").upsert({ company_id: companyId, provider: "guesty", ...f, updated_at: new Date().toISOString() });
+      const { error } = await supabase.from("company_integrations").upsert({ company_id: companyId, provider: "pms", ...f, updated_at: new Date().toISOString() });
       if (error) throw error;
     },
     onSuccess: () => { toast.success("Credenciais salvas"); qc.invalidateQueries({ queryKey: ["integration", companyId] }); },
@@ -205,10 +205,10 @@ function GuestyForm({ companyId }: { companyId: string }) {
 
   return (
     <form className="mt-4 space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
-      <div className="space-y-1.5"><Label>Client ID</Label><Input value={f.guesty_client_id} onChange={(e) => setF({ ...f, guesty_client_id: e.target.value })} /></div>
-      <div className="space-y-1.5"><Label>Client secret</Label><Input type="password" value={f.guesty_client_secret} onChange={(e) => setF({ ...f, guesty_client_secret: e.target.value })} /></div>
+      <div className="space-y-1.5"><Label>Client ID</Label><Input value={f.pms_client_id} onChange={(e) => setF({ ...f, pms_client_id: e.target.value })} /></div>
+      <div className="space-y-1.5"><Label>Client secret</Label><Input type="password" value={f.pms_client_secret} onChange={(e) => setF({ ...f, pms_client_secret: e.target.value })} /></div>
       <Button type="submit" className="w-full rounded-full" disabled={save.isPending}>Salvar credenciais</Button>
-      <p className="text-xs text-muted-foreground">Na Guesty: Integrações → Developer tools → OAuth applications → criar aplicativo e copiar Client ID e Client secret.</p>
+      <p className="text-xs text-muted-foreground">No PMS: Integrações → Developer tools → OAuth applications → criar aplicativo e copiar Client ID e Client secret.</p>
     </form>
   );
 }
@@ -219,7 +219,7 @@ function ApartmentLinks({ companyId }: { companyId: string | null }) {
   return (
     <table className="w-full text-sm">
       <thead className="text-left text-[11px] uppercase tracking-wide text-muted-foreground">
-        <tr><th className="px-5 py-2">Apartamento</th><th className="px-5 py-2">ID do anúncio na Guesty</th><th className="px-5 py-2">Link iCal (Airbnb, Booking…)</th><th className="px-5 py-2">Última leitura</th></tr>
+        <tr><th className="px-5 py-2">Apartamento</th><th className="px-5 py-2">ID do anúncio no PMS</th><th className="px-5 py-2">Link iCal (Airbnb, Booking…)</th><th className="px-5 py-2">Última leitura</th></tr>
       </thead>
       <tbody className="divide-y">
         {list.map((a) => <Row key={a.id} a={a} />)}
@@ -229,13 +229,13 @@ function ApartmentLinks({ companyId }: { companyId: string | null }) {
   );
 }
 
-function Row({ a }: { a: { id: string; name: string; ical_url: string | null; stays_listing_id: string | null; guesty_listing_id: string | null; last_sync_at: string | null; last_sync_status: string | null } }) {
+function Row({ a }: { a: { id: string; name: string; ical_url: string | null; canal_listing_id: string | null; pms_listing_id: string | null; last_sync_at: string | null; last_sync_status: string | null } }) {
   const qc = useQueryClient();
-  const [guesty, setGuesty] = useState(a.guesty_listing_id ?? "");
+  const [pms, setPms] = useState(a.pms_listing_id ?? "");
   const [ical, setIcal] = useState(a.ical_url ?? "");
   async function save() {
-    if (guesty === (a.guesty_listing_id ?? "") && ical === (a.ical_url ?? "")) return;
-    const { error } = await supabase.rpc("client_update_apartment_sync", { _apt: a.id, _ical: ical, _stays: a.stays_listing_id ?? "", _guesty: guesty });
+    if (pms === (a.pms_listing_id ?? "") && ical === (a.ical_url ?? "")) return;
+    const { error } = await supabase.rpc("client_update_apartment_sync", { _apt: a.id, _ical: ical, _canal: a.canal_listing_id ?? "", _pms: pms });
     if (error) toast.error(error.message);
     else { toast.success("Salvo"); qc.invalidateQueries({ queryKey: ["apartments"] }); }
   }
@@ -243,7 +243,7 @@ function Row({ a }: { a: { id: string; name: string; ical_url: string | null; st
   return (
     <tr>
       <td className="px-5 py-2 font-medium">{a.name}</td>
-      <td className="px-5 py-2"><Input className="w-48" value={guesty} onChange={(e) => setGuesty(e.target.value)} onBlur={save} /></td>
+      <td className="px-5 py-2"><Input className="w-48" value={pms} onChange={(e) => setPms(e.target.value)} onBlur={save} /></td>
       <td className="px-5 py-2"><Input className="min-w-56" placeholder="https://…ics" value={ical} onChange={(e) => setIcal(e.target.value)} onBlur={save} /></td>
       <td className="px-5 py-2 text-xs">
         {a.last_sync_at ? (

@@ -6,7 +6,7 @@ const DOT: Record<Channel, string> = {
   booking: "bg-ch-booking",
   whatsapp_hospede: "bg-ch-whatsapp",
   whatsapp_proprietario: "bg-ch-owner",
-  guesty_outros: "bg-ch-other",
+  pms_outros: "bg-ch-other",
 };
 
 export function ChannelDot({ channel, className }: { channel: Channel; className?: string }) {

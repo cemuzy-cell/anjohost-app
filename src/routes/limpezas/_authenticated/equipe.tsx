@@ -77,7 +77,7 @@ function Team() {
 
   const markCleaningClient = useMutation({
     mutationFn: async ({ companyId, checked }: { companyId: string; checked: boolean }) => {
-      const { error } = await supabase.from("companies").update({ is_aahost_cleaning_client: checked }).eq("id", companyId);
+      const { error } = await supabase.from("companies").update({ is_anjohost_cleaning_client: checked }).eq("id", companyId);
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["companies"] }); toast.success("Empresa atualizada"); },
@@ -154,7 +154,7 @@ function Team() {
               <li key={c.id} className="py-4" aria-label={`Empresa ${c.name}`}>
                 <h3 className="text-sm font-semibold">{c.name}</h3>
                 <label className="mt-2 flex items-center gap-2 text-sm">
-                  <Checkbox checked={c.is_aahost_cleaning_client} disabled={markCleaningClient.isPending} onCheckedChange={(checked) => markCleaningClient.mutate({ companyId: c.id, checked: checked === true })} />
+                  <Checkbox checked={c.is_anjohost_cleaning_client} disabled={markCleaningClient.isPending} onCheckedChange={(checked) => markCleaningClient.mutate({ companyId: c.id, checked: checked === true })} />
                   Cliente Anjo Host Limpeza
                 </label>
                 {isMaster && <fieldset className="mt-3">

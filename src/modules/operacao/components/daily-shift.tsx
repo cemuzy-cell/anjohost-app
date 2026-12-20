@@ -6,7 +6,7 @@ import { supabase } from "@/modules/operacao/integrations/supabase/client";
 import { dailyShiftsQuery } from "@/modules/operacao/lib/data";
 import { localDateKey } from "@/modules/operacao/lib/checkin-rules";
 import { WORK_PERIODS, WORK_PERIOD_ORDER, type WorkPeriod } from "@/modules/operacao/lib/constants";
-import { SuhLogo } from "@/modules/operacao/components/brand";
+import { BrandLogo } from "@/modules/operacao/components/brand";
 import { Button } from "@/modules/operacao/components/ui/button";
 
 const ICON = { manha: Sun, tarde: Sunset, hibrido: Clock } as const;
@@ -64,7 +64,7 @@ export function DailyShiftPicker({
   return (
     <div className="flex min-h-screen items-center justify-center bg-background bg-gradient-hero px-4">
       <div className="w-full max-w-lg animate-rise rounded-2xl border bg-card p-6 shadow-card md:p-8">
-        <SuhLogo className="h-9" />
+        <BrandLogo className="h-9" />
         <h1 className="mt-6 text-2xl font-bold">
           {firstName ? `${firstName}, qual` : "Qual"} é o seu turno hoje?
         </h1>

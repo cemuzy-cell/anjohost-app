@@ -53,7 +53,7 @@ describe("values follow the owner panel rules", () => {
     override_value: null,
     override_note: null,
     status: "confirmed",
-    stays_id: null,
+    canal_id: null,
     channel: "Airbnb",
     ...over,
   });

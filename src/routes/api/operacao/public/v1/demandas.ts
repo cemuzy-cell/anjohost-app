@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-/** External apps register demands here (one, a list, or { itens: [...] }). Requires the SUHWORK_API_KEY. */
+/** External apps register demands here (one, a list, or { itens: [...] }). Requires the OPERACAO_API_KEY. */
 export const Route = createFileRoute("/api/operacao/public/v1/demandas")({
   server: {
     handlers: {

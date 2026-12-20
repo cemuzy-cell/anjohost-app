@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { RodapeSuhcasa } from "@/modules/crm/components/rodape-suhcasa";
+import { RodapeAnjohost } from "@/modules/crm/components/rodape-anjohost";
 import { useState } from "react";
 import { BedDouble, MapPin, Ruler } from "lucide-react";
 import { listarVitrine } from "@/modules/crm/lib/vitrine.functions";
@@ -98,7 +98,7 @@ function Vitrine() {
           </section>
         ))}
       </main>
-      <RodapeSuhcasa />
+      <RodapeAnjohost />
     </div>
   );
 }

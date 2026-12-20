@@ -10,14 +10,14 @@ import { Input } from "@/modules/proprietario/components/ui/input";
 import { Label } from "@/modules/proprietario/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/modules/proprietario/components/ui/tabs";
 import { toast } from "sonner";
-import { syncStays } from "@/modules/proprietario/lib/stays.functions";
+import { syncCanal } from "@/modules/proprietario/lib/canal.functions";
 import { ManualReservation, SpreadsheetImport } from "@/modules/proprietario/components/ReservationImport";
 import { MaintenanceImport } from "@/modules/proprietario/components/MaintenanceImport";
-import { GuestyCheck } from "@/modules/proprietario/components/GuestyCheck";
+import { PmsCheck } from "@/modules/proprietario/components/PmsCheck";
 import { Commissions } from "@/modules/proprietario/components/Commissions";
 import { MasterAppointments } from "@/modules/proprietario/components/Appointments";
 import { DemoAccess } from "@/modules/proprietario/components/DemoAccess";
-import { createOwner, createTeamUser, deleteProperty, deleteUser, listUsers, importStaysListings, setUserPassword, setUserRole } from "@/modules/proprietario/lib/admin.functions";
+import { createOwner, createTeamUser, deleteProperty, deleteUser, listUsers, importCanalListings, setUserPassword, setUserRole } from "@/modules/proprietario/lib/admin.functions";
 import { useAccess } from "@/modules/proprietario/hooks/use-session";
 import { brl, yearMonthKeys } from "@/modules/proprietario/lib/finance";
 
@@ -50,7 +50,7 @@ function Master() {
           <TabsTrigger value="props">Apartamentos</TabsTrigger>
           <TabsTrigger value="owners">Proprietários</TabsTrigger>
           <TabsTrigger value="res">Reservas</TabsTrigger>
-          <TabsTrigger value="guesty">Conferência Guesty</TabsTrigger>
+          <TabsTrigger value="pms">Conferência PMS</TabsTrigger>
           <TabsTrigger value="blocks">Bloqueios</TabsTrigger>
           <TabsTrigger value="agenda">Agenda</TabsTrigger>
           <TabsTrigger value="maint">Manutenções</TabsTrigger>
@@ -62,7 +62,7 @@ function Master() {
         <TabsContent value="props"><Properties /></TabsContent>
         <TabsContent value="owners"><Owners /></TabsContent>
         <TabsContent value="res"><Reservations /></TabsContent>
-        <TabsContent value="guesty"><GuestyCheck /></TabsContent>
+        <TabsContent value="pms"><PmsCheck /></TabsContent>
         <TabsContent value="blocks"><Blocks /></TabsContent>
         <TabsContent value="agenda"><MasterAppointments /></TabsContent>
         <TabsContent value="maint"><MaintenanceImport /></TabsContent>
@@ -88,8 +88,8 @@ function Master() {
 }
 
 const empty = {
-  id: "", name: "", owner_id: "", stays_listing_id: "", neighborhood: "", city: "São Paulo", area_m2: "", admin_fee_pct: "20",
-  contract_start: "", traditional_rent: "", sale_value_base: "", rating: "", reviews_count: "", airbnb_url: "", stays_url: "", retain_cleaning_fee: "true",
+  id: "", name: "", owner_id: "", canal_listing_id: "", neighborhood: "", city: "São Paulo", area_m2: "", admin_fee_pct: "20",
+  contract_start: "", traditional_rent: "", sale_value_base: "", rating: "", reviews_count: "", airbnb_url: "", canal_url: "", retain_cleaning_fee: "true",
 };
 type Form = typeof empty;
 const num = (s: string) => (s === "" ? null : Number(s.replace(",", ".")));
@@ -106,7 +106,7 @@ function useHub() {
 
 function Properties() {
   const qc = useQueryClient();
-  const importFn = useServerFn(importStaysListings);
+  const importFn = useServerFn(importCanalListings);
   const [busy, setBusy] = useState(false);
   const [f, setF] = useState<Form>(empty);
   const q = useHub();
@@ -131,11 +131,11 @@ function Properties() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     const row = {
-      name: f.name, owner_id: f.owner_id || null, stays_listing_id: f.stays_listing_id || null,
+      name: f.name, owner_id: f.owner_id || null, canal_listing_id: f.canal_listing_id || null,
       neighborhood: f.neighborhood || null, city: f.city || null, area_m2: num(f.area_m2) ?? 0,
       admin_fee_pct: num(f.admin_fee_pct) ?? 0, contract_start: f.contract_start || null,
       traditional_rent: num(f.traditional_rent) ?? 0, sale_value_base: num(f.sale_value_base) ?? 0,
-      rating: num(f.rating), reviews_count: num(f.reviews_count), airbnb_url: f.airbnb_url || null, stays_url: f.stays_url || null,
+      rating: num(f.rating), reviews_count: num(f.reviews_count), airbnb_url: f.airbnb_url || null, canal_url: f.canal_url || null,
       retain_cleaning_fee: f.retain_cleaning_fee !== "false",
     };
     if (f.id) {
@@ -162,7 +162,7 @@ function Properties() {
             {q.data?.owners.map((o) => <option key={o.id} value={o.id}>{o.full_name || o.email} ({o.email})</option>)}
           </select>
         </F>
-        <F l="ID do anúncio na Stays"><Input value={f.stays_listing_id} onChange={set("stays_listing_id")} /></F>
+        <F l="ID do anúncio no canal"><Input value={f.canal_listing_id} onChange={set("canal_listing_id")} /></F>
         <div className="grid grid-cols-2 gap-3">
           <F l="Bairro"><Input value={f.neighborhood} onChange={set("neighborhood")} /></F>
           <F l="Cidade"><Input value={f.city} onChange={set("city")} /></F>
@@ -179,12 +179,12 @@ function Properties() {
           <span>Não reter a taxa de limpeza<span className="block text-xs text-muted-foreground">A limpeza fica no valor da reserva; a administração é calculada sobre o líquido recebido da plataforma (total − taxa do canal).</span></span>
         </label>
         <F l="Link Airbnb"><Input value={f.airbnb_url} onChange={set("airbnb_url")} /></F>
-        <F l="Link site Stays"><Input value={f.stays_url} onChange={set("stays_url")} /></F>
+        <F l="Link site canal"><Input value={f.canal_url} onChange={set("canal_url")} /></F>
         <div className="flex gap-2"><Button type="submit">Salvar</Button>{f.id && <Button type="button" variant="outline" onClick={() => setF(empty)}>Cancelar</Button>}{f.id && <Button type="button" variant="destructive" className="ml-auto" onClick={remove}>Excluir</Button>}</div>
         {f.id ? <PropCosts pid={f.id} /> : <p className="mt-4 border-t pt-4 text-xs text-muted-foreground">Custos do mês: salve o apartamento para lançar fixos, variáveis e excepcionais aqui.</p>}
       </form>
       <div className="space-y-2 lg:col-span-3">
-        <Button onClick={doImport} disabled={busy} className="w-full">{busy ? "Importando…" : "Importar todos os apartamentos da Stays"}</Button>
+        <Button onClick={doImport} disabled={busy} className="w-full">{busy ? "Importando…" : "Importar todos os apartamentos do canal"}</Button>
         <Input placeholder="Buscar apartamento, bairro ou proprietário…" value={search} onChange={(e) => setSearch(e.target.value)} />
         <div className="max-h-[70vh] overflow-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
@@ -212,7 +212,7 @@ function Properties() {
             </tbody>
           </table>
         </div>
-        {q.data?.props.length === 0 && <p className="text-muted-foreground">Nenhum apartamento. Importe da Stays.</p>}
+        {q.data?.props.length === 0 && <p className="text-muted-foreground">Nenhum apartamento. Importe do canal.</p>}
       </div>
     </div>
   );
@@ -492,7 +492,7 @@ function Owners() {
 
 function Reservations() {
   const qc = useQueryClient();
-  const sync = useServerFn(syncStays);
+  const sync = useServerFn(syncCanal);
   const today = new Date();
   const [from, setFrom] = useState(new Date(today.getFullYear(), today.getMonth() - 3, 1).toISOString().slice(0, 10));
   const [to, setTo] = useState(new Date(today.getFullYear(), today.getMonth() + 6, 0).toISOString().slice(0, 10));
@@ -530,7 +530,7 @@ function Reservations() {
   }
   const isAdmin = !!useAccess().data?.isAdmin;
   async function delRes(r: Res) {
-    if (!confirm(`Excluir a reserva de ${r.guest_name || "hóspede"} (${r.check_in} → ${r.check_out})?${r.stays_id ? "\n\nAtenção: reservas da Stays voltam na próxima sincronização se ainda existirem lá." : ""}`)) return;
+    if (!confirm(`Excluir a reserva de ${r.guest_name || "hóspede"} (${r.check_in} → ${r.check_out})?${r.canal_id ? "\n\nAtenção: reservas da Canal voltam na próxima sincronização se ainda existirem lá." : ""}`)) return;
     const { error } = await supabase.from("reservations").delete().eq("id", r.id);
     if (error) return void toast.error(error.message);
     toast.success("Reserva excluída"); qc.invalidateQueries();
@@ -545,7 +545,7 @@ function Reservations() {
       <div className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4">
         <F l="De"><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></F>
         <F l="Até"><Input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></F>
-        <Button onClick={doSync} disabled={busy}>{busy ? "Sincronizando…" : "Sincronizar reservas da Stays"}</Button>
+        <Button onClick={doSync} disabled={busy}>{busy ? "Sincronizando…" : "Sincronizar reservas do canal"}</Button>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <ManualReservation props={q.data?.props ?? []} />
@@ -578,7 +578,7 @@ function Reservations() {
   );
 }
 
-type Res = { id: string; property_id: string; stays_id?: string | null; guest_name: string | null; status: string | null; check_in: string; check_out: string; total_value: number; override_value: number | null; override_note: string | null; channel?: string | null; base_value?: number | null };
+type Res = { id: string; property_id: string; canal_id?: string | null; guest_name: string | null; status: string | null; check_in: string; check_out: string; total_value: number; override_value: number | null; override_note: string | null; channel?: string | null; base_value?: number | null };
 function ResRow({ r, prop, onSave, onDelete }: { r: Res; prop?: string | undefined; onSave: (id: string, v: string, n: string) => void; onDelete?: ((r: Res) => void) | undefined }) {
   const [v, setV] = useState(r.override_value == null ? "" : String(r.override_value));
   const [n, setN] = useState(r.override_note ?? "");
@@ -607,15 +607,15 @@ function Blocks() {
   async function resend(id: string) {
     try {
       const r = await retry({ data: { id } });
-      toast.success(r.guesty ? "Bloqueado na Guesty" : "Reenviado");
+      toast.success(r.pms ? "Bloqueado no PMS" : "Reenviado");
     } catch (e) { toast.error((e as Error).message); }
     qc.invalidateQueries({ queryKey: ["master-blocks"] });
   }
   async function remove(id: string) {
-    if (!confirm("Cancelar este bloqueio? As datas voltam a ficar disponíveis na Guesty.")) return;
+    if (!confirm("Cancelar este bloqueio? As datas voltam a ficar disponíveis no PMS.")) return;
     try {
       const r = await cancel({ data: { id } });
-      toast.success(r.staysManual ? "Bloqueio cancelado. Libere as datas também na Stays." : "Bloqueio cancelado");
+      toast.success(r.canalManual ? "Bloqueio cancelado. Libere as datas também no canal." : "Bloqueio cancelado");
     } catch (e) { toast.error((e as Error).message); }
     qc.invalidateQueries({ queryKey: ["master-blocks"] });
   }
@@ -630,7 +630,7 @@ function Blocks() {
     <div className="overflow-x-auto rounded-xl border bg-card">
       <table className="w-full text-sm">
         <thead className="bg-muted text-left text-xs uppercase text-muted-foreground">
-          <tr><th className="p-3">Apartamento</th><th>Tipo</th><th>Datas</th><th>Hóspedes</th><th>Nome</th><th>Telefone</th><th>Guesty</th><th>Stays</th><th></th></tr>
+          <tr><th className="p-3">Apartamento</th><th>Tipo</th><th>Datas</th><th>Hóspedes</th><th>Nome</th><th>Telefone</th><th>PMS</th><th>canal</th><th></th></tr>
         </thead>
         <tbody>
           {q.data?.blocks.map((b) => (
@@ -639,8 +639,8 @@ function Blocks() {
               <td>{b.kind === "own_use" ? "Uso próprio" : "Reserva do proprietário"}</td>
               <td className="whitespace-nowrap">{b.start_date} → {b.end_date}</td>
               <td>{b.guests_count ?? "—"}</td><td>{b.guest_full_name ?? "—"}</td><td>{b.guest_phone ?? "—"}</td>
-              <td className="pr-3">{status(b.guesty_synced, b.guesty_error, b.id, b.end_date)}</td>
-              <td className="pr-3">{status(b.stays_synced, b.stays_error, b.id, b.end_date)}</td>
+              <td className="pr-3">{status(b.pms_synced, b.pms_error, b.id, b.end_date)}</td>
+              <td className="pr-3">{status(b.canal_synced, b.canal_error, b.id, b.end_date)}</td>
               <td className="pr-3"><Button size="sm" variant="ghost" onClick={() => remove(b.id)}>Cancelar</Button></td>
             </tr>
           ))}

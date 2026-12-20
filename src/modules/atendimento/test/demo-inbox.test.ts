@@ -3,7 +3,7 @@ import { demoConversations, demoThread } from "@/modules/atendimento/lib/demo-in
 
 describe("Fictional Demo inbox", () => {
   it("fills each channel with fictional open and resolved conversations", () => {
-    for (const channel of ["airbnb", "booking", "guesty_outros", "whatsapp_hospede", "whatsapp_proprietario"]) {
+    for (const channel of ["airbnb", "booking", "pms_outros", "whatsapp_hospede", "whatsapp_proprietario"]) {
       const rows = demoConversations.filter((c) => c.channel === channel);
       expect(rows.filter((c) => c.status === "aberta")).toHaveLength(2);
       expect(rows.filter((c) => c.status === "resolvida")).toHaveLength(1);

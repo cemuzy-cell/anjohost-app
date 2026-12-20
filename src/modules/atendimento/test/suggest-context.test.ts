@@ -9,7 +9,7 @@ const apts: Apt[] = [
 const names = (a: Apt) => [a.apelido, a.nome];
 
 describe("apartment matching", () => {
-  it("matches the Guesty listing nickname to the same apartment, ignoring case and accents", () => {
+  it("matches the PMS listing nickname to the same apartment, ignoring case and accents", () => {
     expect(bestMatch("COPA 101", apts, names)?.id).toBe("a");
   });
   it("matches when the listing name contains the nickname", () => {
@@ -26,7 +26,7 @@ describe("apartment matching", () => {
 describe("apartment facts sent to the AI", () => {
   const row = {
     apelido: "Copa 101",
-    wifi: "Rede Suh / senha 1234",
+    wifi: "Rede Anjo / senha 1234",
     senha_master: "999999",
     senha_usuario: "123456",
     senha_padrao: "000000",
@@ -48,7 +48,7 @@ describe("apartment facts sent to the AI", () => {
     expect(memoFacts(row, true).join("\n")).toContain("João");
   });
   it("keeps the Wi-Fi details guests usually ask for", () => {
-    expect(memoFacts(row, false)).toContain("Wi-Fi: Rede Suh / senha 1234");
+    expect(memoFacts(row, false)).toContain("Wi-Fi: Rede Anjo / senha 1234");
   });
   it("on check-in day, includes the lock password and access text for guests", () => {
     const text = memoFacts(row, false, true).join("\n");

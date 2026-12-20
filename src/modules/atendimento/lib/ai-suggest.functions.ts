@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/modules/atendimento/integrations/supabase
 import { channelInfo, type Channel } from "@/modules/atendimento/lib/channels";
 import { accessAllowed, trainingsFor, trainingsPrompt, type SourceStatus, type Training } from "@/modules/atendimento/lib/suggest-context";
 
-export type SuggestionSource = SourceStatus | { key: "conversa" | "guesty" | "treino"; label: string; status: "ok"; detail: string };
+export type SuggestionSource = SourceStatus | { key: "conversa" | "pms" | "treino"; label: string; status: "ok"; detail: string };
 
 export type SuggestResult =
   | { ok: true; suggestions: string[]; note: string; sources: SuggestionSource[] }
@@ -57,7 +57,7 @@ export const suggestReplies = createServerFn({ method: "POST" })
       .join("\n");
     const recentText = history.slice(-10).map((m) => m.body).join(" ");
 
-    const { gatherAppContext } = await import("@/modules/atendimento/lib/suhcasa-apps.server");
+    const { gatherAppContext } = await import("@/modules/atendimento/lib/anjohost-apps.server");
     const { data: hubLinks } = await supabase
       .from("conversation_hub_links")
       .select("kind, hub_id, label")
@@ -76,7 +76,7 @@ export const suggestReplies = createServerFn({ method: "POST" })
     const info = channelInfo(conv.channel as Channel);
     const ownerChat = conv.channel === "whatsapp_proprietario";
     const reservation = [
-      conv.listing_name && `Apartamento (Guesty): ${conv.listing_name}`,
+      conv.listing_name && `Apartamento (PMS): ${conv.listing_name}`,
       conv.reservation_code && `Código da reserva: ${conv.reservation_code}`,
       conv.check_in && `Check-in: ${fmtDate(conv.check_in)}`,
       conv.check_out && `Check-out: ${fmtDate(conv.check_out)}`,
@@ -101,7 +101,7 @@ ${
       trainingBlock
         ? `
 
-TREINAMENTO DA EQUIPE SUHCASA — é assim que a equipe quer que você responda em cada situação.
+TREINAMENTO DA EQUIPE ANJOHOST — é assim que a equipe quer que você responda em cada situação.
 Se a conversa se encaixar numa situação abaixo, siga o "COMO RESPONDER" e use o "EXEMPLO DE RESPOSTA" como modelo de tom e conteúdo (adapte ao idioma e aos fatos desta conversa).
 O treinamento tem prioridade sobre o seu estilo padrão, mas nunca sobre as regras de segurança acima (senhas, fatos inventados).
 Em "treinos_usados", liste os números (ex.: 1 para T1) dos treinamentos que você seguiu; deixe vazio se nenhum se aplicar.
@@ -168,7 +168,7 @@ ${trainingBlock}`
 
       const sources: SuggestionSource[] = [
         { key: "conversa", label: "Conversa", status: "ok", detail: `${history.length} mensagens` },
-        ...(reservation ? [{ key: "guesty" as const, label: "Reserva Guesty", status: "ok" as const, detail: conv.listing_name ?? "" }] : []),
+        ...(reservation ? [{ key: "pms" as const, label: "Reserva PMS", status: "ok" as const, detail: conv.listing_name ?? "" }] : []),
         ...(usedUnique.length
           ? [
               {

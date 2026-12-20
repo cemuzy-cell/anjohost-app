@@ -1,4 +1,4 @@
-// Copied from SuhCasa Investor Hub (src/lib/report.ts) so the PDF matches the owner panel exactly.
+// Copied from AnjoHost Investor Hub (src/lib/report.ts) so the PDF matches the owner panel exactly.
 // Only change: returns the file instead of saving it, so the screen can offer a "Baixar" button.
 import { brl, monthKey, monthSummary, channelLabel, type Cost, type Reservation } from "./finance";
 import { CHANNEL_INFO, CLEANING_EXPLAIN, CLEANING_WAIVED_EXPLAIN, feeBreakdown } from "./fee-breakdown";
@@ -78,7 +78,7 @@ export async function buildMonthlyReport(opts: {
     doc.setFontSize(8);
     doc.text(pdfName(r.guest_name).slice(0, 22), L, y);
     doc.text(`${short(r.check_in)} - ${short(r.check_out)}`, 52, y);
-    doc.text(channelLabel(r).replace(/\s*\((exportada )?Guesty\)/i, " (Guesty)").slice(0, 20), 82, y);
+    doc.text(channelLabel(r).replace(/\s*\((exportada )?Pms\)/i, " (PMS)").slice(0, 20), 82, y);
     doc.text(brl(fb.guestPaid), 132, y, { align: "right" });
     doc.text(fb.channelFee > 0 ? `- ${brl(fb.channelFee)}` : brl(0), 152, y, { align: "right" });
     doc.text(fb.cleaningDeducted ? `- ${brl(fb.cleaning)}` : fb.cleaningWaived ? "não cobrada" : `${brl(fb.cleaning)}*`, 170, y, { align: "right" });
@@ -109,6 +109,6 @@ export async function buildMonthlyReport(opts: {
 
   return {
     blob: doc.output("blob"),
-    filename: `Suhcasa_${propertyName.replace(/[^\w]+/g, "_")}_${mk.slice(0, 7)}.pdf`,
+    filename: `Anjohost_${propertyName.replace(/[^\w]+/g, "_")}_${mk.slice(0, 7)}.pdf`,
   };
 }

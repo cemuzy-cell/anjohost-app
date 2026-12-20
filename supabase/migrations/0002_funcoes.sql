@@ -10,7 +10,7 @@
 -- [limpezas] can_see_course: { Args: { _c: string }; Returns: boolean }
 -- [limpezas] can_see_ticket: { Args: { _t: string }; Returns: boolean }
 -- [limpezas] cleaning_types: { Args: never; Returns: string[] }
--- [limpezas] client_update_apartment_sync: { Args: { _apt: string; _guesty: string; _ical: string; _stays: string } Returns: undefined }
+-- [limpezas] client_update_apartment_sync: { Args: { _apt: string; _pms: string; _ical: string; _canal: string } Returns: undefined }
 -- [limpezas] is_company_operator: { Args: { _company: string }; Returns: boolean }
 -- [limpezas] my_company_id: { Args: never; Returns: string }
 -- [limpezas] refresh_cleaner_clearance: { Args: { _uid: string }; Returns: boolean }

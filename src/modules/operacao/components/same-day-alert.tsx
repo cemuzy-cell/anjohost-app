@@ -9,7 +9,7 @@ import { isSameDayBooking } from "@/modules/operacao/lib/checkin-rules";
 import { Button } from "@/modules/operacao/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/modules/operacao/components/ui/dialog";
 
-const ackKey = (userId: string) => `suh-sameday-ack:${userId}`;
+const ackKey = (userId: string) => `anjo-sameday-ack:${userId}`;
 
 function readAcks(userId: string): string[] {
   try {
@@ -39,7 +39,7 @@ function beep() {
   }
 }
 
-/** Big alert whenever a Guesty reservation is booked for a check-in today. */
+/** Big alert whenever a Pms reservation is booked for a check-in today. */
 export function SameDayAlert({ userId }: { userId: string }) {
   const [acks, setAcks] = useState<string[] | null>(null);
   useEffect(() => setAcks(readAcks(userId)), [userId]);
@@ -51,7 +51,7 @@ export function SameDayAlert({ userId }: { userId: string }) {
       const { data, error } = await supabase
         .from("checkins")
         .select("*")
-        .eq("source", "guesty")
+        .eq("source", "pms")
         .neq("status", "cancelado")
         .gte("checkin_at", startOfDay(now).toISOString())
         .lte("checkin_at", endOfDay(now).toISOString())

@@ -161,18 +161,18 @@ export type Database = {
           guest_full_name: string | null
           guest_phone: string | null
           guests_count: number | null
-          guesty_error: string | null
-          guesty_listing_ids: string | null
-          guesty_synced: boolean
-          guesty_synced_at: string | null
+          pms_error: string | null
+          pms_listing_ids: string | null
+          pms_synced: boolean
+          pms_synced_at: string | null
           id: string
           kind: string
           note: string | null
           property_id: string
           start_date: string
-          stays_block_id: string | null
-          stays_error: string | null
-          stays_synced: boolean
+          canal_block_id: string | null
+          canal_error: string | null
+          canal_synced: boolean
         }
         Insert: {
           created_at?: string
@@ -181,18 +181,18 @@ export type Database = {
           guest_full_name?: string | null
           guest_phone?: string | null
           guests_count?: number | null
-          guesty_error?: string | null
-          guesty_listing_ids?: string | null
-          guesty_synced?: boolean
-          guesty_synced_at?: string | null
+          pms_error?: string | null
+          pms_listing_ids?: string | null
+          pms_synced?: boolean
+          pms_synced_at?: string | null
           id?: string
           kind?: string
           note?: string | null
           property_id: string
           start_date: string
-          stays_block_id?: string | null
-          stays_error?: string | null
-          stays_synced?: boolean
+          canal_block_id?: string | null
+          canal_error?: string | null
+          canal_synced?: boolean
         }
         Update: {
           created_at?: string
@@ -201,18 +201,18 @@ export type Database = {
           guest_full_name?: string | null
           guest_phone?: string | null
           guests_count?: number | null
-          guesty_error?: string | null
-          guesty_listing_ids?: string | null
-          guesty_synced?: boolean
-          guesty_synced_at?: string | null
+          pms_error?: string | null
+          pms_listing_ids?: string | null
+          pms_synced?: boolean
+          pms_synced_at?: string | null
           id?: string
           kind?: string
           note?: string | null
           property_id?: string
           start_date?: string
-          stays_block_id?: string | null
-          stays_error?: string | null
-          stays_synced?: boolean
+          canal_block_id?: string | null
+          canal_error?: string | null
+          canal_synced?: boolean
         }
         Relationships: [
           {
@@ -253,7 +253,7 @@ export type Database = {
           city: string | null
           contract_start: string | null
           created_at: string
-          guesty_listing_id: string | null
+          pms_listing_id: string | null
           id: string
           name: string
           neighborhood: string | null
@@ -264,8 +264,8 @@ export type Database = {
           retain_cleaning_fee: boolean
           reviews_count: number | null
           sale_value_base: number
-          stays_listing_id: string | null
-          stays_url: string | null
+          canal_listing_id: string | null
+          canal_url: string | null
           traditional_rent: number
         }
         Insert: {
@@ -275,7 +275,7 @@ export type Database = {
           city?: string | null
           contract_start?: string | null
           created_at?: string
-          guesty_listing_id?: string | null
+          pms_listing_id?: string | null
           id?: string
           name: string
           neighborhood?: string | null
@@ -286,8 +286,8 @@ export type Database = {
           retain_cleaning_fee?: boolean
           reviews_count?: number | null
           sale_value_base?: number
-          stays_listing_id?: string | null
-          stays_url?: string | null
+          canal_listing_id?: string | null
+          canal_url?: string | null
           traditional_rent?: number
         }
         Update: {
@@ -297,7 +297,7 @@ export type Database = {
           city?: string | null
           contract_start?: string | null
           created_at?: string
-          guesty_listing_id?: string | null
+          pms_listing_id?: string | null
           id?: string
           name?: string
           neighborhood?: string | null
@@ -308,8 +308,8 @@ export type Database = {
           retain_cleaning_fee?: boolean
           reviews_count?: number | null
           sale_value_base?: number
-          stays_listing_id?: string | null
-          stays_url?: string | null
+          canal_listing_id?: string | null
+          canal_url?: string | null
           traditional_rent?: number
         }
         Relationships: []
@@ -414,13 +414,13 @@ export type Database = {
           check_out: string
           cleaning_fee: number | null
           guest_name: string | null
-          guesty_id: string | null
+          pms_id: string | null
           id: string
           override_note: string | null
           override_value: number | null
           property_id: string
           status: string | null
-          stays_id: string | null
+          canal_id: string | null
           synced_at: string | null
           total_value: number
         }
@@ -432,13 +432,13 @@ export type Database = {
           check_out: string
           cleaning_fee?: number | null
           guest_name?: string | null
-          guesty_id?: string | null
+          pms_id?: string | null
           id?: string
           override_note?: string | null
           override_value?: number | null
           property_id: string
           status?: string | null
-          stays_id?: string | null
+          canal_id?: string | null
           synced_at?: string | null
           total_value?: number
         }
@@ -450,13 +450,13 @@ export type Database = {
           check_out?: string
           cleaning_fee?: number | null
           guest_name?: string | null
-          guesty_id?: string | null
+          pms_id?: string | null
           id?: string
           override_note?: string | null
           override_value?: number | null
           property_id?: string
           status?: string | null
-          stays_id?: string | null
+          canal_id?: string | null
           synced_at?: string | null
           total_value?: number
         }

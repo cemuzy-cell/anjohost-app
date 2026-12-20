@@ -503,7 +503,7 @@ export type Database = {
       channel:
         | "airbnb"
         | "booking"
-        | "guesty_outros"
+        | "pms_outros"
         | "whatsapp_hospede"
         | "whatsapp_proprietario"
     }
@@ -637,7 +637,7 @@ export const Constants = {
       channel: [
         "airbnb",
         "booking",
-        "guesty_outros",
+        "pms_outros",
         "whatsapp_hospede",
         "whatsapp_proprietario",
       ],

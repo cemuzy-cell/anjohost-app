@@ -5,7 +5,7 @@ import type { Reservation } from "./finance";
 const p = { id: "p1", name: "Copa 15", admin_fee_pct: 20, retain_cleaning_fee: true };
 const res = (o: Partial<Reservation> = {}): Reservation => ({
   id: Math.random().toString(), property_id: "p1", guest_name: "Ana", check_in: "2026-03-10", check_out: "2026-03-15",
-  total_value: 1200, override_value: null, override_note: null, status: "booked", stays_id: null, channel: "Airbnb",
+  total_value: 1200, override_value: null, override_note: null, status: "booked", canal_id: null, channel: "Airbnb",
   base_value: 1000, channel_fee: 200, ...o,
 });
 
@@ -27,7 +27,7 @@ describe("Anjo Host commissions for invoices", () => {
     expect(commissionsForMonth("2026-03", [p], [res({ override_value: 500 })])[0]?.commission).toBe(100);
   });
   it("direct bookings count only the administration commission", () => {
-    const [row] = commissionsForMonth("2026-03", [p], [res({ channel: "Direta (Guesty)", channel_fee: 100, base_value: 750 })]);
+    const [row] = commissionsForMonth("2026-03", [p], [res({ channel: "Direta (PMS)", channel_fee: 100, base_value: 750 })]);
     expect(row?.commission).toBe(150);
   });
 });

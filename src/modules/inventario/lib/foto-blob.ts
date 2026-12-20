@@ -6,8 +6,8 @@ export async function fotoBlob(ref: string): Promise<Blob | null> {
     const { data } = await supabase.storage.from("fotos").download(ref);
     return data;
   }
-  // Stays and Airbnb image hosts send no CORS headers, so go straight to the proxy for them.
-  if (!/\.(stays\.net|muscache\.com|bstatic\.com)\//.test(ref)) {
+  // Canal and Airbnb image hosts send no CORS headers, so go straight to the proxy for them.
+  if (!/\.(muscache\.com|bstatic\.com)\//.test(ref)) {
     const r = await fetch(ref, { referrerPolicy: "no-referrer" }).catch(() => null);
     if (r?.ok) return r.blob();
   }
@@ -51,5 +51,5 @@ export async function hashFoto(ref: string): Promise<boolean[] | null> {
 }
 
 export const distancia = (a: boolean[], b: boolean[]) => a.reduce((n, v, i) => n + (v !== b[i] ? 1 : 0), 0);
-/** Two photos count as the same picture at or below this many differing bits (calibrated on Stays vs Guesty copies). */
+/** Two photos count as the same picture at or below this many differing bits (calibrated on Canal vs Pms copies). */
 export const MESMA_FOTO = 10;

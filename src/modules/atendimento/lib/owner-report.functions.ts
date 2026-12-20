@@ -23,7 +23,7 @@ export const listOwnerProperties = createServerFn({ method: "POST" })
       context.supabase.from("conversations").select("contact_name, listing_name").eq("id", data.conversationId).maybeSingle(),
       context.supabase.from("conversation_hub_links").select("kind, hub_id").eq("conversation_id", data.conversationId),
     ]);
-    const apps = await import("@/modules/atendimento/lib/suhcasa-apps.server");
+    const apps = await import("@/modules/atendimento/lib/anjohost-apps.server");
     try {
       const props = await apps.investProperties();
       // Apartments the team linked to this chat come first; otherwise guess from the contact's name.
@@ -64,7 +64,7 @@ const reportSchema = z.object({
       override_value: num.nullable(),
       override_note: z.string().nullable(),
       status: z.string().nullable(),
-      stays_id: z.string().nullable(),
+      canal_id: z.string().nullable(),
       channel: z.string().nullable().default(null),
       base_value: num.nullable().default(null),
       cleaning_fee: num.nullable().default(null),
@@ -92,7 +92,7 @@ export const getOwnerReportData = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     if (!(await assertApproved(context))) return { ok: false, error: "Seu acesso ainda não foi aprovado." } as Fail;
-    const apps = await import("@/modules/atendimento/lib/suhcasa-apps.server");
+    const apps = await import("@/modules/atendimento/lib/anjohost-apps.server");
     try {
       const raw = await apps.investMonthlyReport(data.propertyId, data.month);
       const parsed = reportSchema.safeParse(raw);

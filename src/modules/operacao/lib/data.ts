@@ -8,7 +8,7 @@ export type DemandUpdate = Database["public"]["Tables"]["demand_updates"]["Row"]
 export type Handover = Database["public"]["Tables"]["shift_handovers"]["Row"];
 export type Checkin = Database["public"]["Tables"]["checkins"]["Row"];
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
-export type Listing = Database["public"]["Tables"]["guesty_listings"]["Row"];
+export type Listing = Database["public"]["Tables"]["pms_listings"]["Row"];
 
 export type Me = {
   id: string;
@@ -164,13 +164,13 @@ export const dailyShiftsQuery = (dateKey: string) =>
     },
   });
 
-/** Active Guesty apartments, by name. */
+/** Active Pms apartments, by name. */
 export const listingsQuery = queryOptions({
   queryKey: ["listings"],
   staleTime: 5 * 60_000,
   queryFn: async (): Promise<Listing[]> => {
     const { data, error } = await supabase
-      .from("guesty_listings")
+      .from("pms_listings")
       .select("*")
       .eq("active", true)
       .order("name");
@@ -180,9 +180,9 @@ export const listingsQuery = queryOptions({
 });
 
 /** Reservations of one apartment staying now or arriving in the next 14 days. */
-export const staysQuery = (listingId: string) =>
+export const canalQuery = (listingId: string) =>
   queryOptions({
-    queryKey: ["stays", listingId],
+    queryKey: ["canal", listingId],
     queryFn: async (): Promise<Checkin[]> => {
       const now = new Date();
       const ahead = new Date(now.getTime() + 14 * 86_400_000);

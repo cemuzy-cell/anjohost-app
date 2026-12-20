@@ -2,12 +2,12 @@ import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/modules/atendimento/integrations/supabase/client";
-import { syncGuestyInbox } from "@/modules/atendimento/lib/inbox.functions";
+import { syncPmsInbox } from "@/modules/atendimento/lib/inbox.functions";
 
-/** Live updates from the database + periodic Guesty sync while the app is open. */
+/** Live updates from the database + periodic Pms sync while the app is open. */
 export function useInboxLive(enabled: boolean, allowSync = true) {
   const qc = useQueryClient();
-  const sync = useServerFn(syncGuestyInbox);
+  const sync = useServerFn(syncPmsInbox);
   const lastError = useRef<string | null>(null);
 
   useEffect(() => {
@@ -65,9 +65,9 @@ export function useInboxLive(enabled: boolean, allowSync = true) {
       try {
         const res = await sync({ data: {} });
         lastError.current = res.ok ? null : res.error;
-        if (!res.ok) console.warn("Guesty sync:", res.error);
+        if (!res.ok) console.warn("PMS sync:", res.error);
       } catch (e) {
-        console.warn("Guesty sync failed", e);
+        console.warn("PMS sync failed", e);
       } finally {
         running = false;
       }

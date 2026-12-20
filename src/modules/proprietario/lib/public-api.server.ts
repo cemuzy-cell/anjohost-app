@@ -1,4 +1,4 @@
-// Read-only external API helpers. Callers authenticate with the SUHCASA_API_KEY shared secret.
+// Read-only external API helpers. Callers authenticate with the ANJOHOST_API_KEY shared secret.
 import { supabaseAdmin } from "@/modules/proprietario/integrations/supabase/client.server";
 import { monthSummary, type Cost, type Reservation } from "./finance";
 
@@ -16,7 +16,7 @@ async function sameSecret(a: string, b: string) {
 
 /** Returns an error Response when the request does not carry the API key, otherwise null. */
 export async function checkApiKey(request: Request): Promise<Response | null> {
-  const expected = process.env["SUHCASA_API_KEY"];
+  const expected = process.env["ANJOHOST_API_KEY"];
   if (!expected) return Response.json({ error: "API key not configured" }, { status: 503 });
   const auth = request.headers.get("authorization") ?? "";
   const given = auth.startsWith("Bearer ") ? auth.slice(7).trim() : (request.headers.get("x-api-key") ?? "").trim();
@@ -73,7 +73,7 @@ export async function listProperties() {
       id: p.id, name: p.name, neighborhood: p.neighborhood, city: p.city, area_m2: Number(p.area_m2),
       admin_fee_pct: Number(p.admin_fee_pct), retain_cleaning_fee: p.retain_cleaning_fee, contract_start: p.contract_start,
       traditional_rent: Number(p.traditional_rent), rating: p.rating, reviews_count: p.reviews_count,
-      airbnb_url: p.airbnb_url, stays_url: p.stays_url, photo_url: p.photo_url,
+      airbnb_url: p.airbnb_url, canal_url: p.canal_url, photo_url: p.photo_url,
       sale_value: r2(last ? Number(last.price_m2) * Number(p.area_m2) : Number(p.sale_value_base)),
       sale_value_source: last ? { price_m2: Number(last.price_m2), month: last.month, source: last.source ?? "FipeZap" } : "contract_base",
       owners: owners.get(p.id) ?? [],
@@ -108,7 +108,7 @@ export async function monthResults(month: string, propertyId?: string | null) {
     const s = monthSummary(at, res.filter((r) => r.property_id === p.id), costs.filter((c) => c.property_id === p.id), Number(p.admin_fee_pct), p.retain_cleaning_fee);
     return {
       property_id: p.id, property_name: p.name, owners: owners.get(p.id) ?? [], month,
-      revenue: r2(s.gross), admin_fee_pct: Number(p.admin_fee_pct), admin_fee: r2(s.adminFee), suhcasa_payout: r2(s.gross - s.adminFee),
+      revenue: r2(s.gross), admin_fee_pct: Number(p.admin_fee_pct), admin_fee: r2(s.adminFee), anjohost_payout: r2(s.gross - s.adminFee),
       fixed_costs: r2(s.fixed), variable_costs: r2(s.variable), exceptional_costs: r2(s.exceptional), net_result: r2(s.net),
       booked_nights: s.booked, days: s.days, occupancy: r2(s.occupancy * 100) / 100, adr: r2(s.adr),
       empty_night_cost: r2(s.emptyNightCost), occupied_night_cost: r2(s.occupiedNightCost),

@@ -13,8 +13,6 @@ import { PLANOS, autorizacaoVenda, contratoTemporada, type Plano, type Temporada
 import { baixar, gerarPdf } from "@/modules/crm/lib/contratos-pdf";
 import logo from "@/assets/anjohost-logo.svg";
 import assinatura from "@/modules/crm/assets/assinatura-carlos.png";
-import propostaPdf from "@/modules/crm/assets/proposta-comercial-suhcasa.pdf.asset.json";
-import propostaCapa from "@/modules/crm/assets/proposta-capa.jpg.asset.json";
 
 export const Route = createFileRoute("/crm/_authenticated/contratos")({
   head: () => ({
@@ -120,7 +118,6 @@ function ContratosPage() {
           <TabsList className="mb-6">
             <TabsTrigger value="temporada">Administração temporada</TabsTrigger>
             <TabsTrigger value="venda">Autorização de venda</TabsTrigger>
-            <TabsTrigger value="proposta">Proposta comercial</TabsTrigger>
           </TabsList>
 
           <TabsContent value="temporada" className="space-y-6">
@@ -193,33 +190,6 @@ function ContratosPage() {
             <Button onClick={() => gerar("venda")} disabled={gerando}><FileDown className="h-4 w-4" /> {gerando ? "Gerando..." : "Gerar PDF"}</Button>
           </TabsContent>
 
-          <TabsContent value="proposta" className="space-y-6">
-            <div className="grid gap-6 rounded-xl border bg-card p-6 sm:grid-cols-[220px_1fr]">
-              <a href={propostaPdf.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border shadow-sm">
-                <img src={propostaCapa.url} alt="Capa da proposta comercial Anjo Host" className="w-full" />
-              </a>
-              <div className="space-y-4">
-                <div>
-                  <h2 className="text-lg font-semibold">Proposta comercial Anjo Host</h2>
-                  <p className="text-sm text-muted-foreground">Versão atualizada · 5 páginas · administração por temporada, locação convencional e compra e venda.</p>
-                </div>
-                <ul className="space-y-1 text-sm">
-                  <li><span className="font-semibold text-primary">25%</span> Temporada — 90 dias, sem multa de distrato</li>
-                  <li><span className="font-semibold text-primary">20%</span> Temporada — até 03/2027, Ano Novo e Carnaval liberados</li>
-                  <li><span className="font-semibold text-primary">10%</span> Locação convencional</li>
-                  <li><span className="font-semibold text-primary">5%</span> Compra e venda</li>
-                </ul>
-                <div className="flex flex-wrap gap-2">
-                  <Button asChild>
-                    <a href={propostaPdf.url} download="proposta-comercial-suhcasa.pdf"><FileDown className="h-4 w-4" /> Baixar PDF</a>
-                  </Button>
-                  <Button asChild variant="outline">
-                    <a href={propostaPdf.url} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" /> Abrir</a>
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </TabsContent>
         </Tabs>
       </main>
       </div>

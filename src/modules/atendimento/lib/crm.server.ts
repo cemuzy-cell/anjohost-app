@@ -1,5 +1,5 @@
 import { APP_URL } from "@/lib/app-url";
-// Server-only call to SuhCasa CRM's lead API (shared key in SUHCASA_CRM_API_KEY, sent as x-api-key).
+// Server-only call to AnjoHost CRM's lead API (shared key in ANJOHOST_CRM_API_KEY, sent as x-api-key).
 import { CRM_URL, type CrmLeadBody } from "@/modules/atendimento/lib/crm-links";
 
 export type CrmLeadResult = { ok: true; id: string | null; situacao: "criado" | "ja_existia" } | { ok: false; erro: string };
@@ -7,7 +7,7 @@ export type CrmLeadResult = { ok: true; id: string | null; situacao: "criado" | 
 const NOT_READY = "A entrada de leads do Anjo Host CRM ainda não está publicada. Publique o CRM para ativar.";
 
 export async function postCrmLead(body: CrmLeadBody): Promise<CrmLeadResult> {
-  const key = process.env["SUHCASA_CRM_API_KEY"];
+  const key = process.env["ANJOHOST_CRM_API_KEY"];
   if (!key) return { ok: false, erro: "A chave do Anjo Host CRM não está configurada." };
   let res: Response;
   try {

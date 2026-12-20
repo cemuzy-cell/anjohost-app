@@ -49,27 +49,27 @@ export const createOwner = createServerFn({ method: "POST" })
     return { id: u.user.id };
   });
 
-export const importStaysListings = createServerFn({ method: "POST" })
+export const importCanalListings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context);
-    const domain = process.env["STAYS_DOMAIN"];
-    const id = process.env["STAYS_CLIENT_ID"];
-    const secret = process.env["STAYS_CLIENT_SECRET"];
-    if (!domain || !id || !secret) throw new Error("Credenciais da Stays não configuradas");
+    const domain = process.env["CANAL_DOMAIN"];
+    const id = process.env["CANAL_CLIENT_ID"];
+    const secret = process.env["CANAL_CLIENT_SECRET"];
+    if (!domain || !id || !secret) throw new Error("Credenciais do canal não configuradas");
     const host = domain.replace(/^https?:\/\//, "").replace(/\/$/, "");
     const auth = "Basic " + btoa(`${id}:${secret}`);
     const all: Any[] = [];
     for (let skip = 0; skip < 2000; skip += 20) {
       const res = await fetch(`https://${host}/external/v1/content/listings?skip=${skip}&limit=20`, { headers: { Authorization: auth, Accept: "application/json" } });
-      if (!res.ok) throw new Error(`Stays [${res.status}]: ${(await res.text()).slice(0, 300)}`);
+      if (!res.ok) throw new Error(`canal [${res.status}]: ${(await res.text()).slice(0, 300)}`);
       const page = await res.json();
       if (!Array.isArray(page) || page.length === 0) break;
       all.push(...page);
       if (page.length < 20) break;
     }
     const { supabaseAdmin } = await import("@/modules/proprietario/integrations/supabase/client.server");
-    const { data: existing } = await supabaseAdmin.from("properties").select("id, stays_listing_id");
+    const { data: existing } = await supabaseAdmin.from("properties").select("id, canal_listing_id");
     let created = 0, updated = 0;
     for (const l of all) {
       const lid = String(l._id);
@@ -80,15 +80,15 @@ export const importStaysListings = createServerFn({ method: "POST" })
         name,
         neighborhood: l.address?.region ?? l.address?.neighborhood ?? null,
         city: l.address?.city ?? null,
-        stays_url: `https://${host}/i/apartment/${l.id ?? lid}`,
+        canal_url: `https://${host}/i/apartment/${l.id ?? lid}`,
       };
       if (l._f_square) row["area_m2"] = Number(l._f_square);
       if (airbnb?.url) row["airbnb_url"] = airbnb.url;
       const pic = l._t_mainImageMeta?.url ?? l._t_imagesMeta?.[0]?.url;
       if (pic) row["photo_url"] = pic;
-      const ex = existing?.find((e) => e.stays_listing_id === lid);
+      const ex = existing?.find((e) => e.canal_listing_id === lid);
       if (ex) { await supabaseAdmin.from("properties").update(row).eq("id", ex.id); updated++; }
-      else { await supabaseAdmin.from("properties").insert({ ...row, name, stays_listing_id: lid }); created++; }
+      else { await supabaseAdmin.from("properties").insert({ ...row, name, canal_listing_id: lid }); created++; }
     }
     return { total: all.length, created, updated };
   });

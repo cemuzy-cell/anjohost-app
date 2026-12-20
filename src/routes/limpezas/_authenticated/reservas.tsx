@@ -16,9 +16,9 @@ export const Route = createFileRoute("/limpezas/_authenticated/reservas")({
   head: () => ({
     meta: [
       { title: "Reservas e solicitação de faxina — Anjo Host" },
-      { name: "description", content: "Calendário de reservas vindo da Guesty e pedidos de faxina." },
+      { name: "description", content: "Calendário de reservas vindo do PMS e pedidos de faxina." },
       { property: "og:title", content: "Reservas e solicitação de faxina — Anjo Host" },
-      { property: "og:description", content: "Calendário de reservas vindo da Guesty e pedidos de faxina." },
+      { property: "og:description", content: "Calendário de reservas vindo do PMS e pedidos de faxina." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -87,7 +87,7 @@ function Reservations() {
             </tr>
           </thead>
           <tbody className="divide-y">
-            {apts.length === 0 && <tr><td colSpan={DAYS + 1} className="p-4 text-sm text-muted-foreground">Nenhum apartamento. Importe da Guesty em Integrações.</td></tr>}
+            {apts.length === 0 && <tr><td colSpan={DAYS + 1} className="p-4 text-sm text-muted-foreground">Nenhum apartamento. Importe do PMS em Integrações.</td></tr>}
             {apts.map((a) => (
               <tr key={a.id}>
                 <td className="truncate p-2 text-sm font-semibold">{a.name}</td>

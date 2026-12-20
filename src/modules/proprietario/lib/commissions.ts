@@ -11,7 +11,7 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 /** Competence month (YYYY-MM) of a reservation: check-out for Booking/Expedia/Decolar/Hoteis/Vrbo, check-in otherwise. */
 export const competenceKey = (r: Reservation) => (competenceOf(r) === "checkout" ? r.check_out : r.check_in).slice(0, 7);
 
-/** Suhcasa commissions for a competence month (YYYY-MM), per apartment, using each apartment's own rules
+/** Anjohost commissions for a competence month (YYYY-MM), per apartment, using each apartment's own rules
  *  (same base and percentage as the owner's panel). Only the administration commission is counted. */
 export function commissionsForMonth(month: string, props: CommissionProp[], reservations: Reservation[]): CommissionRow[] {
   const byProp = new Map<string, Reservation[]>();

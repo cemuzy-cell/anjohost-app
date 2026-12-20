@@ -54,7 +54,7 @@ const PERIODS: Array<{ id: SupervisionPeriod; label: string }> = [
 
 const GOAL_MS = 15 * 60_000;
 const LATE_MS = 30 * 60_000;
-const GUESTY = "__guesty";
+const PMS = "__pms";
 
 function periodStart(p: SupervisionPeriod) {
   if (p === "hoje") return startOfLocalDay();
@@ -105,7 +105,7 @@ function Supervision() {
     [profiles],
   );
   const responderName = (id: string | null, via?: string | null) =>
-    id ? (names.get(id) ?? "Atendente") : via === "guesty" ? "Pela Guesty" : "Outro";
+    id ? (names.get(id) ?? "Atendente") : via === "pms" ? "Pelo PMS" : "Outro";
 
   const stats = useMemo(() => {
     const messages = data?.messages ?? [];
@@ -125,8 +125,8 @@ function Supervision() {
       if (!r) people.set(k, (r = { replies: 0, waits: [], tma: [], open: 0 }));
       return r;
     };
-    for (const m of replies) row(m.sent_by ?? GUESTY).replies++;
-    for (const t of answered) row(t.responderId ?? GUESTY).waits.push(t.waitMs!);
+    for (const m of replies) row(m.sent_by ?? PMS).replies++;
+    for (const t of answered) row(t.responderId ?? PMS).waits.push(t.waitMs!);
     for (const a of atts) if (a.resolverId) row(a.resolverId).tma.push(a.durationMs);
     for (const c of open ?? []) if (c.assigned_to) row(c.assigned_to).open++;
 
@@ -231,9 +231,9 @@ function Supervision() {
                   <td className="px-4 py-2.5">
                     <div className="flex items-center gap-2.5">
                       <div className="flex size-7 items-center justify-center rounded-full bg-secondary text-[10px] font-semibold">
-                        {p.id === GUESTY ? "G" : initials(names.get(p.id))}
+                        {p.id === PMS ? "G" : initials(names.get(p.id))}
                       </div>
-                      <span className="font-medium">{p.id === GUESTY ? "Pela Guesty (fora do app)" : responderName(p.id)}</span>
+                      <span className="font-medium">{p.id === PMS ? "Pelo PMS (fora do app)" : responderName(p.id)}</span>
                     </div>
                   </td>
                   <td className="px-3 py-2.5 text-right tabular-nums">{p.open}</td>

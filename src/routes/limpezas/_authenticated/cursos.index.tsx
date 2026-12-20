@@ -279,7 +279,7 @@ function ContractSection({ uid, preview, contract }: { uid: string; preview: boo
             variant="outline"
             className="rounded-full"
             disabled={!saved || !template}
-            onClick={() => downloadContractPdf(fillContract(template ?? "", f), `contrato-aahost-${digits(f.cpf) || "diarista"}.pdf`)}
+            onClick={() => downloadContractPdf(fillContract(template ?? "", f), `contrato-anjohost-${digits(f.cpf) || "diarista"}.pdf`)}
           >
             <Download className="size-4" /> Baixar contrato
           </Button>

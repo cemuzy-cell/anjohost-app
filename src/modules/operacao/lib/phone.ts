@@ -1,5 +1,5 @@
 /**
- * Guest phones from Guesty come with the country code, usually digits only
+ * Guest phones from Pms come with the country code, usually digits only
  * ("5521987654321") and sometimes with "+", spaces or dashes. Stored as "+<digits>".
  */
 export function normalizeGuestPhone(raw: unknown): string | null {
@@ -9,7 +9,7 @@ export function normalizeGuestPhone(raw: unknown): string | null {
   return `+${digits}`;
 }
 
-/** First usable phone from Guesty's guest.phone / guest.phones. */
+/** First usable phone from Pms's guest.phone / guest.phones. */
 export function pickGuestPhone(phone: unknown, phones: unknown): string | null {
   const list = [phone, ...(Array.isArray(phones) ? phones : [])];
   for (const p of list) {

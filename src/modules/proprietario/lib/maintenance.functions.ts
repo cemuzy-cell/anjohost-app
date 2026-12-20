@@ -9,7 +9,7 @@ export const parseMaintenanceSheet = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (!isAdmin) throw new Error("Acesso restrito ao master");
-    const { data: props } = await context.supabase.from("properties").select("id, name, stays_listing_id, neighborhood");
+    const { data: props } = await context.supabase.from("properties").select("id, name, canal_listing_id, neighborhood");
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) throw new Error("IA não configurada");
     const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
@@ -22,7 +22,7 @@ export const parseMaintenanceSheet = createServerFn({ method: "POST" })
           {
             role: "system",
             content:
-              "Você recebe uma planilha geral de manutenções esporádicas de vários apartamentos de aluguel por temporada. Para cada manutenção, associe o apartamento ao id da lista (por nome, código, número ou endereço aproximado; ex.: 'SUH Copacabana 104' = 'Copa 104'). Se uma linha cobrir vários apartamentos, crie uma linha por apartamento dividindo o valor igualmente, a não ser que a planilha indique o valor de cada um. Data em AAAA-MM-DD (planilhas brasileiras usam DD/MM/AAAA). Valor em reais como número positivo. description: resumo curto do serviço (ex.: 'Conserto ar-condicionado'). Se não identificar o apartamento, use property_id vazio. Ignore cabeçalhos e totais.",
+              "Você recebe uma planilha geral de manutenções esporádicas de vários apartamentos de aluguel por temporada. Para cada manutenção, associe o apartamento ao id da lista (por nome, código, número ou endereço aproximado; ex.: 'Copacabana 104' = 'Copa 104'). Se uma linha cobrir vários apartamentos, crie uma linha por apartamento dividindo o valor igualmente, a não ser que a planilha indique o valor de cada um. Data em AAAA-MM-DD (planilhas brasileiras usam DD/MM/AAAA). Valor em reais como número positivo. description: resumo curto do serviço (ex.: 'Conserto ar-condicionado'). Se não identificar o apartamento, use property_id vazio. Ignore cabeçalhos e totais.",
           },
           { role: "user", content: `Apartamentos:\n${JSON.stringify(props)}\n\nPlanilha (CSV):\n${data.csv}` },
         ],

@@ -1,7 +1,7 @@
-// Copied verbatim from SuhCasa Investor Hub (src/lib/fee-breakdown.ts) — keep in sync so values match the owner panel.
+// Copied verbatim from AnjoHost Investor Hub (src/lib/fee-breakdown.ts) — keep in sync so values match the owner panel.
 import { cleaningWaived, effectiveValue, type Reservation } from "./finance";
 
-export type ChannelKind = "airbnb" | "booking" | "expedia" | "decolar" | "suhcasa" | "direct";
+export type ChannelKind = "airbnb" | "booking" | "expedia" | "decolar" | "anjohost" | "direct";
 
 export const CHANNEL_INFO: Record<ChannelKind, { name: string; explain: string }> = {
   airbnb: {
@@ -20,7 +20,7 @@ export const CHANNEL_INFO: Record<ChannelKind, { name: string; explain: string }
     name: "Decolar",
     explain: "A Decolar cobra comissão sobre a reserva para divulgar o anúncio e trazer o hóspede.",
   },
-  suhcasa: {
+  anjohost: {
     name: "Anjo Host (reserva direta)",
     explain: "Na reserva direta, a Anjo Host atua como canal, igual ao Airbnb e à Booking: cobra 10% sobre o valor da reserva pelo site, atendimento e venda.",
   },
@@ -39,7 +39,7 @@ export function channelKind(channel: string | null | undefined): ChannelKind {
   if (/booking/.test(c)) return "booking";
   if (/expedia|hoteis|hotels|vrbo/.test(c)) return "expedia";
   if (/decolar/.test(c)) return "decolar";
-  if (/guesty/.test(c) && /diret|site/.test(c)) return "suhcasa";
+  if (/pms/.test(c) && /diret|site/.test(c)) return "anjohost";
   return "direct";
 }
 
@@ -62,7 +62,7 @@ export type FeeBreakdown = {
 };
 
 /** Step-by-step explanation of how a reservation becomes the owner's net:
- *  guest paid − channel fee − cleaning fee (when Suhcasa retains it and it is not larger than the payout) = base;
+ *  guest paid − channel fee − cleaning fee (when Anjohost retains it and it is not larger than the payout) = base;
  *  base − administration = net. `adjustment` absorbs any gap between the stored base and the formula so the steps add up. */
 export function feeBreakdown(r: Reservation, retainCleaning: boolean, adminPct: number): FeeBreakdown {
   const guestPaid = Number(r.total_value) || 0;

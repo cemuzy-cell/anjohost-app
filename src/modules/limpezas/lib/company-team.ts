@@ -1,11 +1,11 @@
 export function linkedCleaners<T extends { id: string; roles: string[]; cleared: boolean; companyIds: string[] }>(team: T[], companyId: string | null | undefined, keepId?: string | null) {
   return team.filter((person) =>
     (person.roles.includes("cleaner") || person.roles.includes("supervisor")) &&
-    (companyId === SUHCASA_COMPANY_ID || !person.roles.includes("cleaner") || person.cleared || person.id === keepId) &&
+    (companyId === ANJOHOST_COMPANY_ID || !person.roles.includes("cleaner") || person.cleared || person.id === keepId) &&
     !!companyId && person.companyIds.includes(companyId));
 }
 
-export const SUHCASA_COMPANY_ID = "c25c5475-eb2c-40ba-aba8-816d7861e41b";
+export const ANJOHOST_COMPANY_ID = "c25c5475-eb2c-40ba-aba8-816d7861e41b";
 
 export function cleaningInTab(cleaning: { status: string; cleaner_id: string | null }, tab: string) {
   if (tab === "repassadas") return !!cleaning.cleaner_id && ["agendada", "em_andamento"].includes(cleaning.status);

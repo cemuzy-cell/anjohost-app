@@ -13,9 +13,9 @@ import { SECOES, type Acomodacao, type Campo } from "@/modules/inventario/lib/ac
 import { AppHeader } from "@/modules/inventario/components/AppHeader";
 import { RequireAuth } from "@/modules/inventario/components/RequireAuth";
 import { Foto } from "@/modules/inventario/components/Foto";
-import { StaysImport, GuestyImport } from "@/modules/inventario/components/StaysImport";
+import { CanalImport, PmsImport } from "@/modules/inventario/components/CanalImport";
 import { BaixarFotos } from "@/modules/inventario/components/BaixarFotos";
-import { GuestyComparar } from "@/modules/inventario/components/GuestyComparar";
+import { PmsComparar } from "@/modules/inventario/components/PmsComparar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/modules/inventario/components/ui/tabs";
 import { Button } from "@/modules/inventario/components/ui/button";
 import { Input } from "@/modules/inventario/components/ui/input";
@@ -122,7 +122,7 @@ function Ficha() {
               </div>
             </div>
 
-            {!a.em_distrato && <GuestyComparar a={a} salvar={salvar} />}
+            {!a.em_distrato && <PmsComparar a={a} salvar={salvar} />}
 
             <Tabs defaultValue="fotos">
               <TabsList className="mb-4 flex h-auto w-full flex-wrap justify-start gap-1 bg-transparent p-0">
@@ -352,7 +352,7 @@ function Fotos({ a, salvar }: { a: Acomodacao; salvar: (p: Partial<Acomodacao>) 
           </Button>
         )}
         <BaixarFotos fotos={a.fotos} comodos={comodos} nome={a.apelido || a.nome} />
-        {[StaysImport, GuestyImport].map((Imp, i) => (
+        {[CanalImport, PmsImport].map((Imp, i) => (
           <Imp
             key={i}
             apelido={a.apelido}

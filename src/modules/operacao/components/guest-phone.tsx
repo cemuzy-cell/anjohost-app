@@ -2,7 +2,7 @@ import { MessageCircle, Phone } from "lucide-react";
 import { formatPhone, whatsAppLink } from "@/modules/operacao/lib/phone";
 import { cn } from "@/modules/operacao/lib/utils";
 
-/** Guest contact from Guesty: tap the number to call, or the WhatsApp chip to message. */
+/** Guest contact from Pms: tap the number to call, or the WhatsApp chip to message. */
 export function GuestPhone({ phone, className }: { phone: string | null | undefined; className?: string }) {
   if (!phone) return null;
   return (

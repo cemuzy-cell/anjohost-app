@@ -21,7 +21,7 @@ do $$ begin create type public.handover_status as enum ('enviado', 'recebido'); 
 do $$ begin create type public.shift_kind as enum ('day', 'night'); exception when duplicate_object then null; end $$;
 do $$ begin create type public.staff_team as enum ('centro', 'copacabana'); exception when duplicate_object then null; end $$;
 do $$ begin create type public.work_period as enum ('manha', 'tarde', 'hibrido'); exception when duplicate_object then null; end $$;
-do $$ begin create type public.channel as enum ('airbnb', 'booking', 'guesty_outros', 'whatsapp_hospede', 'whatsapp_proprietario'); exception when duplicate_object then null; end $$;
+do $$ begin create type public.channel as enum ('airbnb', 'booking', 'pms_outros', 'whatsapp_hospede', 'whatsapp_proprietario'); exception when duplicate_object then null; end $$;
 
 -- modulos: limpezas
 create table if not exists public.apartment_prices (
@@ -40,7 +40,7 @@ create table if not exists public.apartments (
   bedrooms numeric default 0 not null,
   company_id uuid,
   created_at timestamptz default now() not null,
-  guesty_listing_id text,
+  pms_listing_id text,
   ical_url text,
   id uuid default gen_random_uuid() not null primary key,
   last_sync_at timestamptz default now(),
@@ -50,7 +50,7 @@ create table if not exists public.apartments (
   notes text,
   photo_path text,
   size public.apt_size default 'studio' not null,
-  stays_listing_id text,
+  canal_listing_id text,
   wifi text,
   with_laundry boolean default false not null
 );
@@ -165,7 +165,7 @@ create table if not exists public.companies (
   created_at timestamptz default now() not null,
   email text,
   id uuid default gen_random_uuid() not null primary key,
-  is_aahost_cleaning_client boolean default false not null,
+  is_anjohost_cleaning_client boolean default false not null,
   name text not null,
   phone text,
   sheet_tab text
@@ -176,12 +176,12 @@ create policy "companies: equipe autenticada" on public.companies for all to aut
 -- modulos: limpezas
 create table if not exists public.company_integrations (
   company_id uuid not null,
-  guesty_client_id text,
-  guesty_client_secret text,
+  pms_client_id text,
+  pms_client_secret text,
   provider text default '' not null,
-  stays_client_id text,
-  stays_client_secret text,
-  stays_domain text,
+  canal_client_id text,
+  canal_client_secret text,
+  canal_domain text,
   updated_at timestamptz default now() not null
 );
 alter table public.company_integrations enable row level security;
@@ -265,13 +265,13 @@ alter table public.courses enable row level security;
 create policy "courses: equipe autenticada" on public.courses for all to authenticated using (true) with check (true);
 
 -- modulos: limpezas
-create table if not exists public.guesty_tokens (
+create table if not exists public.pms_tokens (
   access_token text not null,
   company_id uuid not null,
   expires_at timestamptz not null
 );
-alter table public.guesty_tokens enable row level security;
-create policy "guesty_tokens: equipe autenticada" on public.guesty_tokens for all to authenticated using (true) with check (true);
+alter table public.pms_tokens enable row level security;
+create policy "pms_tokens: equipe autenticada" on public.pms_tokens for all to authenticated using (true) with check (true);
 
 -- modulos: limpezas
 create table if not exists public.linen_rentals (
@@ -423,11 +423,11 @@ create table if not exists public.reservations (
   channel text,
   channel_fee numeric default 0,
   cleaning_fee numeric default 0,
-  guesty_id text,
+  pms_id text,
   override_note text,
   override_value numeric default 0,
   property_id uuid,
-  stays_id text,
+  canal_id text,
   synced_at timestamptz default now(),
   total_value numeric default 0 not null
 );
@@ -557,13 +557,13 @@ create table if not exists public.acomodacoes (
   fotos_comodos jsonb default '{}'::jsonb not null,
   grupo_whatsapp text,
   guests text,
-  guesty_id text,
+  pms_id text,
   id uuid default gen_random_uuid() not null primary key,
   in_out text,
   infos text,
   link_airbnb text,
   link_booking text,
-  link_suhcasa text,
+  link_anjohost text,
   nome text default '' not null,
   ordem numeric default 0 not null,
   portaria text,
@@ -781,18 +781,18 @@ create table if not exists public.owner_blocks (
   guest_full_name text,
   guest_phone text,
   guests_count numeric default 0,
-  guesty_error text,
-  guesty_listing_ids text,
-  guesty_synced boolean default false not null,
-  guesty_synced_at timestamptz default now(),
+  pms_error text,
+  pms_listing_ids text,
+  pms_synced boolean default false not null,
+  pms_synced_at timestamptz default now(),
   id uuid default gen_random_uuid() not null primary key,
   kind text default '' not null,
   note text,
   property_id uuid not null,
   start_date date not null,
-  stays_block_id text,
-  stays_error text,
-  stays_synced boolean default false not null
+  canal_block_id text,
+  canal_error text,
+  canal_synced boolean default false not null
 );
 alter table public.owner_blocks enable row level security;
 create policy "owner_blocks: equipe autenticada" on public.owner_blocks for all to authenticated using (true) with check (true);
@@ -805,7 +805,7 @@ create table if not exists public.properties (
   city text,
   contract_start text,
   created_at timestamptz default now() not null,
-  guesty_listing_id text,
+  pms_listing_id text,
   id uuid default gen_random_uuid() not null primary key,
   name text not null,
   neighborhood text,
@@ -816,8 +816,8 @@ create table if not exists public.properties (
   retain_cleaning_fee boolean default false not null,
   reviews_count numeric default 0,
   sale_value_base numeric default 0 not null,
-  stays_listing_id text,
-  stays_url text,
+  canal_listing_id text,
+  canal_url text,
   traditional_rent numeric default 0 not null
 );
 alter table public.properties enable row level security;
@@ -1048,15 +1048,15 @@ alter table public.demands enable row level security;
 create policy "demands: equipe autenticada" on public.demands for all to authenticated using (true) with check (true);
 
 -- modulos: operacao
-create table if not exists public.guesty_listings (
+create table if not exists public.pms_listings (
   active boolean default false not null,
   id text not null primary key,
   name text not null,
   title text default '' not null,
   updated_at timestamptz default now() not null
 );
-alter table public.guesty_listings enable row level security;
-create policy "guesty_listings: equipe autenticada" on public.guesty_listings for all to authenticated using (true) with check (true);
+alter table public.pms_listings enable row level security;
+create policy "pms_listings: equipe autenticada" on public.pms_listings for all to authenticated using (true) with check (true);
 
 -- modulos: operacao, atendimento
 create table if not exists public.integration_state (
@@ -1064,7 +1064,7 @@ create table if not exists public.integration_state (
   last_error text,
   last_synced_at timestamptz default now(),
   provider text default '' not null,
-  stays_synced_at timestamptz default now(),
+  canal_synced_at timestamptz default now(),
   token_expires_at timestamptz default now(),
   updated_at timestamptz default now() not null,
   key text default '' not null,
@@ -1229,7 +1229,7 @@ create unique index if not exists price_table_size_cleaning_type_key on public.p
 create unique index if not exists property_owners_property_id_user_id_key on public.property_owners (property_id, user_id);
 create unique index if not exists region_m2_index_neighborhood_month_key on public.region_m2_index (neighborhood, month);
 create unique index if not exists reservations_apartment_id_external_uid_key on public.reservations (apartment_id, external_uid);
-create unique index if not exists reservations_stays_id_key on public.reservations (stays_id);
+create unique index if not exists reservations_canal_id_key on public.reservations (canal_id);
 create unique index if not exists user_roles_user_id_role_key on public.user_roles (user_id, role);
 
 do $$ begin alter table public.apartment_prices add constraint apartment_prices_apartment_id_fkey foreign key (apartment_id) references public.apartments (id) on delete cascade; exception when duplicate_object then null; end $$;
@@ -1244,7 +1244,7 @@ do $$ begin alter table public.course_attempts add constraint course_attempts_co
 do $$ begin alter table public.course_materials add constraint course_materials_course_id_fkey foreign key (course_id) references public.courses (id) on delete cascade; exception when duplicate_object then null; end $$;
 do $$ begin alter table public.course_question_keys add constraint course_question_keys_question_id_fkey foreign key (question_id) references public.course_questions (id) on delete cascade; exception when duplicate_object then null; end $$;
 do $$ begin alter table public.course_questions add constraint course_questions_course_id_fkey foreign key (course_id) references public.courses (id) on delete cascade; exception when duplicate_object then null; end $$;
-do $$ begin alter table public.guesty_tokens add constraint guesty_tokens_company_id_fkey foreign key (company_id) references public.companies (id) on delete cascade; exception when duplicate_object then null; end $$;
+do $$ begin alter table public.pms_tokens add constraint pms_tokens_company_id_fkey foreign key (company_id) references public.companies (id) on delete cascade; exception when duplicate_object then null; end $$;
 do $$ begin alter table public.linen_rentals add constraint linen_rentals_apartment_id_fkey foreign key (apartment_id) references public.apartments (id) on delete set null; exception when duplicate_object then null; end $$;
 do $$ begin alter table public.linen_rentals add constraint linen_rentals_company_id_fkey foreign key (company_id) references public.companies (id) on delete set null; exception when duplicate_object then null; end $$;
 do $$ begin alter table public.maintenance_media add constraint maintenance_media_ticket_id_fkey foreign key (ticket_id) references public.maintenance_tickets (id) on delete cascade; exception when duplicate_object then null; end $$;

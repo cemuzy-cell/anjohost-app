@@ -3,7 +3,7 @@ export async function fetchPriceLabsRates(id: string | null, from: string, to: s
   if (!key || !id) return { days: [] as { date: string; price: number; currency: string }[], notice: "PriceLabs sem vínculo disponível para este apartamento." };
   const res = await fetch("https://api.pricelabs.co/v1/listing_prices", {
     method: "POST", headers: { "X-API-Key": key, "Content-Type": "application/json" },
-    body: JSON.stringify({ listings: [{ id, pms: "stays", dateFrom: from, dateTo: to }] }),
+    body: JSON.stringify({ listings: [{ id, pms: "canal", dateFrom: from, dateTo: to }] }),
   });
   if (!res.ok) throw new Error(`PriceLabs pricing status ${res.status}`);
   const payload = await res.json() as { error_status?: string; data?: { date: string; price: number }[]; currency?: string }[];

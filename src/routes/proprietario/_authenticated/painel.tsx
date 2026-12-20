@@ -1,6 +1,4 @@
 import { useAccess } from "@/modules/proprietario/hooks/use-session";
-import suhpriceLogo from "@/modules/proprietario/assets/suhprice-logo.png.asset.json";
-import cleaningFeeMaterial from "@/modules/proprietario/assets/suhcasa-taxa-de-limpeza.pdf.asset.json";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { createOwnerBlock } from "@/modules/proprietario/lib/blocks.functions";
@@ -136,7 +134,7 @@ function Painel() {
           <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
             {property.rating != null && <span className="rounded-full bg-ink px-3 py-1 font-semibold text-primary">★ {Number(property.rating).toFixed(2)}{property.reviews_count ? ` · ${property.reviews_count} avaliações` : ""}</span>}
             {property.airbnb_url && <a href={property.airbnb_url} target="_blank" rel="noreferrer" className="text-primary underline">Ver no Airbnb</a>}
-            {property.stays_url && <a href={property.stays_url} target="_blank" rel="noreferrer" className="text-primary underline">Ver no site Anjo Host</a>}
+            {property.canal_url && <a href={property.canal_url} target="_blank" rel="noreferrer" className="text-primary underline">Ver no site Anjo Host</a>}
           </div>
         </div>
         {(props.data?.length ?? 0) > 1 && (
@@ -283,11 +281,10 @@ function Painel() {
           </section>
 
           <OwnerAppointments propertyId={property.id} userId={access?.userId ?? null} />
-          <OwnerMaterials />
         </div>
       </div>
       {detail.data && <YearView year={month.getFullYear()} res={detail.data.res} costs={detail.data.costs} pct={Number(property.admin_fee_pct)} retain={property.retain_cleaning_fee} onPick={(y, m) => setMonth(new Date(y, m, 1))} />}
-      <Suhprice propertyId={property.id} neighborhood={property.neighborhood} month={month} occ={occ} />
+      <Precificador propertyId={property.id} neighborhood={property.neighborhood} month={month} occ={occ} />
       <CleaningReports propertyId={property.id} />
       <ResDialog r={openRes} pct={Number(property.admin_fee_pct)} retain={property.retain_cleaning_fee} onClose={() => setOpenRes(null)} />
     </AppShell>
@@ -341,37 +338,6 @@ function ResDialog({ r, pct, retain, onClose }: { r: Reservation | null; pct: nu
 
 const fmt = (s: string) => s.slice(0, 10).split("-").reverse().join("/");
 
-const MATERIALS = [
-  {
-    title: "Taxa de limpeza não é perda. É matemática.",
-    summary: "Por que a simulação no Airbnb mostra o bruto, por que a conta do “perdi 50%” está errada e como a Anjo Host protege o seu líquido.",
-    url: cleaningFeeMaterial.url,
-  },
-];
-
-function OwnerMaterials() {
-  return (
-    <section className="rounded-xl border bg-card p-5">
-      <h3 className="font-semibold">Materiais Anjo Host</h3>
-      <div className="mt-3 space-y-3">
-        {MATERIALS.map((m) => (
-          <div key={m.url} className="rounded-lg border border-primary/30 bg-primary/5 p-4">
-            <div className="flex items-start gap-3">
-              <FileText className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-              <div>
-                <p className="font-semibold leading-snug">{m.title}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{m.summary}</p>
-              </div>
-            </div>
-            <Button asChild size="sm" className="mt-3 w-full">
-              <a href={m.url} target="_blank" rel="noreferrer">Abrir material (PDF)</a>
-            </Button>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 function Kpi({ label, value, highlight, hint }: { label: string; value: string; highlight?: boolean; hint?: string | undefined }) {
   return (
@@ -413,7 +379,7 @@ function CostGroup({ title, kind, options, rows, onAdd, onDel, canAdd, canDel }:
   );
 }
 
-type Block = { id: string; kind: string; start_date: string; end_date: string; guests_count: number | null; guest_full_name: string | null; guest_phone: string | null; stays_synced: boolean; guesty_synced?: boolean };
+type Block = { id: string; kind: string; start_date: string; end_date: string; guests_count: number | null; guest_full_name: string | null; guest_phone: string | null; canal_synced: boolean; pms_synced?: boolean };
 function BlockForm({ propertyId, blocks, onDone }: { propertyId: string; blocks: Block[]; onDone: () => void }) {
   const create = useServerFn(createOwnerBlock);
   const [busy, setBusy] = useState(false);
@@ -428,15 +394,15 @@ function BlockForm({ propertyId, blocks, onDone }: { propertyId: string; blocks:
         property_id: propertyId, kind, start_date: f.start, end_date: f.end,
         guests_count: f.guests ? Number(f.guests) : null, guest_full_name: f.name || null, guest_phone: f.phone || null, note: f.note || null,
       } });
-      if (r.synced) toast.success("Datas bloqueadas na Guesty — os canais fecham essas noites");
-      else toast.warning(r.error ?? "Pedido salvo; bloqueio na Guesty pendente");
+      if (r.synced) toast.success("Datas bloqueadas no PMS — os canais fecham essas noites");
+      else toast.warning(r.error ?? "Pedido salvo; bloqueio no PMS pendente");
       setF({ start: "", end: "", guests: "", name: "", phone: "", note: "" });
       onDone();
     } catch (err) { toast.error((err as Error).message); }
     setBusy(false);
   }
   async function del(b: Block) {
-    if (b.stays_synced || b.guesty_synced) return void toast.info("Estas datas já estão bloqueadas nos canais. Para cancelar, fale com a Anjo Host.");
+    if (b.canal_synced || b.pms_synced) return void toast.info("Estas datas já estão bloqueadas nos canais. Para cancelar, fale com a Anjo Host.");
     await supabase.from("owner_blocks").delete().eq("id", b.id); onDone();
   }
   const today = new Date().toISOString().slice(0, 10);
@@ -461,7 +427,7 @@ function BlockForm({ propertyId, blocks, onDone }: { propertyId: string; blocks:
       <div className="mt-4 space-y-1 text-sm">
         {blocks.filter((b) => b.end_date >= today).map((b) => (
           <div key={b.id} className="flex items-center justify-between">
-            <span>{fmt(b.start_date)} → {fmt(b.end_date)} · {b.kind === "own_use" ? "Uso próprio" : b.guest_full_name}{b.guesty_synced ? " ✓ bloqueado nos canais" : b.stays_synced ? " ✓ na Stays" : " (pendente)"}</span>
+            <span>{fmt(b.start_date)} → {fmt(b.end_date)} · {b.kind === "own_use" ? "Uso próprio" : b.guest_full_name}{b.pms_synced ? " ✓ bloqueado nos canais" : b.canal_synced ? " ✓ no canal" : " (pendente)"}</span>
             <button onClick={() => del(b)} className="text-muted-foreground hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /></button>
           </div>
         ))}
@@ -509,10 +475,10 @@ function CleaningReports({ propertyId }: { propertyId: string }) {
   );
 }
 
-function Suhprice({ propertyId, neighborhood, month, occ }: { propertyId: string; neighborhood: string | null; month: Date; occ: Map<number, unknown> }) {
+function Precificador({ propertyId, neighborhood, month, occ }: { propertyId: string; neighborhood: string | null; month: Date; occ: Map<number, unknown> }) {
   const from = monthKey(month), to = monthKey(new Date(month.getFullYear(), month.getMonth() + 1, 1));
   const q = useQuery({
-    queryKey: ["suhprice", propertyId, from],
+    queryKey: ["precificador", propertyId, from],
     queryFn: async () => (await supabase.from("market_occupancy").select("scope,date,occupancy,occupancy_ly").in("scope", [`prop:${propertyId}`, "city"]).gte("date", from).lt("date", to)).data ?? [],
   });
   const rows = q.data ?? [];
@@ -524,7 +490,7 @@ function Suhprice({ propertyId, neighborhood, month, occ }: { propertyId: string
   return (
     <section className="mt-8 rounded-xl border bg-card p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="flex items-center gap-3 font-semibold"><img src={suhpriceLogo.url} alt="SuhPrice" className="h-12 w-auto max-w-full rounded" /><span className="text-sm text-muted-foreground">ocupação do mercado</span></h3>
+        <h3 className="flex items-center gap-3 font-semibold"><span className="font-display text-lg text-primary">Precificador</span><span className="text-sm text-muted-foreground">ocupação do mercado</span></h3>
         <p className="text-xs text-muted-foreground">Fonte: PriceLabs (anúncios Airbnb da região)</p>
       </div>
       <div className="mt-4 grid grid-cols-3 gap-3">

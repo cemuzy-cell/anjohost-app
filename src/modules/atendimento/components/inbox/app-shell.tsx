@@ -14,7 +14,7 @@ import { Button } from "@/modules/atendimento/components/ui/button";
 import { cn } from "@/modules/atendimento/lib/utils";
 
 const GROUPS: Array<{ title: string; channels: Channel[] }> = [
-  { title: "Guesty", channels: ["airbnb", "booking", "guesty_outros"] },
+  { title: "PMS", channels: ["airbnb", "booking", "pms_outros"] },
   { title: "WhatsApp", channels: ["whatsapp_hospede", "whatsapp_proprietario"] },
 ];
 
@@ -80,7 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   const ch = CHANNELS.find((c) => c.id === id);
                   if (!ch) return null;
                   const c = counts?.[id];
-                  if (id === "guesty_outros" && !c?.open) return null;
+                  if (id === "pms_outros" && !c?.open) return null;
                   return (
                     <li key={id}>
                       <Link
@@ -160,7 +160,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile channel bar */}
         <div className="scrollbar-thin flex items-center gap-1 overflow-x-auto border-b bg-sidebar px-2 py-2 md:hidden">
-          {CHANNELS.filter((c) => c.id !== "guesty_outros").map((c) => (
+          {CHANNELS.filter((c) => c.id !== "pms_outros").map((c) => (
             <Link
               key={c.id}
               to="/atendimento/inbox/$channel"

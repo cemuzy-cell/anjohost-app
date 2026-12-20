@@ -29,7 +29,7 @@ import {
   workPeriodLabel,
   type ShiftKind,
 } from "@/modules/operacao/lib/constants";
-import { SuhLogo, AppWordmark } from "@/modules/operacao/components/brand";
+import { BrandLogo, AppWordmark } from "@/modules/operacao/components/brand";
 import { ShiftBadge } from "@/modules/operacao/components/badges";
 import { SameDayAlert } from "@/modules/operacao/components/same-day-alert";
 import { DailyShiftPicker, useTodayShifts } from "@/modules/operacao/components/daily-shift";
@@ -105,7 +105,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (isLoading || (me?.role && shiftsLoading)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <SuhLogo className="h-10 animate-pulse" />
+        <BrandLogo className="h-10 animate-pulse" />
       </div>
     );
   }
@@ -117,7 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Hourglass className="mx-auto size-10 text-primary" />
           <h1 className="mt-4 text-2xl font-bold">Aguardando liberação</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Sua conta ({me?.email}) foi criada. Peça ao Master da SuhCasa para liberar seu acesso
+            Sua conta ({me?.email}) foi criada. Peça ao Master da AnjoHost para liberar seu acesso
             como Operador ou Supervisor.
           </p>
           <Button variant="outline" className="mt-6" onClick={signOut}>

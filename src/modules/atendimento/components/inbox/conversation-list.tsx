@@ -8,7 +8,7 @@ import { MessageSquarePlus, RefreshCw, Search } from "lucide-react";
 import { toast } from "sonner";
 import { canStartWhatsAppConversation, channelInfo, type Channel } from "@/modules/atendimento/lib/channels";
 import { conversationsQuery, initials, meQuery, profilesQuery } from "@/modules/atendimento/lib/inbox-data";
-import { syncGuestyInbox } from "@/modules/atendimento/lib/inbox.functions";
+import { syncPmsInbox } from "@/modules/atendimento/lib/inbox.functions";
 import { Input } from "@/modules/atendimento/components/ui/input";
 import { Button } from "@/modules/atendimento/components/ui/button";
 import { ChannelDot } from "./channel-dot";
@@ -33,7 +33,7 @@ export function ConversationList({ channel }: { channel: Channel }) {
   const [q, setQ] = useState("");
   const [syncing, setSyncing] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
-  const sync = useServerFn(syncGuestyInbox);
+  const sync = useServerFn(syncPmsInbox);
   const qc = useQueryClient();
 
   const names = useMemo(
@@ -59,10 +59,10 @@ export function ConversationList({ channel }: { channel: Channel }) {
     try {
       const res = await sync({ data: { force: true } });
       if (!res.ok) toast.error(res.error);
-      else toast.success(`Guesty atualizada · ${res.updated} conversa(s) com novidades`);
+      else toast.success(`PMS atualizado · ${res.updated} conversa(s) com novidades`);
       qc.invalidateQueries({ queryKey: ["conversations"] });
     } catch {
-      toast.error("Não foi possível atualizar a Guesty. Tente novamente.");
+      toast.error("Não foi possível atualizar o PMS. Tente novamente.");
     } finally {
       setSyncing(false);
     }
@@ -74,8 +74,8 @@ export function ConversationList({ channel }: { channel: Channel }) {
         <div className="flex items-center gap-2">
           <ChannelDot channel={channel} className="size-2.5" />
           <h1 className="flex-1 text-lg font-semibold">{info.label}</h1>
-          {me && me.level !== "demo" && info.source === "guesty" && (
-            <Button variant="ghost" size="icon" onClick={refresh} disabled={syncing} aria-label="Atualizar da Guesty">
+          {me && me.level !== "demo" && info.source === "pms" && (
+            <Button variant="ghost" size="icon" onClick={refresh} disabled={syncing} aria-label="Atualizar do PMS">
               <RefreshCw className={cn(syncing && "animate-spin")} />
             </Button>
           )}
@@ -119,7 +119,7 @@ export function ConversationList({ channel }: { channel: Channel }) {
         {!isLoading && !isError && list.length === 0 && (
           <li className="p-8 text-center text-sm text-muted-foreground">
             Nenhuma conversa aqui
-            {info.source === "guesty" ? ". As conversas da Guesty chegam a cada 30 segundos." : "."}
+            {info.source === "pms" ? ". As conversas do PMS chegam a cada 30 segundos." : "."}
           </li>
         )}
         {list.map((c) => {

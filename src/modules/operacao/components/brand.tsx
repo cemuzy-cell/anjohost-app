@@ -2,7 +2,7 @@ import logoSrc from "@/assets/anjohost-logo.svg";
 const logo = { url: logoSrc };
 import { cn } from "@/modules/operacao/lib/utils";
 
-export function SuhLogo({ className }: { className?: string }) {
+export function BrandLogo({ className }: { className?: string }) {
   return <img src={logo.url} alt="Anjo Host" className={cn("h-9 w-auto", className)} />;
 }
 

@@ -76,7 +76,7 @@ export async function downloadMonthlyReport(opts: {
     doc.setFontSize(8);
     doc.text(pdfName(r.guest_name).slice(0, 22), L, y);
     doc.text(`${short(r.check_in)} - ${short(r.check_out)}`, 52, y);
-    doc.text(channelLabel(r).replace(/\s*\((exportada )?Guesty\)/i, " (Guesty)").slice(0, 20), 82, y);
+    doc.text(channelLabel(r).replace(/\s*\((exportada )?Pms\)/i, " (PMS)").slice(0, 20), 82, y);
     doc.text(brl(fb.guestPaid), 132, y, { align: "right" });
     doc.text(fb.channelFee > 0 ? `- ${brl(fb.channelFee)}` : brl(0), 152, y, { align: "right" });
     doc.text(fb.cleaningDeducted ? `- ${brl(fb.cleaning)}` : fb.cleaningWaived ? "não cobrada" : `${brl(fb.cleaning)}*`, 170, y, { align: "right" });
@@ -105,5 +105,5 @@ export async function downloadMonthlyReport(opts: {
   doc.text("Airbnb e diretas contam no mês do check-in; Booking, Expedia e Decolar no mês do check-out.", L, y);
   doc.text(`Gerado em ${new Date().toLocaleDateString("pt-BR")}`, L, y + 4);
 
-  doc.save(`Suhcasa_${propertyName.replace(/[^\w]+/g, "_")}_${mk.slice(0, 7)}.pdf`);
+  doc.save(`Anjohost_${propertyName.replace(/[^\w]+/g, "_")}_${mk.slice(0, 7)}.pdf`);
 }

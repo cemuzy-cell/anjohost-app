@@ -25,7 +25,7 @@ const msg = (direction: "in" | "out", at: string, extra: Partial<MetricMessage> 
   id: `m${++n}`,
   conversation_id: "c1",
   direction,
-  sent_via: direction === "in" ? "guesty" : "app",
+  sent_via: direction === "in" ? "pms" : "app",
   sent_by: direction === "out" ? "ana" : null,
   created_at: at,
   ...extra,

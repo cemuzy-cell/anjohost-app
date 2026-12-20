@@ -79,8 +79,8 @@ import {
   demandFormFrom,
   type CheckinForm,
   type DemandForm,
-} from "@/modules/atendimento/lib/suhwork-links";
-import { CheckinDialog, DemandDialog } from "./suhwork-dialogs";
+} from "@/modules/atendimento/lib/operacao-links";
+import { CheckinDialog, DemandDialog } from "./operacao-dialogs";
 import { OwnerReportDialog } from "./owner-report-dialog";
 import { MessageMedia, hasViewableMedia } from "./message-media";
 import { mediaCaption } from "@/modules/atendimento/lib/zapi-parse";
@@ -88,13 +88,13 @@ import { HubLinkDialog } from "./hub-link-dialog";
 import { CrmLeadDialog } from "./crm-lead-dialog";
 import { canOwnerReport } from "@/modules/atendimento/lib/owner-report-rules";
 import { canSendToCrm, crmLeadFormFrom, type CrmLeadForm } from "@/modules/atendimento/lib/crm-links";
-import { markSuhworkDocsReceived } from "@/modules/atendimento/lib/suhwork.functions";
+import { markOperacaoDocsReceived } from "@/modules/atendimento/lib/operacao.functions";
 import { cn } from "@/modules/atendimento/lib/utils";
 import { IMAGE_ACCEPT, imageFileError } from "@/modules/atendimento/lib/outbound-image";
 
 const VIA_LABEL: Record<string, string> = {
   app: "pelo Atendimento",
-  guesty: "pela Guesty",
+  pms: "pelo PMS",
   celular: "pelo celular",
   automatico: "mensagem automática",
 };
@@ -172,7 +172,7 @@ export function ChatThread({ channel, conversationId }: { channel: Channel; conv
       .map((m) => m.body as string);
     setDemand(demandFormFrom(conv, incoming));
   };
-  const markDocs = useServerFn(markSuhworkDocsReceived);
+  const markDocs = useServerFn(markOperacaoDocsReceived);
   const [docsSaving, setDocsSaving] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);

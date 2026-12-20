@@ -22,7 +22,7 @@ export const importListings = createServerFn({ method: "POST" })
   .inputValidator((d: { companyId?: string | null }) => ({ companyId: d?.companyId ?? null }))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { importGuestyListings } = await import("./sync.server");
+    const { importPmsListings } = await import("./sync.server");
     const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
     const r = (roles ?? []).map((x) => x.role);
     let companyId: string | null = null;
@@ -32,7 +32,7 @@ export const importListings = createServerFn({ method: "POST" })
       companyId = p?.company_id ?? null;
     } else throw new Error("Sem permissão");
     if (!companyId) throw new Error("Escolha a empresa.");
-    const res = await importGuestyListings(companyId);
+    const res = await importPmsListings(companyId);
     const sync = await runSync({ companyId });
     return { ...res, cleanings: sync.created };
   });

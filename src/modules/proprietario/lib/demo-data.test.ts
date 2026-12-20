@@ -18,7 +18,7 @@ describe("isolated investor demo", () => {
     const { reservations, costs } = demoData(p, 2026);
     const s = monthSummary(new Date(2026, 10, 1), reservations, costs, p.adminPct);
     expect(s.net).toBeCloseTo(s.gross - s.adminFee - s.fixed - s.variable - s.exceptional, 2);
-    const direct = reservations.find(r => r.channel === "Direta (Guesty)");
+    const direct = reservations.find(r => r.channel === "Direta (PMS)");
     if (!direct) throw new Error("missing direct reservation");
     expect(direct.channel_fee).toBeCloseTo(direct.total_value * 0.1, 2);
     const f = feeBreakdown(direct, true, 20);

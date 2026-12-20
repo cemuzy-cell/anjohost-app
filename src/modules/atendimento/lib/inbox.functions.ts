@@ -4,7 +4,7 @@ import { requireWriteAccess } from "@/modules/atendimento/lib/write-access";
 import {
   canStartWhatsAppConversation,
   channelInfo,
-  guestyReplyModule,
+  pmsReplyModule,
   normalizeWhatsAppNumber,
   isWhatsAppWindowOpen,
   replyBlockReason,
@@ -23,7 +23,7 @@ async function assertApproved(ctx: Ctx) {
   if (!data) throw new Error("Seu acesso ainda não foi aprovado pela Supervisão.");
 }
 
-export const syncGuestyInbox = createServerFn({ method: "POST" })
+export const syncPmsInbox = createServerFn({ method: "POST" })
   .middleware([requireWriteAccess])
   .inputValidator((input: { force?: boolean } | undefined) =>
     z.object({ force: z.boolean().optional() }).parse(input ?? {}),
@@ -31,12 +31,12 @@ export const syncGuestyInbox = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertApproved(context);
     const { supabaseAdmin } = await import("@/modules/atendimento/integrations/supabase/client.server");
-    const { syncGuesty } = await import("@/modules/atendimento/lib/guesty.server");
+    const { syncPms } = await import("@/modules/atendimento/lib/pms.server");
     try {
-      const result = await syncGuesty(supabaseAdmin, data.force ?? false);
+      const result = await syncPms(supabaseAdmin, data.force ?? false);
       return { ok: true as const, ...result };
     } catch (e) {
-      console.error("syncGuestyInbox:", e);
+      console.error("syncPmsInbox:", e);
       return { ok: false as const, error: e instanceof Error ? e.message : "Falha ao sincronizar" };
     }
   });
@@ -112,19 +112,19 @@ async function deliverReply(context: Ctx, conversationId: string, body: string, 
     if (recErr) throw new Error(`Mensagem enviada, mas não foi registrada: ${recErr.message}`);
   };
 
-  if (conv.source === "guesty") {
-    const { sendGuestyMessage } = await import("@/modules/atendimento/lib/guesty.server");
+  if (conv.source === "pms") {
+    const { sendPmsMessage } = await import("@/modules/atendimento/lib/pms.server");
     try {
-      const postId = await sendGuestyMessage(
+      const postId = await sendPmsMessage(
         supabaseAdmin,
         conv.external_id,
-        guestyReplyModule(conv.channel as Channel, conv.reply_module),
+        pmsReplyModule(conv.channel as Channel, conv.reply_module),
         body,
       );
-      await record(postId ? `guesty:${postId}` : "", "sent", "");
+      await record(postId ? `pms:${postId}` : "", "sent", "");
       return { ok: true as const };
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Falha ao enviar pela Guesty";
+      const msg = e instanceof Error ? e.message : "Falha ao enviar pelo PMS";
       await record("", "failed", msg);
       return { ok: false as const, error: msg };
     }

@@ -16,15 +16,15 @@ export const sendInvestorReport = createServerFn({ method: "POST" })
 
     const { data: c, error } = await supabase
       .from("cleanings")
-      .select("id, cleaning_type, status, completed_at, notes, checklist, cleaner_id, apartment_id, apartments(stays_listing_id, guesty_listing_id)")
+      .select("id, cleaning_type, status, completed_at, notes, checklist, cleaner_id, apartment_id, apartments(canal_listing_id, pms_listing_id)")
       .eq("id", data.cleaningId)
       .single();
     if (error || !c) return { ok: false, error: "Limpeza não encontrada" };
     if (c.status !== "concluida" || !/check-?out/i.test(c.cleaning_type)) return { ok: false, skipped: true };
-    const apt = c.apartments as { stays_listing_id: string | null; guesty_listing_id: string | null } | null;
-    const listing = apt?.stays_listing_id ?? undefined;
-    const guestyListing = apt?.guesty_listing_id ?? undefined;
-    if (!listing && !guestyListing) return { ok: false, error: "Apartamento sem ID do anúncio" };
+    const apt = c.apartments as { canal_listing_id: string | null; pms_listing_id: string | null } | null;
+    const listing = apt?.canal_listing_id ?? undefined;
+    const pmsListing = apt?.pms_listing_id ?? undefined;
+    if (!listing && !pmsListing) return { ok: false, error: "Apartamento sem ID do anúncio" };
 
     const [{ data: media }, { data: obs }, { data: prof }] = await Promise.all([
       supabase.from("cleaning_media").select("path, media_type").eq("cleaning_id", c.id).order("created_at"),
@@ -44,8 +44,8 @@ export const sendInvestorReport = createServerFn({ method: "POST" })
     const notes = [c.notes, ...(obs ?? []).map((o) => o.body)].filter(Boolean).join("\n\n");
     const body = {
       external_id: c.id,
-      stays_listing_id: listing,
-      guesty_listing_id: guestyListing,
+      canal_listing_id: listing,
+      pms_listing_id: pmsListing,
       cleaner_name: (prof as { full_name: string | null } | null)?.full_name ?? undefined,
       finished_at: c.completed_at ?? new Date().toISOString(),
       notes: notes ? notes.slice(0, 5000) : undefined,

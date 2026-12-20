@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { effectiveMarkups, nightlyRate } from "./nightly-rates";
-describe("Guesty future accommodation rates", () => {
+describe("PMS future accommodation rates", () => {
   it("applies Airbnb markup without adding cleaning or channel fees", () => {
     expect(nightlyRate(184, { amount: 22, units: "PERCENTAGE" })).toBe(224.48);
   });

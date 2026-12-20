@@ -3,7 +3,7 @@ import { z } from "zod";
 
 const Body = z.object({
   external_id: z.string().max(200).optional(),
-  stays_listing_id: z.string().max(200).optional(),
+  canal_listing_id: z.string().max(200).optional(),
   property_id: z.string().uuid().optional(),
   cleaner_name: z.string().max(200).optional(),
   finished_at: z.string().optional(),
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/api/proprietario/public/cleaning-report")
         const { supabaseAdmin } = await import("@/modules/proprietario/integrations/supabase/client.server");
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const db = supabaseAdmin as any;
-        const { data: t } = await db.from("sync_tokens").select("token").eq("name", "aahost").maybeSingle();
+        const { data: t } = await db.from("sync_tokens").select("token").eq("name", "anjohost").maybeSingle();
         if (!t?.token || t.token !== token) return new Response("Unauthorized", { status: 401 });
 
         const parsed = Body.safeParse(await request.json().catch(() => null));
@@ -29,8 +29,8 @@ export const Route = createFileRoute("/api/proprietario/public/cleaning-report")
         const b = parsed.data;
 
         let pid = b.property_id;
-        if (!pid && b.stays_listing_id) {
-          const { data: p } = await db.from("properties").select("id").eq("stays_listing_id", b.stays_listing_id).maybeSingle();
+        if (!pid && b.canal_listing_id) {
+          const { data: p } = await db.from("properties").select("id").eq("canal_listing_id", b.canal_listing_id).maybeSingle();
           pid = p?.id;
         }
         if (!pid) return Response.json({ error: "Apartamento não encontrado" }, { status: 404 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatPhone, normalizeGuestPhone, pickGuestPhone, whatsAppLink } from "./phone";
 
-describe("guest phone from Guesty", () => {
+describe("guest phone from PMS", () => {
   it("keeps the country code and stores +digits", () => {
     expect(normalizeGuestPhone("5521987654321")).toBe("+5521987654321");
     expect(normalizeGuestPhone("+34 666 123 453")).toBe("+34666123453");

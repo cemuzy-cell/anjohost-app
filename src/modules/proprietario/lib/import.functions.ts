@@ -20,7 +20,7 @@ export const parseReservationSheet = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (!isAdmin) throw new Error("Acesso restrito ao master");
-    const { data: props } = await context.supabase.from("properties").select("id, name, stays_listing_id, neighborhood");
+    const { data: props } = await context.supabase.from("properties").select("id, name, canal_listing_id, neighborhood");
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) throw new Error("IA não configurada");
 
@@ -91,10 +91,10 @@ export const insertReservations = createServerFn({ method: "POST" })
     const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (!isAdmin) throw new Error("Acesso restrito ao master");
     const pids = [...new Set(data.rows.map((r) => r.property_id))];
-    const { data: existing } = await context.supabase.from("reservations").select("property_id, check_in, check_out, cleaning_fee, stays_id").in("property_id", pids);
+    const { data: existing } = await context.supabase.from("reservations").select("property_id, check_in, check_out, cleaning_fee, canal_id").in("property_id", pids);
     const day = (a: string, b: string) => Math.abs(new Date(a).getTime() - new Date(b).getTime()) / 86400000;
     const defaultCleaning = new Map<string, number>();
-    for (const e of existing ?? []) if (e.stays_id && Number(e.cleaning_fee) > 0) defaultCleaning.set(e.property_id, Number(e.cleaning_fee));
+    for (const e of existing ?? []) if (e.canal_id && Number(e.cleaning_fee) > 0) defaultCleaning.set(e.property_id, Number(e.cleaning_fee));
     const fresh = data.rows.filter((r) => !(existing ?? []).some((e) => e.property_id === r.property_id && day(e.check_in, r.check_in) <= 1 && day(e.check_out, r.check_out) <= 1));
     if (!fresh.length) return { count: 0, skipped: data.rows.length };
     const { error } = await context.supabase.from("reservations").insert(

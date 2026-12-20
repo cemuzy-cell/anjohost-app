@@ -20,7 +20,7 @@ export function json(body: unknown, status = 200) {
 
 /** Returns an error Response when the caller is not allowed, otherwise null. */
 export function verificarChave(request: Request): Response | null {
-  const esperado = process.env["SUHCASA_API_KEY"];
+  const esperado = process.env["ANJOHOST_API_KEY"];
   if (!esperado) return json({ erro: "API não configurada" }, 503);
   const recebido = request.headers.get("x-api-key") ?? request.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
   if (!recebido || !iguais(recebido, esperado)) return json({ erro: "Chave inválida" }, 401);

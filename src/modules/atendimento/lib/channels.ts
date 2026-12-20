@@ -3,7 +3,7 @@
 export type Channel =
   | "airbnb"
   | "booking"
-  | "guesty_outros"
+  | "pms_outros"
   | "whatsapp_hospede"
   | "whatsapp_proprietario";
 
@@ -11,12 +11,12 @@ export type ChannelInfo = {
   id: Channel;
   label: string;
   short: string;
-  source: "guesty" | "whatsapp";
+  source: "pms" | "whatsapp";
 };
 
 export const CHANNELS: ChannelInfo[] = [
-  { id: "airbnb", label: "Airbnb", short: "Airbnb", source: "guesty" },
-  { id: "booking", label: "Booking", short: "Booking", source: "guesty" },
+  { id: "airbnb", label: "Airbnb", short: "Airbnb", source: "pms" },
+  { id: "booking", label: "Booking", short: "Booking", source: "pms" },
   { id: "whatsapp_hospede", label: "WhatsApp Hóspede", short: "Hóspede", source: "whatsapp" },
   {
     id: "whatsapp_proprietario",
@@ -24,7 +24,7 @@ export const CHANNELS: ChannelInfo[] = [
     short: "Proprietário",
     source: "whatsapp",
   },
-  { id: "guesty_outros", label: "Outros (Guesty)", short: "Outros", source: "guesty" },
+  { id: "pms_outros", label: "Outros (PMS)", short: "Outros", source: "pms" },
 ];
 
 export function isChannel(value: string): value is Channel {
@@ -35,19 +35,19 @@ export function channelInfo(id: Channel): ChannelInfo {
   return CHANNELS.find((c) => c.id === id) ?? CHANNELS[0]!;
 }
 
-/** Decide the tab of a Guesty conversation from its integration platform or post modules. */
-export function classifyGuestyChannel(
+/** Decide the tab of a Pms conversation from its integration platform or post modules. */
+export function classifyPmsChannel(
   platform: string | null | undefined,
   moduleTypes: string[] = [],
 ): Channel {
   const hints = [platform ?? "", ...moduleTypes].map((s) => s.toLowerCase());
   if (hints.some((h) => h.includes("airbnb"))) return "airbnb";
   if (hints.some((h) => h.includes("booking"))) return "booking";
-  return "guesty_outros";
+  return "pms_outros";
 }
 
-/** Guesty send-message module type for a reply in this channel. */
-export function guestyReplyModule(channel: Channel, lastGuestModule?: string | null): string {
+/** Pms send-message module type for a reply in this channel. */
+export function pmsReplyModule(channel: Channel, lastGuestModule?: string | null): string {
   const allowed = ["sms", "email", "whatsapp", "airbnb2", "platform"];
   if (lastGuestModule && allowed.includes(lastGuestModule)) return lastGuestModule;
   if (channel === "airbnb") return "airbnb2";

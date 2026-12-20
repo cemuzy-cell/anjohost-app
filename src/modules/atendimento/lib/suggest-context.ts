@@ -1,4 +1,4 @@
-// Pure rules for AI reply suggestions: matching an apartment across SuhCasa apps
+// Pure rules for AI reply suggestions: matching an apartment across AnjoHost apps
 // and deciding which apartment fields may reach the AI. Covered by src/test/suggest-context.test.ts.
 
 export function normalize(value: string | null | undefined): string {
@@ -48,7 +48,7 @@ export function bestMatch<T>(
   return best;
 }
 
-/** SuhCasa Memo fields that may be shown to the AI, with their labels. Order matters for the prompt. */
+/** AnjoHost Memo fields that may be shown to the AI, with their labels. Order matters for the prompt. */
 export const MEMO_GUEST_FIELDS: Array<[string, string]> = [
   ["apelido", "Apelido"],
   ["nome", "Nome"],
@@ -68,7 +68,7 @@ export const MEMO_GUEST_FIELDS: Array<[string, string]> = [
   ["doc_checkin", "Documento: prazo/check-in"],
   ["link_airbnb", "Link Airbnb"],
   ["link_booking", "Link Booking"],
-  ["link_suhcasa", "Link Anjo Host"],
+  ["link_anjohost", "Link Anjo Host"],
 ];
 
 /** Owner name is useful only when talking to owners; never shown for guest conversations. */
@@ -104,7 +104,7 @@ export function accessAllowed(channel: string, checkIn: string | null | undefine
 }
 
 /**
- * Turns a SuhCasa Memo apartment into labelled lines for the AI.
+ * Turns a AnjoHost Memo apartment into labelled lines for the AI.
  * The door password and access text are included only when `withAccess` is true;
  * the master password, password pattern, owner phone and WhatsApp group never are.
  */
@@ -123,7 +123,7 @@ export function memoFacts(row: Record<string, unknown>, forOwner: boolean, withA
   return out;
 }
 
-/** How each connected SuhCasa app contributed to a suggestion (shown as badges). */
+/** How each connected AnjoHost app contributed to a suggestion (shown as badges). */
 export type SourceStatus = {
   key: "memo" | "invest";
   label: string;

@@ -1,11 +1,11 @@
-// Server-only: imports reservations from iCal links and Guesty Open API and creates cleanings on check-out dates.
+// Server-only: imports reservations from iCal links and Pms Open API and creates cleanings on check-out dates.
 import { DEFAULT_CHECKLIST } from "@/modules/limpezas/lib/checklist";
 
 type Checkout = {
   uid: string;
   date: string;
   time: string | null;
-  source: "ical" | "guesty";
+  source: "ical" | "pms";
   checkIn?: string | null;
   checkInTime?: string | null;
   guestName?: string | null;
@@ -65,38 +65,38 @@ function pick(v: unknown): string | null {
   return String(v);
 }
 
-const GUESTY = "https://open-api.guesty.com";
+const PMS = "https://integracao-externa-desativada.invalid";
 type Sb = Awaited<typeof import("@/modules/limpezas/integrations/supabase/client.server")>["supabaseAdmin"];
-type GuestyCfg = { company_id: string; guesty_client_id: string | null; guesty_client_secret: string | null };
+type PmsCfg = { company_id: string; pms_client_id: string | null; pms_client_secret: string | null };
 
-/** Guesty allows only 5 tokens per 24h, so tokens are cached in guesty_tokens (server-only table). */
-async function guestyToken(sb: Sb, cfg: GuestyCfg): Promise<string> {
-  if (!cfg.guesty_client_id || !cfg.guesty_client_secret) throw new Error("credenciais da Guesty não configuradas");
-  const { data: cached } = await sb.from("guesty_tokens").select("access_token, expires_at").eq("company_id", cfg.company_id).maybeSingle();
+/** Pms allows only 5 tokens per 24h, so tokens are cached in pms_tokens (server-only table). */
+async function pmsToken(sb: Sb, cfg: PmsCfg): Promise<string> {
+  if (!cfg.pms_client_id || !cfg.pms_client_secret) throw new Error("credenciais do PMS não configuradas");
+  const { data: cached } = await sb.from("pms_tokens").select("access_token, expires_at").eq("company_id", cfg.company_id).maybeSingle();
   if (cached && new Date(cached.expires_at).getTime() > Date.now() + 5 * 60000) return cached.access_token;
-  const res = await fetch(`${GUESTY}/oauth2/token`, {
+  const res = await fetch(`${PMS}/oauth2/token`, {
     method: "POST",
     headers: { Accept: "application/json", "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       grant_type: "client_credentials",
       scope: "open-api",
-      client_id: cfg.guesty_client_id,
-      client_secret: cfg.guesty_client_secret,
+      client_id: cfg.pms_client_id,
+      client_secret: cfg.pms_client_secret,
     }),
   });
-  if (!res.ok) throw new Error(`Guesty (login) respondeu ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) throw new Error(`PMS (login) respondeu ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const j = (await res.json()) as { access_token: string; expires_in?: number };
   const expires_at = new Date(Date.now() + (j.expires_in ?? 86400) * 1000).toISOString();
-  await sb.from("guesty_tokens").upsert({ company_id: cfg.company_id, access_token: j.access_token, expires_at });
+  await sb.from("pms_tokens").upsert({ company_id: cfg.company_id, access_token: j.access_token, expires_at });
   return j.access_token;
 }
 
-async function guestyGet(sb: Sb, cfg: GuestyCfg, path: string): Promise<Record<string, unknown>> {
+async function pmsGet(sb: Sb, cfg: PmsCfg, path: string): Promise<Record<string, unknown>> {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const token = await guestyToken(sb, cfg);
-    const res = await fetch(`${GUESTY}${path}`, { headers: { Authorization: `Bearer ${token}`, Accept: "application/json" } });
+    const token = await pmsToken(sb, cfg);
+    const res = await fetch(`${PMS}${path}`, { headers: { Authorization: `Bearer ${token}`, Accept: "application/json" } });
     if (res.status === 401) {
-      await sb.from("guesty_tokens").delete().eq("company_id", cfg.company_id);
+      await sb.from("pms_tokens").delete().eq("company_id", cfg.company_id);
       continue;
     }
     if (res.status === 429) {
@@ -104,36 +104,36 @@ async function guestyGet(sb: Sb, cfg: GuestyCfg, path: string): Promise<Record<s
       await new Promise((r) => setTimeout(r, wait * 1000));
       continue;
     }
-    if (!res.ok) throw new Error(`Guesty respondeu ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    if (!res.ok) throw new Error(`PMS respondeu ${res.status}: ${(await res.text()).slice(0, 200)}`);
     return (await res.json()) as Record<string, unknown>;
   }
-  throw new Error("Guesty não respondeu (limite de acessos). Tente de novo em alguns minutos.");
+  throw new Error("PMS não respondeu (limite de acessos). Tente de novo em alguns minutos.");
 }
 
-const GUESTY_OK = /^(confirmed|reserved|checked_in|checked_out)$/i;
+const PMS_OK = /^(confirmed|reserved|checked_in|checked_out)$/i;
 
-/** All active Guesty reservations of a company with check-out from 30 days ago to DAYS_AHEAD, grouped by listing. */
-async function fetchGuesty(sb: Sb, cfg: GuestyCfg): Promise<Map<string, Checkout[]>> {
+/** All active Pms reservations of a company with check-out from 30 days ago to DAYS_AHEAD, grouped by listing. */
+async function fetchPms(sb: Sb, cfg: PmsCfg): Promise<Map<string, Checkout[]>> {
   const from = new Date(Date.now() - 30 * 86400000).toISOString();
   const to = new Date(Date.now() + DAYS_AHEAD * 86400000).toISOString();
   const filters = JSON.stringify([{ operator: "$between", field: "checkOut", from, to }]);
   const fields = "_id status listingId checkIn checkOut checkInDateLocalized checkOutDateLocalized plannedArrival plannedDeparture guestsCount guest.fullName";
   const out = new Map<string, Checkout[]>();
   for (let skip = 0; skip < 5000; skip += 100) {
-    const page = await guestyGet(sb, cfg, `/v1/reservations?filters=${encodeURIComponent(filters)}&fields=${encodeURIComponent(fields)}&sort=_id&limit=100&skip=${skip}`);
+    const page = await pmsGet(sb, cfg, `/v1/reservations?filters=${encodeURIComponent(filters)}&fields=${encodeURIComponent(fields)}&sort=_id&limit=100&skip=${skip}`);
     const results = (page["results"] ?? []) as Array<Record<string, unknown>>;
     for (const r of results) {
-      if (!GUESTY_OK.test(String(r["status"] ?? ""))) continue;
+      if (!PMS_OK.test(String(r["status"] ?? ""))) continue;
       const date = String(r["checkOutDateLocalized"] ?? r["checkOut"] ?? "").slice(0, 10);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
       const lid = String(r["listingId"] ?? "");
       const g = r["guest"] as Record<string, unknown> | undefined;
       const n = Number(r["guestsCount"]);
       const c: Checkout = {
-        uid: "guesty:" + String(r["_id"]),
+        uid: "pms:" + String(r["_id"]),
         date,
         time: r["plannedDeparture"] ? String(r["plannedDeparture"]).slice(0, 5) : null,
-        source: "guesty",
+        source: "pms",
         checkIn: String(r["checkInDateLocalized"] ?? r["checkIn"] ?? "").slice(0, 10) || null,
         checkInTime: r["plannedArrival"] ? String(r["plannedArrival"]).slice(0, 5) : null,
         guestName: g?.["fullName"] ? String(g["fullName"]) : null,
@@ -147,20 +147,20 @@ async function fetchGuesty(sb: Sb, cfg: GuestyCfg): Promise<Map<string, Checkout
   return out;
 }
 
-/** Imports the company's listings from Guesty as apartments (matched by Guesty listing ID). */
-export async function importGuestyListings(companyId: string) {
+/** Imports the company's listings from Pms as apartments (matched by Pms listing ID). */
+export async function importPmsListings(companyId: string) {
   const { supabaseAdmin } = await import("@/modules/limpezas/integrations/supabase/client.server");
   const { data: cfg } = await supabaseAdmin.from("company_integrations").select("*").eq("company_id", companyId).maybeSingle();
-  if (!cfg?.guesty_client_id || !cfg.guesty_client_secret) throw new Error("Credenciais da Guesty não configuradas para esta empresa.");
+  if (!cfg?.pms_client_id || !cfg.pms_client_secret) throw new Error("Credenciais do PMS não configuradas para esta empresa.");
   const fields = "_id title nickname address bedrooms bathrooms active";
   const all: Array<Record<string, unknown>> = [];
   for (let skip = 0; skip < 3000; skip += 100) {
-    const page = await guestyGet(supabaseAdmin, cfg, `/v1/listings?limit=100&skip=${skip}&fields=${encodeURIComponent(fields)}`);
+    const page = await pmsGet(supabaseAdmin, cfg, `/v1/listings?limit=100&skip=${skip}&fields=${encodeURIComponent(fields)}`);
     const arr = (page["results"] ?? []) as Array<Record<string, unknown>>;
     all.push(...arr);
     if (arr.length < 100) break;
   }
-  const { data: existing } = await supabaseAdmin.from("apartments").select("id, name, guesty_listing_id").eq("company_id", companyId);
+  const { data: existing } = await supabaseAdmin.from("apartments").select("id, name, pms_listing_id").eq("company_id", companyId);
   const norm = (x: string | null | undefined) => (x ?? "").trim().toLowerCase();
   let created = 0, updated = 0;
   for (const l of all) {
@@ -172,18 +172,18 @@ export async function importGuestyListings(companyId: string) {
     const size = rooms <= 0 ? "studio" : rooms >= 4 ? "4q" : (`${rooms}q` as "1q" | "2q" | "3q");
     const row = {
       company_id: companyId,
-      guesty_listing_id: gid,
+      pms_listing_id: gid,
       name: pick(l["nickname"]) || pick(l["title"]) || gid,
       address: pick(addr["full"]) || [pick(addr["street"]), pick(addr["apartment"])].filter(Boolean).join(", ") || null,
       neighborhood: pick(addr["neighborhood"]) || pick(addr["city"]) || null,
       bedrooms: Number.isFinite(rooms) ? rooms : 1,
       bathrooms: Math.round(baths),
     };
-    // Same Guesty ID, or an apartment already here (e.g. from Stays) with the same name and no Guesty ID yet.
+    // Same Pms ID, or an apartment already here (e.g. from Canal) with the same name and no Pms ID yet.
     const ex =
-      existing?.find((e) => e.guesty_listing_id === gid) ??
-      existing?.find((e) => !e.guesty_listing_id && [norm(pick(l["nickname"])), norm(pick(l["title"]))].includes(norm(e.name)));
-    if (ex) ex.guesty_listing_id = gid;
+      existing?.find((e) => e.pms_listing_id === gid) ??
+      existing?.find((e) => !e.pms_listing_id && [norm(pick(l["nickname"])), norm(pick(l["title"]))].includes(norm(e.name)));
+    if (ex) ex.pms_listing_id = gid;
     if (ex) {
       await supabaseAdmin.from("apartments").update(row).eq("id", ex.id);
       updated++;
@@ -199,8 +199,8 @@ export async function runSync(opts: { companyId?: string | null; apartmentIds?: 
   const { supabaseAdmin } = await import("@/modules/limpezas/integrations/supabase/client.server");
   let q = supabaseAdmin
     .from("apartments")
-    .select("id, company_id, size, with_laundry, ical_url, guesty_listing_id")
-    .or("ical_url.not.is.null,guesty_listing_id.not.is.null");
+    .select("id, company_id, size, with_laundry, ical_url, pms_listing_id")
+    .or("ical_url.not.is.null,pms_listing_id.not.is.null");
   if (opts.companyId) q = q.eq("company_id", opts.companyId);
   if (opts.apartmentIds) q = q.in("id", opts.apartmentIds);
   const { data: apts, error } = await q;
@@ -218,8 +218,8 @@ export async function runSync(opts: { companyId?: string | null; apartmentIds?: 
   const limit = iso(new Date(Date.now() + DAYS_AHEAD * 86400000));
   let created = 0;
   const errors: string[] = [];
-  // One Guesty read per company (rate limits), shared by all its apartments.
-  const guestyCache = new Map<string, Promise<Map<string, Checkout[]>>>();
+  // One Pms read per company (rate limits), shared by all its apartments.
+  const pmsCache = new Map<string, Promise<Map<string, Checkout[]>>>();
 
   for (const a of apts ?? []) {
     const found: Checkout[] = [];
@@ -233,20 +233,20 @@ export async function runSync(opts: { companyId?: string | null; apartmentIds?: 
         problems.push("iCal: " + (e as Error).message);
       }
     }
-    if (a.guesty_listing_id) {
+    if (a.pms_listing_id) {
       const cfg = integrations?.find((i) => i.company_id === a.company_id);
-      if (!a.company_id || !cfg?.guesty_client_id || !cfg.guesty_client_secret) {
-        problems.push("Guesty: credenciais da empresa não configuradas");
+      if (!a.company_id || !cfg?.pms_client_id || !cfg.pms_client_secret) {
+        problems.push("PMS: credenciais da empresa não configuradas");
       } else {
         try {
-          let byListing = guestyCache.get(a.company_id);
+          let byListing = pmsCache.get(a.company_id);
           if (!byListing) {
-            byListing = fetchGuesty(supabaseAdmin, cfg);
-            guestyCache.set(a.company_id, byListing);
+            byListing = fetchPms(supabaseAdmin, cfg);
+            pmsCache.set(a.company_id, byListing);
           }
-          found.push(...((await byListing).get(a.guesty_listing_id) ?? []));
+          found.push(...((await byListing).get(a.pms_listing_id) ?? []));
         } catch (e) {
-          problems.push("Guesty: " + (e as Error).message);
+          problems.push("PMS: " + (e as Error).message);
         }
       }
     }

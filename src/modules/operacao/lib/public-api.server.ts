@@ -19,9 +19,9 @@ type ItemResult = {
   erro?: string;
 };
 
-/** Checks `Authorization: Bearer <key>` (or `x-api-key`) against SUHWORK_API_KEY. Returns an error Response or null. */
+/** Checks `Authorization: Bearer <key>` (or `x-api-key`) against OPERACAO_API_KEY. Returns an error Response or null. */
 export async function authenticateApiRequest(request: Request): Promise<Response | null> {
-  const expected = process.env["SUHWORK_API_KEY"];
+  const expected = process.env["OPERACAO_API_KEY"];
   if (!expected) return Response.json({ ok: false, erro: "API não configurada" }, { status: 503 });
   const bearer = /^Bearer\s+(\S+)$/.exec(request.headers.get("authorization") ?? "")?.[1];
   const provided = bearer ?? request.headers.get("x-api-key") ?? "";

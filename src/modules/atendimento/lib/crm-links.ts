@@ -1,5 +1,5 @@
 import { APP_URL } from "@/lib/app-url";
-// Rules for sending a WhatsApp Proprietário contact to SuhCasa CRM as a new lead.
+// Rules for sending a WhatsApp Proprietário contact to AnjoHost CRM as a new lead.
 // Shared by the dialog and the server function; covered by src/test/crm-links.test.ts.
 
 export const CRM_URL = `${APP_URL}/crm`;

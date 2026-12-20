@@ -29,7 +29,7 @@ import { codeStep, isSameDayBooking, isValidArrivalTime } from "@/modules/operac
 import type { Checkin } from "@/modules/operacao/lib/data";
 import { supabase } from "@/modules/operacao/integrations/supabase/client";
 import { checkinsQuery, meQuery, nameOf, teamQuery, type TeamMember } from "@/modules/operacao/lib/data";
-import { getGuestyStatus, syncGuestyCheckins } from "@/modules/operacao/lib/guesty.functions";
+import { getPmsStatus, syncPmsCheckins } from "@/modules/operacao/lib/pms.functions";
 import {
   CHECKIN_STATUS_LABEL,
   ROLE_LABEL,
@@ -101,10 +101,10 @@ function CheckinsPage() {
   const [newInPerson, setNewInPerson] = useState(false);
   const [newAssignee, setNewAssignee] = useState<string>("none");
   const [onlyInPerson, setOnlyInPerson] = useState(false);
-  const fetchStatus = useServerFn(getGuestyStatus);
-  const runSync = useServerFn(syncGuestyCheckins);
-  const { data: guesty } = useQuery({
-    queryKey: ["guesty-status"],
+  const fetchStatus = useServerFn(getPmsStatus);
+  const runSync = useServerFn(syncPmsCheckins);
+  const { data: pms } = useQuery({
+    queryKey: ["pms-status"],
     queryFn: () => fetchStatus(),
     refetchInterval: 60_000,
   });
@@ -119,9 +119,9 @@ function CheckinsPage() {
     },
     onSuccess: ({ res, silent }) => {
       qc.invalidateQueries({ queryKey: ["checkins"] });
-      qc.invalidateQueries({ queryKey: ["guesty-status"] });
+      qc.invalidateQueries({ queryKey: ["pms-status"] });
       if (!res.ok) toast.error(res.error);
-      else if (!silent) toast.success(`${res.imported} reserva(s) da Guesty atualizada(s)`);
+      else if (!silent) toast.success(`${res.imported} reserva(s) do PMS atualizada(s)`);
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -129,9 +129,9 @@ function CheckinsPage() {
   // The server syncs today and tomorrow every minute. Other days, or when the
   // automatic sync is behind, sync from here at most every 3 minutes.
   const syncMutate = sync.mutate;
-  const lastSyncedAt = guesty?.lastSyncedAt;
+  const lastSyncedAt = pms?.lastSyncedAt;
   useEffect(() => {
-    if (!guesty?.configured) return;
+    if (!pms?.configured) return;
     const d = format(day, "yyyy-MM-dd");
     const serverFresh =
       lastSyncedAt && Date.now() - new Date(lastSyncedAt).getTime() < 3 * 60 * 1000;
@@ -139,7 +139,7 @@ function CheckinsPage() {
     if (serverFresh && near) return;
     const last = syncedDays.current.get(d) ?? 0;
     if (Date.now() - last > 3 * 60 * 1000) syncMutate({ silent: true });
-  }, [day, guesty?.configured, lastSyncedAt, syncMutate]);
+  }, [day, pms?.configured, lastSyncedAt, syncMutate]);
   const range = useMemo(
     () => [startOfDay(day).toISOString(), endOfDay(day).toISOString()] as const,
     [day],
@@ -288,24 +288,24 @@ function CheckinsPage() {
         <div className="flex items-start gap-3">
           <Link2 className="mt-0.5 size-4 shrink-0 text-primary" />
           <div>
-            <div className="font-semibold">Integração Guesty</div>
+            <div className="font-semibold">Integração PMS</div>
             <p className="text-muted-foreground">
-              {!guesty
+              {!pms
                 ? "Verificando conexão…"
-                : !guesty.configured
-                  ? "Aguardando as credenciais da Guesty."
-                  : guesty.lastError
-                    ? `Última tentativa falhou: ${guesty.lastError}`
-                    : guesty.lastSyncedAt
-                      ? `Reservas sincronizadas ${format(new Date(guesty.lastSyncedAt), "dd/MM 'às' HH:mm")}`
+                : !pms.configured
+                  ? "Aguardando as credenciais do PMS."
+                  : pms.lastError
+                    ? `Última tentativa falhou: ${pms.lastError}`
+                    : pms.lastSyncedAt
+                      ? `Reservas sincronizadas ${format(new Date(pms.lastSyncedAt), "dd/MM 'às' HH:mm")}`
                       : "Conectada — ainda não sincronizada."}
             </p>
           </div>
         </div>
-        {guesty?.configured ? (
+        {pms?.configured ? (
           <Button variant="soft" size="sm" onClick={() => sync.mutate({})} disabled={sync.isPending}>
             <RefreshCw className={sync.isPending ? "animate-spin" : ""} />
-            {sync.isPending ? "Sincronizando…" : "Sincronizar Guesty"}
+            {sync.isPending ? "Sincronizando…" : "Sincronizar PMS"}
           </Button>
         ) : null}
       </div>
@@ -408,7 +408,7 @@ function CheckinsPage() {
                       {c.assigned_to ? (c.assigned_to === me?.id ? "Você" : nameOf(team, c.assigned_to)) : "sem responsável"}
                     </span>
                   ) : null}
-                  {c.source === "guesty" && isSameDayBooking(c.booked_at, c.checkin_at) ? (
+                  {c.source === "pms" && isSameDayBooking(c.booked_at, c.checkin_at) ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-priority-urgent/15 px-2 py-0.5 text-xs font-semibold text-priority-urgent">
                       <BellRing className="size-3" /> Reserva feita hoje
                     </span>
@@ -426,8 +426,8 @@ function CheckinsPage() {
                     </span>
                   ) : null}
                   <span>
-                    {c.source === "guesty"
-                      ? `Guesty${c.channel ? ` · ${c.channel}` : ""}${c.confirmation_code ? ` · ${c.confirmation_code}` : ""}`
+                    {c.source === "pms"
+                      ? `Pms${c.channel ? ` · ${c.channel}` : ""}${c.confirmation_code ? ` · ${c.confirmation_code}` : ""}`
                       : "Manual"}
                   </span>
                 </div>

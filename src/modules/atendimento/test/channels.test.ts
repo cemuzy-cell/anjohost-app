@@ -1,33 +1,33 @@
 import { describe, expect, it } from "vitest";
 import {
-  classifyGuestyChannel,
-  guestyReplyModule,
+  classifyPmsChannel,
+  pmsReplyModule,
   isWhatsAppWindowOpen,
   nextDeliveryStatus,
   replyBlockReason,
 } from "@/modules/atendimento/lib/channels";
 
-describe("Guesty tab classification", () => {
+describe("PMS tab classification", () => {
   it("puts Airbnb conversations in the Airbnb tab", () => {
-    expect(classifyGuestyChannel("airbnb2")).toBe("airbnb");
+    expect(classifyPmsChannel("airbnb2")).toBe("airbnb");
   });
   it("puts Booking.com conversations in the Booking tab", () => {
-    expect(classifyGuestyChannel("bookingCom")).toBe("booking");
+    expect(classifyPmsChannel("bookingCom")).toBe("booking");
   });
   it("falls back to post modules when the platform is missing", () => {
-    expect(classifyGuestyChannel(undefined, ["email", "airbnb2"])).toBe("airbnb");
+    expect(classifyPmsChannel(undefined, ["email", "airbnb2"])).toBe("airbnb");
   });
   it("sends other platforms to Outros", () => {
-    expect(classifyGuestyChannel("manual", ["email"])).toBe("guesty_outros");
+    expect(classifyPmsChannel("manual", ["email"])).toBe("pms_outros");
   });
 });
 
-describe("Guesty reply channel", () => {
+describe("PMS reply channel", () => {
   it("replies to Airbnb through airbnb2", () => {
-    expect(guestyReplyModule("airbnb")).toBe("airbnb2");
+    expect(pmsReplyModule("airbnb")).toBe("airbnb2");
   });
   it("replies to Booking through the platform", () => {
-    expect(guestyReplyModule("booking")).toBe("platform");
+    expect(pmsReplyModule("booking")).toBe("platform");
   });
 });
 

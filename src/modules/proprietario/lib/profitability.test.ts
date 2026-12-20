@@ -4,7 +4,7 @@ import { profitability } from "./profitability";
 
 const res: Reservation = {
   id: "r1", property_id: "p1", guest_name: "Ana", check_in: "2026-03-10", check_out: "2026-03-15",
-  total_value: 1200, override_value: null, override_note: null, status: "booked", stays_id: null, channel: "Airbnb",
+  total_value: 1200, override_value: null, override_note: null, status: "booked", canal_id: null, channel: "Airbnb",
   base_value: 10000, channel_fee: 200,
 };
 const cost = (kind: string, amount: number): Cost => ({ id: kind, property_id: "p1", month: "2026-03-01", kind, category: "x", amount });

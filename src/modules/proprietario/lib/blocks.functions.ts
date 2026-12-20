@@ -28,14 +28,14 @@ export const createOwnerBlock = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     if (data.end_date <= data.start_date) throw new Error("A saída deve ser depois da entrada");
     // RLS garante que só o dono (ou master) acessa o imóvel
-    const { data: prop } = await context.supabase.from("properties").select("id, stays_listing_id, guesty_listing_id").eq("id", data.property_id).maybeSingle();
+    const { data: prop } = await context.supabase.from("properties").select("id, canal_listing_id, pms_listing_id").eq("id", data.property_id).maybeSingle();
     if (!prop) throw new Error("Imóvel não encontrado");
     const { data: row, error } = await context.supabase.from("owner_blocks").insert({ ...data, created_by: context.userId }).select("*").single();
     if (error || !row) throw new Error(error?.message ?? "Erro ao salvar");
     const r = await pushBlock(row as Row, prop);
-    if (r.guesty) return { synced: true, error: null };
+    if (r.pms) return { synced: true, error: null };
     const busy = r.errors.find((m) => m.startsWith("Datas já ocupadas"));
-    return { synced: false, error: busy ? `${busy}. A Anjo Host vai verificar com você.` : "Pedido salvo, mas não foi possível bloquear na Guesty agora; a Anjo Host foi avisada" };
+    return { synced: false, error: busy ? `${busy}. A Anjo Host vai verificar com você.` : "Pedido salvo, mas não foi possível bloquear no PMS agora; a Anjo Host foi avisada" };
   });
 
 async function requireAdmin(context: { supabase: { rpc: (...a: never[]) => unknown }; userId: string }) {
@@ -49,16 +49,16 @@ export const retryOwnerBlock = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     await requireAdmin(context as never);
-    const { data: b } = await context.supabase.from("owner_blocks").select("*, properties(stays_listing_id, guesty_listing_id)").eq("id", data.id).single();
+    const { data: b } = await context.supabase.from("owner_blocks").select("*, properties(canal_listing_id, pms_listing_id)").eq("id", data.id).single();
     if (!b) throw new Error("Bloqueio não encontrado");
     const prop = b.properties as Prop | null;
     if (!prop) throw new Error("Imóvel não encontrado");
     const r = await pushBlock(b as unknown as Row, prop);
-    if (!r.guesty && r.errors.length) throw new Error(r.errors[0]);
-    return { guesty: r.guesty, stays: r.stays };
+    if (!r.pms && r.errors.length) throw new Error(r.errors[0]);
+    return { pms: r.pms, canal: r.canal };
   });
 
-/** Master cancels an owner block: releases the dates in Guesty and removes the request (Stays blocks are released by hand). */
+/** Master cancels an owner block: releases the dates in Pms and removes the request (Canal blocks are released by hand). */
 export const cancelOwnerBlock = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
@@ -66,11 +66,11 @@ export const cancelOwnerBlock = createServerFn({ method: "POST" })
     await requireAdmin(context as never);
     const { data: b } = await context.supabase.from("owner_blocks").select("*").eq("id", data.id).single();
     if (!b) throw new Error("Bloqueio não encontrado");
-    if (b.guesty_synced && b.guesty_listing_ids) {
-      const { unblockGuestyDates } = await import("./guesty.server");
-      await unblockGuestyDates(b.guesty_listing_ids.split(","), b.start_date, b.end_date);
+    if (b.pms_synced && b.pms_listing_ids) {
+      const { unblockPmsDates } = await import("./pms.server");
+      await unblockPmsDates(b.pms_listing_ids.split(","), b.start_date, b.end_date);
     }
     const { error } = await context.supabase.from("owner_blocks").delete().eq("id", b.id);
     if (error) throw new Error(error.message);
-    return { ok: true, staysManual: b.stays_synced };
+    return { ok: true, canalManual: b.canal_synced };
   });

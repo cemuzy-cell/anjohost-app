@@ -7,7 +7,7 @@ const at = "2026-11-05T18:00:00.000Z";
 const samples: Array<{ channel: Channel; name: string; topic: string; answer: string }> = [
   { channel: "airbnb", name: "Hóspede Exemplo A", topic: "Boa tarde! Qual é o horário de check-in?", answer: "Boa tarde! Vou conferir os detalhes da sua reserva e confirmar o horário." },
   { channel: "booking", name: "Hóspede Exemplo B", topic: "Podemos deixar as malas antes de entrar?", answer: "Olá! Vamos verificar a disponibilidade e retornar com uma orientação." },
-  { channel: "guesty_outros", name: "Hóspede Exemplo C", topic: "Gostaria de confirmar minha reserva.", answer: "Olá! Vamos conferir os dados para confirmar sua estadia." },
+  { channel: "pms_outros", name: "Hóspede Exemplo C", topic: "Gostaria de confirmar minha reserva.", answer: "Olá! Vamos conferir os dados para confirmar sua estadia." },
   { channel: "whatsapp_hospede", name: "Cliente Exemplo", topic: "O apartamento tem Wi-Fi?", answer: "Olá! Sim, o apartamento deste exemplo oferece Wi-Fi." },
   { channel: "whatsapp_proprietario", name: "Proprietário Exemplo", topic: "Gostaria do relatório de reservas do mês.", answer: "Boa tarde! Vamos preparar o relatório do apartamento deste exemplo." },
 ];

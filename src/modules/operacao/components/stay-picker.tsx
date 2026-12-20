@@ -4,8 +4,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Check, ChevronsUpDown, Home, RefreshCw, UserRound, Users } from "lucide-react";
-import { listingsQuery, staysQuery, type Checkin } from "@/modules/operacao/lib/data";
-import { refreshGuestyStays } from "@/modules/operacao/lib/guesty.functions";
+import { listingsQuery, canalQuery, type Checkin } from "@/modules/operacao/lib/data";
+import { refreshPmsCanal } from "@/modules/operacao/lib/pms.functions";
 import {
   ACCESS_HINT,
   ACCESS_LABEL,
@@ -31,7 +31,7 @@ import { cn } from "@/modules/operacao/lib/utils";
 
 export type ApartmentValue = { listingId: string | null; property: string };
 
-/** Searchable list of Guesty apartments; a name not in Guesty can still be typed. */
+/** Searchable list of Pms apartments; a name not in Pms can still be typed. */
 export function ApartmentPicker({
   value,
   onChange,
@@ -40,7 +40,7 @@ export function ApartmentPicker({
   onChange: (v: ApartmentValue) => void;
 }) {
   const qc = useQueryClient();
-  const refresh = useServerFn(refreshGuestyStays);
+  const refresh = useServerFn(refreshPmsCanal);
   const { data: listings = [], isLoading } = useQuery(listingsQuery);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -56,11 +56,11 @@ export function ApartmentPicker({
       return;
     }
     await qc.invalidateQueries({ queryKey: ["listings"] });
-    await qc.invalidateQueries({ queryKey: ["stays"] });
-    if (!silent) toast.success(`Guesty atualizada: ${r.listings} imóveis, ${r.stays} reservas`);
+    await qc.invalidateQueries({ queryKey: ["canal"] });
+    if (!silent) toast.success(`PMS atualizado: ${r.listings} imóveis, ${r.stays} reservas`);
   }
 
-  // First use: nothing imported yet, pull from Guesty once.
+  // First use: nothing imported yet, pull from Pms once.
   useEffect(() => {
     if (!isLoading && listings.length === 0 && !autoTried.current) {
       autoTried.current = true;
@@ -83,7 +83,7 @@ export function ApartmentPicker({
           className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary disabled:opacity-60"
         >
           <RefreshCw className={cn("size-3", syncing && "animate-spin")} />
-          {syncing ? "Atualizando…" : "Atualizar da Guesty"}
+          {syncing ? "Atualizando…" : "Atualizar do PMS"}
         </button>
       </div>
       <Popover open={open} onOpenChange={setOpen}>
@@ -117,11 +117,11 @@ export function ApartmentPicker({
                       setOpen(false);
                     }}
                   >
-                    Usar "{typed}" (fora da Guesty)
+                    Usar "{typed}" (fora da Pms)
                   </CommandItem>
                 </CommandGroup>
               ) : null}
-              <CommandGroup heading="Guesty">
+              <CommandGroup heading="PMS">
                 {value.property ? (
                   <CommandItem
                     value="__none__"
@@ -167,7 +167,7 @@ export function GuestChooser({
   selectedId: string | null;
   onSelect: (stay: Checkin | null) => void;
 }) {
-  const { data: stays = [], isLoading } = useQuery(staysQuery(listingId));
+  const { data: stays = [], isLoading } = useQuery(canalQuery(listingId));
 
   return (
     <div className="space-y-2">

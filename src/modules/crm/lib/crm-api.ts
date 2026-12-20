@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ETAPAS, tipoLabel, type LeadEtapa, type LeadTipo } from "./leads";
 
-/** Origem fixa dos leads criados pelo Suh Talk Guest. */
+/** Origem fixa dos leads criados pelo Atendimento. */
 export const ORIGEM_TALKGUEST = "Talkguest";
 
 const opcional = (max: number) =>

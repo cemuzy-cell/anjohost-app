@@ -365,7 +365,7 @@ export type Database = {
           },
         ]
       }
-      guesty_listings: {
+      pms_listings: {
         Row: {
           active: boolean
           id: string
@@ -395,7 +395,7 @@ export type Database = {
           last_error: string | null
           last_synced_at: string | null
           provider: string
-          stays_synced_at: string | null
+          canal_synced_at: string | null
           token_expires_at: string | null
           updated_at: string
         }
@@ -404,7 +404,7 @@ export type Database = {
           last_error?: string | null
           last_synced_at?: string | null
           provider: string
-          stays_synced_at?: string | null
+          canal_synced_at?: string | null
           token_expires_at?: string | null
           updated_at?: string
         }
@@ -413,7 +413,7 @@ export type Database = {
           last_error?: string | null
           last_synced_at?: string | null
           provider?: string
-          stays_synced_at?: string | null
+          canal_synced_at?: string | null
           token_expires_at?: string | null
           updated_at?: string
         }

@@ -1,6 +1,6 @@
 // Pure, client-safe service metrics (response time, TMA) counted only inside business hours.
 
-/** SuhCasa service hours: every day 08:00–22:00, São Paulo time (UTC-3, no daylight saving). */
+/** AnjoHost service hours: every day 08:00–22:00, São Paulo time (UTC-3, no daylight saving). */
 export const BUSINESS_HOURS = { startHour: 8, endHour: 22, utcOffsetHours: -3 };
 export type BusinessHours = typeof BUSINESS_HOURS;
 
@@ -51,7 +51,7 @@ export type MetricEvent = {
   created_at: string;
 };
 
-/** A reply from a person (in the app or straight in Guesty). Automatic messages don't count. */
+/** A reply from a person (in the app or straight in Pms). Automatic messages don't count. */
 export function isHumanReply(m: Pick<MetricMessage, "direction" | "sent_via">) {
   return m.direction === "out" && m.sent_via !== "automatico";
 }

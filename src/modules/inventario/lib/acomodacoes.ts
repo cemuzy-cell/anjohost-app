@@ -27,7 +27,7 @@ export const SECOES: Record<"acomodacao" | "textos" | "links" | "acesso" | "dist
   links: [
     { key: "link_airbnb", label: "Airbnb", link: true },
     { key: "link_booking", label: "Booking", link: true },
-    { key: "link_suhcasa", label: "Site Anjo Host", link: true },
+    { key: "link_anjohost", label: "Site Anjo Host", link: true },
     { key: "proprietario", label: "Proprietário" },
     { key: "proprietario_telefone", label: "Telefone do proprietário", copy: true },
     { key: "grupo_whatsapp", label: "Grupo de WhatsApp" },

@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { RodapeSuhcasa } from "@/modules/crm/components/rodape-suhcasa";
+import { RodapeAnjohost } from "@/modules/crm/components/rodape-anjohost";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Bath, BedDouble, Car, ExternalLink, MapPin, MessageCircle, Ruler } from "lucide-react";
 import { getAnuncioPublico } from "@/modules/crm/lib/anuncio-publico.functions";
@@ -102,7 +102,7 @@ function ImovelPage() {
           {a.link && <Button variant="outline" asChild><a href={a.link} target="_blank" rel="noreferrer"><ExternalLink className="h-4 w-4" /> Ver anúncio original</a></Button>}
         </div>
       </main>
-      <RodapeSuhcasa />
+      <RodapeAnjohost />
     </div>
   );
 }

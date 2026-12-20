@@ -1,5 +1,5 @@
 import type { Documento } from "./contratos";
-import { SUHCASA } from "./contratos";
+import { ANJOHOST } from "./contratos";
 
 const GRAF: [number, number, number] = [35, 31, 32];
 const LARANJA: [number, number, number] = [255, 144, 0];
@@ -149,7 +149,7 @@ export async function gerarPdf(doc: Documento, logoSrc: string, assinaturaSrc?: 
     pdf.setPage(i);
     pdf.setDrawColor(220, 216, 214); pdf.setLineWidth(0.2); pdf.line(M, H - 14, W - M, H - 14);
     pdf.setFont("helvetica", "normal"); pdf.setFontSize(7.5); pdf.setTextColor(...CINZA);
-    pdf.text(SUHCASA.rodape, W / 2, H - 9, { align: "center" });
+    pdf.text(ANJOHOST.rodape, W / 2, H - 9, { align: "center" });
     pdf.text(String(i), W - M, H - 9, { align: "right" });
   }
   return pdf.output("blob");

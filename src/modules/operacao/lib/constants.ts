@@ -135,7 +135,7 @@ export function photoLink(photoId: string) {
   return `${APP_URL}/api/operacao/public/foto/${photoId}`;
 }
 
-/** SuhCasa's own stores, chosen instead of an apartment for maintenance jobs. */
+/** AnjoHost's own stores, chosen instead of an apartment for maintenance jobs. */
 export const STORE_LABEL: Record<StaffTeam, string> = {
   centro: "Loja Centro",
   copacabana: "Loja Copacabana",
@@ -207,7 +207,7 @@ export const CHECKIN_STATUS_LABEL: Record<CheckinStatus, string> = {
 };
 
 /**
- * Operating hours as defined by SuhCasa (24h clock, local time).
+ * Operating hours as defined by AnjoHost (24h clock, local time).
  * One working day, 08h–22h; "night" exists only for old records.
  */
 export const SHIFTS: Record<ShiftKind, { label: string; start: number; end: number }> = {
@@ -222,7 +222,7 @@ export function shiftHoursLabel(kind: ShiftKind) {
   return `${hh(s.start)}–${hh(s.end)}`;
 }
 
-/** SuhCasa runs a single working day, so every moment belongs to it. */
+/** AnjoHost runs a single working day, so every moment belongs to it. */
 export function currentShift(_date: Date = new Date()): ShiftKind {
   return "day";
 }

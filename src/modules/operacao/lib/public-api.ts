@@ -86,7 +86,7 @@ export function apiPhone(raw: string | undefined) {
   return normalizeGuestPhone(withCountry);
 }
 
-/** Prefix keeps API ids apart from Guesty ids (`guesty:`) in the same column. */
+/** Prefix keeps API ids apart from Pms ids (`pms:`) in the same column. */
 export const apiExternalId = (id: string | undefined) => (id ? `api:${id}` : null);
 
 export function demandRow(d: DemandInput, createdBy: string) {

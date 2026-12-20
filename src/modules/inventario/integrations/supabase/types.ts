@@ -31,13 +31,13 @@ export type Database = {
           fotos_comodos: Json
           grupo_whatsapp: string | null
           guests: string | null
-          guesty_id: string | null
+          pms_id: string | null
           id: string
           in_out: string | null
           infos: string | null
           link_airbnb: string | null
           link_booking: string | null
-          link_suhcasa: string | null
+          link_anjohost: string | null
           nome: string
           ordem: number
           portaria: string | null
@@ -69,13 +69,13 @@ export type Database = {
           fotos_comodos?: Json
           grupo_whatsapp?: string | null
           guests?: string | null
-          guesty_id?: string | null
+          pms_id?: string | null
           id?: string
           in_out?: string | null
           infos?: string | null
           link_airbnb?: string | null
           link_booking?: string | null
-          link_suhcasa?: string | null
+          link_anjohost?: string | null
           nome?: string
           ordem?: number
           portaria?: string | null
@@ -107,13 +107,13 @@ export type Database = {
           fotos_comodos?: Json
           grupo_whatsapp?: string | null
           guests?: string | null
-          guesty_id?: string | null
+          pms_id?: string | null
           id?: string
           in_out?: string | null
           infos?: string | null
           link_airbnb?: string | null
           link_booking?: string | null
-          link_suhcasa?: string | null
+          link_anjohost?: string | null
           nome?: string
           ordem?: number
           portaria?: string | null

@@ -11,7 +11,7 @@ export type Bloco =
 
 export type Documento = { titulo: string; subtitulo: string; blocos: Bloco[]; arquivo: string };
 
-export const SUHCASA = {
+export const ANJOHOST = {
   razao: "ANJO HOST CONSULTORIA LTDA",
   cnpj: "[CNPJ em emissão]",
   creciJ: "[CRECI-J a definir]",
@@ -60,7 +60,7 @@ export function contratoTemporada(d: TemporadaDados): Documento {
   const b: Bloco[] = [];
   b.push({ k: "sec", n: 1, t: "QUALIFICAÇÃO DAS PARTES" });
   b.push({ k: "p", t: "**ADMINISTRADORA**" });
-  b.push({ k: "p", t: `**${SUHCASA.razao}** — CNPJ ${SUHCASA.cnpj} · CRECI-J ${SUHCASA.creciJ}\nRepresentada pelo sócio-diretor ${SUHCASA.rep}, CRECI-RJ ${SUHCASA.creci}\n${SUHCASA.sede}` });
+  b.push({ k: "p", t: `**${ANJOHOST.razao}** — CNPJ ${ANJOHOST.cnpj} · CRECI-J ${ANJOHOST.creciJ}\nRepresentada pelo sócio-diretor ${ANJOHOST.rep}, CRECI-RJ ${ANJOHOST.creci}\n${ANJOHOST.sede}` });
   b.push({ k: "p", t: "**PROPRIETÁRIO(A)**" });
   b.push({ k: "kv", rows: [
     ["Nome", v(d.nome) + (d.email.trim() ? ` · E-mail: ${d.email.trim()}` : "")],
@@ -149,13 +149,13 @@ export function contratoTemporada(d: TemporadaDados): Documento {
     "d) Ocorrendo atraso no repasse por motivos imputáveis à ADMINISTRADORA, fora das hipóteses acima, o PROPRIETÁRIO fará jus ao valor devido acrescido de multa moratória de 2% (dois por cento) sobre o valor em atraso, juros de mora de 1% (um por cento) ao mês, calculados pro rata die, e correção monetária pelo IPCA/IBGE (ou índice que vier a substituí-lo), na forma da Lei nº 8.245/91 (Lei do Inquilinato).",
   ].forEach((t) => b.push({ k: "p", indent: true, t }));
   b.push({ k: "date", t: dataExtenso(d.data) });
-  b.push({ k: "sign", left: [d.nome.trim() || "PROPRIETÁRIO(A)", d.pj ? `CNPJ ${d.cpf.trim()}${d.representante?.trim() ? ` · p/ ${d.representante.trim()}` : ""}` : d.cpf.trim() ? `Proprietário(a) · CPF ${d.cpf.trim()}` : "Proprietário(a) · Nome e CPF"], right: [SUHCASA.razao, `${SUHCASA.rep} · CRECI-RJ ${SUHCASA.creci}`] });
+  b.push({ k: "sign", left: [d.nome.trim() || "PROPRIETÁRIO(A)", d.pj ? `CNPJ ${d.cpf.trim()}${d.representante?.trim() ? ` · p/ ${d.representante.trim()}` : ""}` : d.cpf.trim() ? `Proprietário(a) · CPF ${d.cpf.trim()}` : "Proprietário(a) · Nome e CPF"], right: [ANJOHOST.razao, `${ANJOHOST.rep} · CRECI-RJ ${ANJOHOST.creci}`] });
 
   return {
     titulo: "CONTRATO DE ADMINISTRAÇÃO DE IMÓVEL RESIDENCIAL",
     subtitulo: r.beneficios ? "Locação por Temporada" : `Locação por Temporada — Plano ${r.comissao}%`,
     blocos: b,
-    arquivo: `SUH_CASA_Contrato_${slug(d.nome || "temporada")}.pdf`,
+    arquivo: `ANJOHOST_Contrato_${slug(d.nome || "temporada")}.pdf`,
   };
 }
 
@@ -189,7 +189,7 @@ export function autorizacaoVenda(d: VendaDados): Documento {
   const b: Bloco[] = [
     { k: "sec", n: 1, t: "QUALIFICAÇÃO DAS PARTES" },
     { k: "p", t: qual },
-    { k: "p", t: `**CORRETORA (AUTORIZADA):** ${SUHCASA.razao}, inscrita no CNPJ sob o nº ${SUHCASA.cnpj}, CRECI-J ${SUHCASA.creciJ}, com sede em ${SUHCASA.sede}, neste ato representada por seu sócio-diretor ${SUHCASA.rep}, CRECI-RJ ${SUHCASA.creci}.` },
+    { k: "p", t: `**CORRETORA (AUTORIZADA):** ${ANJOHOST.razao}, inscrita no CNPJ sob o nº ${ANJOHOST.cnpj}, CRECI-J ${ANJOHOST.creciJ}, com sede em ${ANJOHOST.sede}, neste ato representada por seu sócio-diretor ${ANJOHOST.rep}, CRECI-RJ ${ANJOHOST.creci}.` },
     { k: "sec", n: 2, t: "DO IMÓVEL" },
     { k: "p", t: "O(A) PROPRIETÁRIO(A) autoriza a CORRETORA a promover a venda do seguinte imóvel de sua propriedade:" },
     { k: "kv", rows: [["Endereço", v(d.imovel)], ["Matrícula", v(d.matricula)], ["Inscrição de IPTU", v(d.iptu)]] },
@@ -209,12 +209,12 @@ export function autorizacaoVenda(d: VendaDados): Documento {
     { k: "sec", n: 7, t: "DO FORO" },
     { k: "p", t: "Fica eleito o foro da Comarca da Capital do Estado do Rio de Janeiro para dirimir quaisquer questões oriundas desta autorização. As partes admitem a assinatura deste instrumento por meio eletrônico, com plena validade jurídica." },
     { k: "date", t: dataExtenso(d.data) },
-    { k: "sign", left: [d.nome.trim().toUpperCase() || "PROPRIETÁRIO(A)", d.pj ? `CNPJ ${d.cpf.trim()}${d.representante?.trim() ? ` · p/ ${d.representante.trim()}` : ""}` : d.cpf.trim() ? `Proprietário(a) · CPF ${d.cpf.trim()}` : "Proprietário(a)"], right: [SUHCASA.razao, `${SUHCASA.rep} · CRECI-RJ ${SUHCASA.creci}`] },
+    { k: "sign", left: [d.nome.trim().toUpperCase() || "PROPRIETÁRIO(A)", d.pj ? `CNPJ ${d.cpf.trim()}${d.representante?.trim() ? ` · p/ ${d.representante.trim()}` : ""}` : d.cpf.trim() ? `Proprietário(a) · CPF ${d.cpf.trim()}` : "Proprietário(a)"], right: [ANJOHOST.razao, `${ANJOHOST.rep} · CRECI-RJ ${ANJOHOST.creci}`] },
   ];
   return {
     titulo: "Autorização de Venda de Imóvel",
     subtitulo: `Intermediação imobiliária · Comissão de ${com}%`,
     blocos: b,
-    arquivo: `SuhCasa_Autorizacao_Venda_${slug(d.nome || "imovel")}.pdf`,
+    arquivo: `AnjoHost_Autorizacao_Venda_${slug(d.nome || "imovel")}.pdf`,
   };
 }

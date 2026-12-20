@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { accessProfile, canCreateRole, cleaningAssignmentGroups, cleaningInTab, linkedCleaners, profileRoles, redistributableCleanings, SUHCASA_COMPANY_ID } from "../company-team";
+import { accessProfile, canCreateRole, cleaningAssignmentGroups, cleaningInTab, linkedCleaners, profileRoles, redistributableCleanings, ANJOHOST_COMPANY_ID } from "../company-team";
 
 const team = [
   { id: "a", roles: ["cleaner"], cleared: true, companyIds: ["one", "two"] },
@@ -8,8 +8,8 @@ const team = [
 ];
 
 test("Anjo Host oferece todas as faxineiras vinculadas mesmo sem liberação", () => {
-  const staff = [{ id: "sem-liberacao", roles: ["cleaner"], cleared: false, companyIds: [SUHCASA_COMPANY_ID] }];
-  expect(linkedCleaners(staff, SUHCASA_COMPANY_ID).map(p => p.id)).toEqual(["sem-liberacao"]);
+  const staff = [{ id: "sem-liberacao", roles: ["cleaner"], cleared: false, companyIds: [ANJOHOST_COMPANY_ID] }];
+  expect(linkedCleaners(staff, ANJOHOST_COMPANY_ID).map(p => p.id)).toEqual(["sem-liberacao"]);
   expect(linkedCleaners(staff, "outra")).toEqual([]);
 });
 test("faxinas repassadas são atribuídas e pendentes ficam sem responsável", () => {
