@@ -37,6 +37,7 @@ function ReservasPage() {
     busy: null,
   });
   const connected = listings.some((l) => l.channex_rate_plan_id);
+  const [confirmFull, setConfirmFull] = useState(false);
 
   const loadSync = useCallback(async () => {
     const [p, e, l] = await Promise.all([
@@ -190,10 +191,12 @@ function ReservasPage() {
             <Button size="sm" variant="outline" disabled={!!sync.busy} onClick={() => void runSync("push")}>
               <CloudUpload className="h-4 w-4" /> {sync.busy === "push" ? "Enviando…" : "Enviar pendentes"}
             </Button>
-            <Button size="sm" variant="ghost" disabled={!!sync.busy} onClick={() => {
-              if (window.confirm("Enviar 500 dias de preços e disponibilidade de todos os imóveis? Use no máximo 1 vez por dia.")) void runSync("full");
-            }}>
-              {sync.busy === "full" ? "Sincronizando…" : "Sincronização completa"}
+            <Button size="sm" variant={confirmFull ? "default" : "ghost"} disabled={!!sync.busy} onClick={() => {
+              if (!confirmFull) { setConfirmFull(true); setTimeout(() => setConfirmFull(false), 6000); return; }
+              setConfirmFull(false);
+              void runSync("full");
+            }} title="Envia 500 dias de preços e disponibilidade de todos os imóveis. Use no máximo 1 vez por dia.">
+              {sync.busy === "full" ? "Sincronizando…" : confirmFull ? "Confirmar: enviar 500 dias" : "Sincronização completa"}
             </Button>
           </div>
         </section>
