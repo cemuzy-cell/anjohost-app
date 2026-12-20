@@ -81,7 +81,7 @@ function FinanceiroPage() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Financeiro</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold capitalize tracking-tight">{mesTitulo(mes)}</h1>
+          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">{mesTitulo(mes).charAt(0).toUpperCase() + mesTitulo(mes).slice(1)}</h1>
           <p className="mt-1 text-sm text-muted-foreground">Receitas das reservas entram sozinhas. Despesas e outras receitas você lança na aba Lançamentos.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
