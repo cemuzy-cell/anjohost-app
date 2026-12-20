@@ -3,14 +3,28 @@ import { supabase as typedClient } from "@/integrations/supabase/client";
 import { addDays, range, weekday } from "./dates";
 import { channexEnqueue } from "./channex.functions";
 
-/** Avisa a Channex do que mudou (so imoveis conectados; erros aparecem no indicador de sincronizacao). */
-export function notifyChannex(listings: Listing[], ids: string[], from: string, to: string, reason: string) {
-  const connected = ids.filter((id) => listings.find((l) => l.id === id)?.channex_rate_plan_id);
-  if (!connected.length || to < from) return Promise.resolve(null);
-  return channexEnqueue({ data: { listingIds: connected, from, to, reason } }).catch((e: unknown) => ({
+export type AriChange = { listingId: string; from: string; to: string; fields: ("rate" | "min_stay" | "stop_sell" | "availability")[] };
+
+/** Avisa a Channex do que mudou, so com os campos alterados (so imoveis conectados). */
+export function notifyChannex(listings: Listing[], changes: AriChange[], reason: string) {
+  const items = changes.filter((c) => c.fields.length && c.to >= c.from && listings.find((l) => l.id === c.listingId)?.channex_rate_plan_id);
+  if (!items.length) return Promise.resolve(null);
+  return channexEnqueue({ data: { reason, items } }).catch((e: unknown) => ({
     ok: false as const,
     error: e instanceof Error ? e.message : String(e),
   }));
+}
+
+/** Agrupa dias seguidos com os mesmos campos alterados em faixas. */
+function toChanges(listingId: string, perDay: { date: string; fields: AriChange["fields"] }[]): AriChange[] {
+  const out: AriChange[] = [];
+  for (const d of perDay) {
+    if (!d.fields.length) continue;
+    const last = out[out.length - 1];
+    if (last && last.fields.join() === d.fields.join() && addDays(last.to, 1) === d.date) last.to = d.date;
+    else out.push({ listingId, from: d.date, to: d.date, fields: d.fields });
+  }
+  return out;
 }
 
 // As tabelas do modulo Reservas ainda nao estao nos tipos gerados; usamos o cliente sem tipos.
@@ -127,7 +141,7 @@ export type PricingInput = {
   from: string;
   to: string; // inclusivo
   weekdays: number[];
-  mode: "fixo" | "percentual" | "base";
+  mode: "fixo" | "percentual" | "base" | "manter";
   price?: number | undefined;
   percent?: number | undefined;
   minStay?: number | null | undefined;
@@ -147,7 +161,18 @@ export async function applyPricing(input: PricingInput, current: Map<string, Rat
       const { error } = await db.from("ch_rates").delete().eq("listing_id", id).in("date", days);
       fail(error);
     }
-    void notifyChannex(listings, input.listingIds, days[0]!, days[days.length - 1]!, "preco");
+    const changes = input.listingIds.flatMap((id) => {
+      const l = byId.get(id);
+      return toChanges(id, days.map((date) => {
+        const cur = current.get(`${id}|${date}`);
+        const f: AriChange["fields"] = [];
+        if (cur && cur.price != null && cur.price !== l?.base_price) f.push("rate");
+        if (cur && cur.min_stay != null && cur.min_stay !== l?.min_stay) f.push("min_stay");
+        if (cur?.closed) f.push("stop_sell");
+        return { date, fields: f };
+      }));
+    });
+    void notifyChannex(listings, changes, "preco");
     return days.length * input.listingIds.length;
   }
 
@@ -176,7 +201,19 @@ export async function applyPricing(input: PricingInput, current: Map<string, Rat
     const { error } = await db.from("ch_rates").upsert(rows.slice(i, i + 500), { onConflict: "listing_id,date" });
     fail(error);
   }
-  void notifyChannex(listings, input.listingIds, days[0]!, days[days.length - 1]!, "preco");
+  // so os campos que de fato mudaram em cada dia
+  const changes = input.listingIds.flatMap((id) => {
+    const l = byId.get(id);
+    return toChanges(id, rows.filter((r) => r.listing_id === id).map((r) => {
+      const cur = current.get(`${id}|${r.date}`);
+      const f: AriChange["fields"] = [];
+      if ((r.price ?? l?.base_price) !== (cur?.price ?? l?.base_price)) f.push("rate");
+      if ((r.min_stay ?? l?.min_stay) !== (cur?.min_stay ?? l?.min_stay)) f.push("min_stay");
+      if (Boolean(r.closed) !== Boolean(cur?.closed)) f.push("stop_sell");
+      return { date: r.date, fields: f };
+    }));
+  });
+  void notifyChannex(listings, changes, "preco");
   return rows.length;
 }
 

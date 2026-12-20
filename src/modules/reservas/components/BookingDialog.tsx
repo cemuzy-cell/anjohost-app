@@ -54,7 +54,7 @@ export function BookingDialog({ draft, listings, rates, onClose, onSaved }: Prop
       const from = [f.check_in, old?.check_in].filter(Boolean).sort()[0]!;
       const to = addDays([f.check_out, old?.check_out].filter(Boolean).sort().reverse()[0]!, -1);
       const ids = [...new Set([f.listing_id, old?.listing_id].filter(Boolean) as string[])];
-      void notifyChannex(listings, ids, from, to, "reserva");
+      void notifyChannex(listings, ids.map((listingId) => ({ listingId, from, to, fields: ["availability"] })), "reserva");
       toast.success(status === "cancelada" ? "Reserva cancelada" : f.id ? "Reserva atualizada" : "Reserva criada");
       onSaved();
       onClose();

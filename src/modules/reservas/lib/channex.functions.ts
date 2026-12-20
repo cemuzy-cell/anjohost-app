@@ -25,11 +25,12 @@ export const channexConnect = createServerFn({ method: "POST" })
 
 export const channexEnqueue = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { listingIds: string[]; from: string; to: string; reason: string }) => d)
+  .inputValidator((d: { reason: string; items: { listingId: string; from: string; to: string; fields: string[] }[] }) => d)
   .handler(async ({ data }) => {
     try {
       const { enqueue, processQueue } = await import("./channex.server");
-      await enqueue(data.listingIds, data.from, data.to, data.reason);
+      for (const it of data.items)
+        await enqueue([it.listingId], it.from, it.to, data.reason, it.fields as import("./channex.server").AriField[]);
       const r = await processQueue();
       return { ok: true as const, result: JSON.parse(JSON.stringify(r)) as SyncResult };
     } catch (e) {

@@ -53,6 +53,17 @@ export async function channex<T = Json>(method: string, path: string, body?: unk
   throw new ChannexError("Channex indisponível depois de várias tentativas (limite de chamadas ou erro do servidor).");
 }
 
+export type AriField = "rate" | "min_stay" | "stop_sell" | "availability";
+export const ALL_FIELDS: AriField[] = ["rate", "min_stay", "stop_sell", "availability"];
+const RESTRICTION_FIELDS: AriField[] = ["rate", "min_stay", "stop_sell"];
+
+/** Campos de filas antigas (sem a coluna fields). */
+function legacyFields(reason: string): AriField[] {
+  if (reason === "reserva") return ["availability"];
+  if (reason === "conexao") return ALL_FIELDS;
+  return ["rate", "min_stay", "stop_sell"];
+}
+
 type ListingRow = {
   id: string;
   name: string;
@@ -134,13 +145,14 @@ export async function connectListing(listingId: string, appUrl: string) {
   }
 
   // primeira carga dos proximos 500 dias para este imovel
-  await enqueue([l.id], todayKey(), addDays(todayKey(), 499), "conexao");
+  await enqueue([l.id], todayKey(), addDays(todayKey(), 499), "conexao", ALL_FIELDS);
   return { ...l, channex_property_id: propertyId, channex_room_type_id: roomTypeId, channex_rate_plan_id: rp.data.id };
 }
 
-export async function enqueue(listingIds: string[], from: string, to: string, reason: string) {
+export async function enqueue(listingIds: string[], from: string, to: string, reason: string, fields?: AriField[]) {
   if (!listingIds.length) return;
-  const rows = listingIds.map((listing_id) => ({ listing_id, date_from: from, date_to: to, reason }));
+  const f = (fields?.length ? fields : legacyFields(reason)).filter((x) => ALL_FIELDS.includes(x));
+  const rows = listingIds.map((listing_id) => ({ listing_id, date_from: from, date_to: to, reason, fields: f }));
   const { error } = await db().from("ch_sync_queue").insert(rows);
   if (error) throw new ChannexError(error.message);
 }
@@ -159,8 +171,9 @@ function mergeRanges(ranges: Range[]): Range[] {
   return out;
 }
 
-/** Monta os valores de ARI de um imovel num intervalo, juntando dias iguais em faixas. */
-async function buildAri(l: ListingRow, from: string, to: string) {
+/** Monta os valores de ARI de um imovel num intervalo, so com os campos que mudaram, juntando dias iguais em faixas. */
+async function buildAri(l: ListingRow, from: string, to: string, fields: AriField[] = ALL_FIELDS) {
+  const want = new Set(fields);
   const [{ data: rates }, { data: bookings }] = await Promise.all([
     db().from("ch_rates").select("date,price,min_stay,closed").eq("listing_id", l.id).gte("date", from).lte("date", to),
     db()
@@ -194,20 +207,25 @@ async function buildAri(l: ListingRow, from: string, to: string) {
   while (i < days.length) {
     const a = days[i]!;
     let j = i;
-    while (j + 1 < days.length && days[j + 1]!.rate === a.rate && days[j + 1]!.minStay === a.minStay && days[j + 1]!.stopSell === a.stopSell) j++;
-    restrictions.push({
+    const same = (b: Day) =>
+      (!want.has("rate") || b.rate === a.rate) &&
+      (!want.has("min_stay") || b.minStay === a.minStay) &&
+      (!want.has("stop_sell") || b.stopSell === a.stopSell);
+    while (j + 1 < days.length && same(days[j + 1]!)) j++;
+    const v: Json = {
       property_id: l.channex_property_id,
       rate_plan_id: l.channex_rate_plan_id,
       date_from: a.date,
       date_to: days[j]!.date,
-      rate: a.rate,
-      min_stay_arrival: a.minStay,
-      stop_sell: a.stopSell,
-    });
+    };
+    if (want.has("rate")) v["rate"] = a.rate;
+    if (want.has("min_stay")) v["min_stay_arrival"] = a.minStay;
+    if (want.has("stop_sell")) v["stop_sell"] = a.stopSell;
+    if (RESTRICTION_FIELDS.some((f) => want.has(f))) restrictions.push(v);
     i = j + 1;
   }
   i = 0;
-  while (i < days.length) {
+  while (want.has("availability") && i < days.length) {
     const a = days[i]!;
     let j = i;
     while (j + 1 < days.length && days[j + 1]!.avail === a.avail) j++;
@@ -232,21 +250,21 @@ async function log(kind: string, res: { data?: { id: string }[]; meta?: { warnin
 type AriResult = { restrictionsTask: string | null; availabilityTask: string | null; values: number; warnings: string | null };
 
 /** Envia restricoes (1 chamada) e disponibilidade (1 chamada) para varios imoveis/faixas. */
-type AriItem = { listing: ListingRow; ranges: Range[]; rates?: boolean; availability?: boolean };
+type AriItem = { listing: ListingRow; ranges: Range[]; fields: AriField[] };
 
 async function pushAri(items: AriItem[], kind: string): Promise<AriResult> {
   const restrictions: Json[] = [];
   const availability: Json[] = [];
   const today = todayKey();
   const horizon = addDays(today, 499);
-  for (const { listing, ranges, rates = true, availability: avail = true } of items) {
+  for (const { listing, ranges, fields } of items) {
     for (const r of ranges) {
       const from = r.from < today ? today : r.from;
       const to = r.to > horizon ? horizon : r.to;
       if (from > to) continue;
-      const v = await buildAri(listing, from, to);
-      if (rates) restrictions.push(...v.restrictions);
-      if (avail) availability.push(...v.availability);
+      const v = await buildAri(listing, from, to, fields);
+      restrictions.push(...v.restrictions);
+      availability.push(...v.availability);
     }
   }
   // a Channex aceita uma propriedade por chamada: agrupa por imovel (1 chamada de cada tipo por imovel)
@@ -292,7 +310,7 @@ async function connectedListings(ids?: string[]) {
 export async function processQueue() {
   const { data: pending, error } = await db()
     .from("ch_sync_queue")
-    .select("id,listing_id,date_from,date_to,attempts,reason")
+    .select("id,listing_id,date_from,date_to,attempts,reason,fields")
     .eq("status", "pendente")
     .order("created_at")
     .limit(500);
@@ -305,14 +323,15 @@ export async function processQueue() {
   if (skipped.length) await db().from("ch_sync_queue").update({ status: "enviado", error: "imóvel sem Channex" }).in("id", skipped);
   if (!usable.length) return { sent: 0 };
 
-  // so o que mudou: preco -> tarifas/restricoes; reserva -> disponibilidade; conexao -> os dois
-  const groups = new Map<string, { rates: Range[]; avail: Range[] }>();
+  // so o que mudou: cada alteracao leva so os campos alterados (preco, estadia minima, fechamento, disponibilidade)
+  const groups = new Map<string, Map<string, Range[]>>();
   for (const p of usable) {
-    const g = groups.get(p.listing_id as string) ?? { rates: [], avail: [] };
-    const range = { from: p.date_from as string, to: p.date_to as string };
-    const reason = String(p.reason);
-    if (reason !== "reserva") g.rates.push(range);
-    if (reason === "reserva" || reason === "conexao") g.avail.push(range);
+    const g = groups.get(p.listing_id as string) ?? new Map<string, Range[]>();
+    const f = ((p.fields as AriField[] | null)?.length ? (p.fields as AriField[]) : legacyFields(String(p.reason)))
+      .slice()
+      .sort();
+    const key = f.join(",");
+    g.set(key, [...(g.get(key) ?? []), { from: p.date_from as string, to: p.date_to as string }]);
     groups.set(p.listing_id as string, g);
   }
   let sent = 0;
@@ -321,9 +340,7 @@ export async function processQueue() {
   const warnings: string[] = [];
   for (const [id, g] of groups) {
     const listing = byId.get(id)!;
-    const items: AriItem[] = [];
-    if (g.rates.length) items.push({ listing, ranges: mergeRanges(g.rates), rates: true, availability: false });
-    if (g.avail.length) items.push({ listing, ranges: mergeRanges(g.avail), rates: false, availability: true });
+    const items: AriItem[] = [...g].map(([key, ranges]) => ({ listing, ranges: mergeRanges(ranges), fields: key.split(",") as AriField[] }));
     const rows = usable.filter((p) => p.listing_id === id);
     try {
       const r = await pushAri(items, "delta");
@@ -355,7 +372,7 @@ export async function fullSync() {
   if (!listings.length) throw new ChannexError("Nenhum imóvel conectado à Channex.");
   const from = todayKey();
   const to = addDays(from, 499);
-  const r = await pushAri(listings.map((l) => ({ listing: l, ranges: [{ from, to }] })), "full");
+  const r = await pushAri(listings.map((l) => ({ listing: l, ranges: [{ from, to }], fields: ALL_FIELDS })), "full");
   await db().from("ch_sync_queue").update({ status: "enviado", sent_at: new Date().toISOString(), error: "coberto pela sincronização completa" }).eq("status", "pendente");
   return { listings: listings.length, ...r };
 }
@@ -442,7 +459,7 @@ export async function pullBookings() {
     }
     await channex("POST", `/booking_revisions/${rev.id}/ack`);
   }
-  for (const t of touched) await enqueue([t.listingId], t.from, t.to, "reserva");
+  for (const t of touched) await enqueue([t.listingId], t.from, t.to, "reserva", ["availability"]);
   if (touched.length) await processQueue().catch((e) => console.warn("[channex] envio apos reserva falhou:", e));
   return { revisions: feed.data?.length ?? 0, saved, conflicts };
 }

@@ -10,7 +10,7 @@ import { applyPricing } from "../lib/db";
 import { diffDays, shortDate, WEEKDAYS_SHORT } from "../lib/dates";
 import type { Selection } from "./CalendarGrid";
 
-type Mode = "fixo" | "percentual" | "base";
+type Mode = "fixo" | "percentual" | "base" | "manter";
 type Tri = "manter" | "aberto" | "fechado";
 
 type Props = {
@@ -109,11 +109,12 @@ export function PricingPanel({ selection, listings, rates, onClose, onSaved, onN
 
           <div className="space-y-2">
             <Label>Preço da diária</Label>
-            <div className="grid grid-cols-3 gap-1 rounded-xl bg-secondary p-1 text-sm">
+            <div className="grid grid-cols-4 gap-1 rounded-xl bg-secondary p-1 text-sm">
               {([
                 ["fixo", "Valor fixo"],
                 ["percentual", "Ajuste %"],
                 ["base", "Preço base"],
+                ["manter", "Manter"],
               ] as const).map(([k, label]) => (
                 <button
                   key={k}
@@ -136,6 +137,9 @@ export function PricingPanel({ selection, listings, rates, onClose, onSaved, onN
                 <Input inputMode="decimal" type="number" placeholder="ex.: 15 para +15%, -10 para -10%" value={percent} onChange={(e) => setPercent(e.target.value)} />
                 <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">%</span>
               </div>
+            )}
+            {mode === "manter" && (
+              <p className="text-sm text-muted-foreground">O preço não muda. Use para alterar só a estadia mínima ou abrir/fechar datas.</p>
             )}
             {mode === "base" && (
               <p className="text-sm text-muted-foreground">
