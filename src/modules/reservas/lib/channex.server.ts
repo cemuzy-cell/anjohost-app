@@ -232,19 +232,21 @@ async function log(kind: string, res: { data?: { id: string }[]; meta?: { warnin
 type AriResult = { restrictionsTask: string | null; availabilityTask: string | null; values: number; warnings: string | null };
 
 /** Envia restricoes (1 chamada) e disponibilidade (1 chamada) para varios imoveis/faixas. */
-async function pushAri(items: { listing: ListingRow; ranges: Range[] }[], kind: string): Promise<AriResult> {
+type AriItem = { listing: ListingRow; ranges: Range[]; rates?: boolean; availability?: boolean };
+
+async function pushAri(items: AriItem[], kind: string): Promise<AriResult> {
   const restrictions: Json[] = [];
   const availability: Json[] = [];
   const today = todayKey();
   const horizon = addDays(today, 499);
-  for (const { listing, ranges } of items) {
+  for (const { listing, ranges, rates = true, availability: avail = true } of items) {
     for (const r of ranges) {
       const from = r.from < today ? today : r.from;
       const to = r.to > horizon ? horizon : r.to;
       if (from > to) continue;
       const v = await buildAri(listing, from, to);
-      restrictions.push(...v.restrictions);
-      availability.push(...v.availability);
+      if (rates) restrictions.push(...v.restrictions);
+      if (avail) availability.push(...v.availability);
     }
   }
   const out: AriResult = { restrictionsTask: null, availabilityTask: null, values: restrictions.length + availability.length, warnings: null };
@@ -275,7 +277,7 @@ async function connectedListings(ids?: string[]) {
 export async function processQueue() {
   const { data: pending, error } = await db()
     .from("ch_sync_queue")
-    .select("id,listing_id,date_from,date_to,attempts")
+    .select("id,listing_id,date_from,date_to,attempts,reason")
     .eq("status", "pendente")
     .order("created_at")
     .limit(500);
@@ -288,13 +290,21 @@ export async function processQueue() {
   if (skipped.length) await db().from("ch_sync_queue").update({ status: "enviado", error: "imóvel sem Channex" }).in("id", skipped);
   if (!usable.length) return { sent: 0 };
 
-  const grouped = new Map<string, Range[]>();
+  // so o que mudou: preco -> tarifas/restricoes; reserva -> disponibilidade; conexao -> os dois
+  const groups = new Map<string, { rates: Range[]; avail: Range[] }>();
   for (const p of usable) {
-    const list = grouped.get(p.listing_id as string) ?? [];
-    list.push({ from: p.date_from as string, to: p.date_to as string });
-    grouped.set(p.listing_id as string, list);
+    const g = groups.get(p.listing_id as string) ?? { rates: [], avail: [] };
+    const range = { from: p.date_from as string, to: p.date_to as string };
+    const reason = String(p.reason);
+    if (reason !== "reserva") g.rates.push(range);
+    if (reason === "reserva" || reason === "conexao") g.avail.push(range);
+    groups.set(p.listing_id as string, g);
   }
-  const items = [...grouped].map(([id, ranges]) => ({ listing: byId.get(id)!, ranges: mergeRanges(ranges) }));
+  const items: AriItem[] = [];
+  for (const [id, g] of groups) {
+    if (g.rates.length) items.push({ listing: byId.get(id)!, ranges: mergeRanges(g.rates), rates: true, availability: false });
+    if (g.avail.length) items.push({ listing: byId.get(id)!, ranges: mergeRanges(g.avail), rates: false, availability: true });
+  }
   const ids = usable.map((p) => p.id);
   try {
     const r = await pushAri(items, "delta");
