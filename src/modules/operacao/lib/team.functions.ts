@@ -21,8 +21,10 @@ export type CreateAccountInput = z.infer<typeof accountSchema>;
 export type CreateAccountResult = { ok: true } | { ok: false; error: string };
 
 async function roleOf(db: SupabaseClient<Database>, userId: string): Promise<AppRole | null> {
-  const { data } = await db.from("user_roles").select("role").eq("user_id", userId).maybeSingle();
-  return data?.role ?? null;
+  const { data } = await db.from("user_roles").select("role").eq("user_id", userId);
+  const ORDEM = ["master", "supervisor", "admin", "gestor", "operador", "operator", "estagiario"];
+  const roles = ((data ?? []) as { role: AppRole }[]).map((r) => r.role);
+  return [...roles].sort((a, b) => (ORDEM.indexOf(a) + 99) % 99 - (ORDEM.indexOf(b) + 99) % 99)[0] ?? null;
 }
 
 function authErrorMessage(msg: string, fallback: string) {

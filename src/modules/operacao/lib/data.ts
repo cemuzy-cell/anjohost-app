@@ -25,15 +25,21 @@ export const meQuery = queryOptions({
     const { data: auth } = await supabase.auth.getUser();
     const user = auth.user;
     if (!user) return null;
-    const [{ data: profile }, { data: roleRow }] = await Promise.all([
+    const [{ data: profile }, { data: rolesRows }] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-      supabase.from("user_roles").select("role, work_start, work_end").eq("user_id", user.id).maybeSingle(),
+      supabase.from("user_roles").select("role, work_start, work_end").eq("user_id", user.id),
     ]);
+    // Uma pessoa pode ter varios papeis (ex.: master + supervisor): vale o mais alto.
+    const ORDEM = ["master", "supervisor", "admin", "gestor", "operador", "operator", "estagiario"];
+    const roles = (rolesRows ?? []) as { role: string; work_start: number | null; work_end: number | null }[];
+    const roleRow = [...roles].sort((a, b) => (ORDEM.indexOf(a.role) + 99) % 99 - (ORDEM.indexOf(b.role) + 99) % 99)[0] ?? null;
+    // Papeis de outros modulos viram o equivalente da Operacao.
+    const EQUIV: Record<string, Me["role"]> = { master: "master", supervisor: "supervisor", admin: "supervisor", gestor: "supervisor", operador: "operador", operator: "operador", estagiario: "estagiario" };
     return {
       id: user.id,
       email: user.email ?? "",
       profile,
-      role: roleRow?.role ?? null,
+      role: roleRow ? EQUIV[roleRow.role] ?? null : null,
       workStart: roleRow?.work_start ?? null,
       workEnd: roleRow?.work_end ?? null,
     };
