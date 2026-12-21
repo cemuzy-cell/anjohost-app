@@ -1,10 +1,11 @@
 // Idioma, moeda e fuso do cliente atual (Anjo Host LATAM).
 // O idioma vem do cadastro do cliente (ah_clientes.idioma) e pode ser trocado pela pessoa no menu da conta.
 import { ES } from "@/lib/i18n-es";
+import { EN } from "@/lib/i18n-en";
 
-export type Idioma = "pt" | "es";
-export type Moeda = "BRL" | "MXN" | "COP" | "USD";
-export type Pais = "BR" | "MX" | "CO" | "AR" | "CL" | "UY" | "PE" | "OUTRO";
+export type Idioma = "pt" | "es" | "en";
+export type Moeda = "BRL" | "MXN" | "COP" | "USD" | "EUR" | "AED" | "SAR" | "QAR";
+export type Pais = "BR" | "MX" | "CO" | "AR" | "CL" | "UY" | "PE" | "PT" | "ES" | "AE" | "SA" | "QA" | "AO" | "CV" | "OUTRO";
 
 export type Local = { idioma: Idioma; moeda: Moeda; fuso: string; pais: Pais };
 
@@ -14,9 +15,9 @@ const CHAVE_IDIOMA = "ah_idioma";
 let atual: Local = { ...PADRAO };
 const ouvintes = new Set<() => void>();
 
-export const IDIOMAS: Record<Idioma, string> = { pt: "Português", es: "Español" };
-export const MOEDAS: Record<Moeda, string> = { BRL: "Real (R$)", MXN: "Peso mexicano (MX$)", COP: "Peso colombiano (COL$)", USD: "Dólar (US$)" };
-export const PAISES: Record<Pais, string> = { BR: "Brasil", MX: "México", CO: "Colômbia", AR: "Argentina", CL: "Chile", UY: "Uruguai", PE: "Peru", OUTRO: "Outro" };
+export const IDIOMAS: Record<Idioma, string> = { pt: "Português", es: "Español", en: "English" };
+export const MOEDAS: Record<Moeda, string> = { BRL: "Real (R$)", MXN: "Peso mexicano (MX$)", COP: "Peso colombiano (COL$)", USD: "Dólar (US$)", EUR: "Euro (€)", AED: "Dirham (AED)", SAR: "Rial saudita (SAR)", QAR: "Rial catariano (QAR)" };
+export const PAISES: Record<Pais, string> = { BR: "Brasil", MX: "México", CO: "Colômbia", AR: "Argentina", CL: "Chile", UY: "Uruguai", PE: "Peru", PT: "Portugal", ES: "Espanha", AE: "Emirados Árabes", SA: "Arábia Saudita", QA: "Catar", AO: "Angola", CV: "Cabo Verde", OUTRO: "Outro" };
 export const FUSOS: Record<string, string> = {
   "America/Sao_Paulo": "Brasília (UTC−3)",
   "America/Mexico_City": "Cidade do México (UTC−6)",
@@ -26,6 +27,13 @@ export const FUSOS: Record<string, string> = {
   "America/Santiago": "Santiago",
   "America/Montevideo": "Montevidéu (UTC−3)",
   "America/Lima": "Lima (UTC−5)",
+  "Europe/Lisbon": "Lisboa",
+  "Europe/Madrid": "Madri",
+  "Africa/Luanda": "Luanda (UTC+1)",
+  "Atlantic/Cape_Verde": "Cabo Verde (UTC−1)",
+  "Asia/Dubai": "Dubai (UTC+4)",
+  "Asia/Riyadh": "Riad (UTC+3)",
+  "Asia/Qatar": "Doha (UTC+3)",
 };
 
 /** Sugestao de moeda e fuso quando se escolhe o pais no cadastro do cliente. */
@@ -37,13 +45,20 @@ export const PADRAO_DO_PAIS: Record<Pais, Omit<Local, "pais">> = {
   CL: { idioma: "es", moeda: "USD", fuso: "America/Santiago" },
   UY: { idioma: "es", moeda: "USD", fuso: "America/Montevideo" },
   PE: { idioma: "es", moeda: "USD", fuso: "America/Lima" },
-  OUTRO: { idioma: "es", moeda: "USD", fuso: "America/Mexico_City" },
+  PT: { idioma: "pt", moeda: "EUR", fuso: "Europe/Lisbon" },
+  ES: { idioma: "es", moeda: "EUR", fuso: "Europe/Madrid" },
+  AE: { idioma: "en", moeda: "AED", fuso: "Asia/Dubai" },
+  SA: { idioma: "en", moeda: "SAR", fuso: "Asia/Riyadh" },
+  QA: { idioma: "en", moeda: "QAR", fuso: "Asia/Qatar" },
+  AO: { idioma: "pt", moeda: "USD", fuso: "Africa/Luanda" },
+  CV: { idioma: "pt", moeda: "EUR", fuso: "Atlantic/Cape_Verde" },
+  OUTRO: { idioma: "en", moeda: "USD", fuso: "America/Mexico_City" },
 };
 
 function lerPreferencia(): Idioma | null {
   try {
     const v = typeof localStorage !== "undefined" ? localStorage.getItem(CHAVE_IDIOMA) : null;
-    return v === "pt" || v === "es" ? v : null;
+    return v === "pt" || v === "es" || v === "en" ? v : null;
   } catch {
     return null;
   }
@@ -88,7 +103,9 @@ export function fuso(): string {
 
 /** Locale para Intl/toLocaleString: pt-BR, es-MX, es-CO ou es-419. */
 export function locale(): string {
-  if (atual.idioma === "pt") return "pt-BR";
+  if (atual.idioma === "pt") return atual.pais === "PT" ? "pt-PT" : atual.pais === "AO" ? "pt-AO" : atual.pais === "CV" ? "pt-CV" : "pt-BR";
+  if (atual.idioma === "en") return atual.pais === "AE" ? "en-AE" : atual.pais === "SA" ? "en-SA" : atual.pais === "QA" ? "en-QA" : "en-US";
+  if (atual.pais === "ES") return "es-ES";
   if (atual.pais === "MX") return "es-MX";
   if (atual.pais === "CO") return "es-CO";
   if (atual.pais === "AR") return "es-AR";
@@ -100,18 +117,23 @@ export function locale(): string {
 
 /** Simbolo curto da moeda (para rotulos como "Valor (R$)"). */
 export function simbolo(m: Moeda = atual.moeda): string {
-  return { BRL: "R$", MXN: "MX$", COP: "COL$", USD: "US$" }[m];
+  return { BRL: "R$", MXN: "MX$", COP: "COL$", USD: "US$", EUR: "€", AED: "AED", SAR: "SAR", QAR: "QAR" }[m];
 }
 
 /** Traduz um texto da interface. Sem traducao, devolve o original. */
 export function t(pt: string): string {
   if (atual.idioma === "pt") return pt;
-  return ES[pt] ?? pt;
+  return dicionario()[pt] ?? pt;
+}
+
+/** Dicionario do idioma atual (vazio em portugues). */
+export function dicionario(): Record<string, string> {
+  return atual.idioma === "es" ? ES : atual.idioma === "en" ? EN : {};
 }
 
 /** Nome do canal para exibir: fora do Brasil a Decolar se chama Despegar. */
 export function nomeCanal(nome: string): string {
-  if (atual.idioma === "pt" && atual.pais === "BR") return nome;
+  if (atual.pais === "BR") return nome;
   return nome.replace(/Decolar/g, "Despegar");
 }
 
@@ -130,8 +152,8 @@ let tradutorLigado = false;
 
 function aplicarNoDocumento() {
   if (typeof document === "undefined") return;
-  document.documentElement.lang = atual.idioma === "es" ? "es" : "pt-BR";
-  if (atual.idioma === "es" && !tradutorLigado) {
+  document.documentElement.lang = locale();
+  if (atual.idioma !== "pt" && !tradutorLigado) {
     tradutorLigado = true;
     void import("@/lib/i18n-dom").then((m) => m.ligarTradutor());
   }

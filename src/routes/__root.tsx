@@ -129,8 +129,12 @@ function RootComponent() {
     // Idioma, moeda e fuso do cliente. Sem login: idioma salvo ou o do navegador.
     void carregarAcesso().then((a) => {
       if (a.cliente_id) return;
-      const nav = typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("es");
-      configurarLocal(nav ? { idioma: "es", pais: "OUTRO", moeda: "USD" } : null);
+      const lang = typeof navigator !== "undefined" ? navigator.language?.toLowerCase() ?? "" : "";
+      configurarLocal(
+        lang.startsWith("es") ? { idioma: "es", pais: "OUTRO", moeda: "USD" }
+        : lang.startsWith("en") ? { idioma: "en", pais: "OUTRO", moeda: "USD" }
+        : null,
+      );
     });
   }, []);
 

@@ -1,9 +1,8 @@
-// Tradutor da tela para clientes em espanhol.
-// Troca, no lugar, os textos da interface que estao no dicionario (ES) e o simbolo R$.
+// Tradutor da tela para clientes em espanhol e ingles.
+// Troca, no lugar, os textos da interface que estao no dicionario do idioma (ES ou EN) e o simbolo R$.
 // So mexe no conteudo de nos de texto e em alguns atributos: nunca cria nem remove elementos,
 // entao nao interfere no React. Campos digitados pela pessoa (input, textarea, editor) nao sao tocados.
-import { ES } from "@/lib/i18n-es";
-import { nomeCanal, simbolo } from "@/lib/i18n";
+import { dicionario, nomeCanal, simbolo } from "@/lib/i18n";
 
 const ATRIBUTOS = ["placeholder", "title", "aria-label"] as const;
 const PULAR = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "CODE", "PRE", "NOSCRIPT"]);
@@ -11,17 +10,20 @@ const PULAR = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "CODE", "PRE", "N
 function traduzirTexto(s: string): string | null {
   const limpo = s.trim();
   if (!limpo) return null;
-  let novo = ES[limpo];
+  let novo: string | undefined = dicionario()[limpo];
   if (novo === undefined) {
-    // Prefixos comuns: "Reservas · Anjo Host" etc. ja estao no dicionario; aqui so canal e moeda.
-    novo = limpo;
+    // Rotulos com sufixo: "Valor (R$)", "Condomínio:", "Hóspede *" -> traduz a parte antes do sufixo.
+    const m = limpo.match(/^(.+?)(\s*(?:\([^()]*\)|:|\*))$/);
+    const base = m && m[1] ? dicionario()[m[1]] : undefined;
+    novo = base !== undefined && m ? base + (m[2] ?? "") : limpo;
   }
-  if (novo.includes("Decolar")) novo = nomeCanal(novo);
-  if (novo.includes("R$")) novo = novo.replace(/R\$/g, simbolo());
-  if (novo === limpo) return null;
+  let txt: string = novo ?? limpo;
+  if (txt.includes("Decolar")) txt = nomeCanal(txt);
+  if (txt.includes("R$")) txt = txt.replace(/R\$/g, simbolo());
+  if (txt === limpo) return null;
   const ini = s.length - s.trimStart().length;
   const fim = s.length - s.trimEnd().length;
-  return s.slice(0, ini) + novo + s.slice(s.length - fim);
+  return s.slice(0, ini) + txt + s.slice(s.length - fim);
 }
 
 function deveIgnorar(el: Element | null): boolean {
