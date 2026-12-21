@@ -9,7 +9,9 @@ export function provedorIa(): "anthropic" | "lovable" | null {
   return null;
 }
 
-export async function chamarIa(sistema: string, usuario: string, maxTokens = 1200): Promise<string> {
+export type ImagemIa = { media_type: "image/jpeg" | "image/png" | "image/webp"; data: string }; // base64 sem prefixo
+
+export async function chamarIa(sistema: string, usuario: string, maxTokens = 1200, imagens: ImagemIa[] = []): Promise<string> {
   const p = provedorIa();
   if (!p) throw new IaIndisponivel("A IA ainda não está ligada: falta a chave ANTHROPIC_API_KEY nos segredos do Cloudflare.");
 
@@ -25,7 +27,17 @@ export async function chamarIa(sistema: string, usuario: string, maxTokens = 120
         model: process.env["IA_MODELO"] || "claude-haiku-4-5-20251001",
         max_tokens: maxTokens,
         system: sistema,
-        messages: [{ role: "user", content: usuario }],
+        messages: [
+          {
+            role: "user",
+            content: imagens.length
+              ? [
+                  ...imagens.map((im) => ({ type: "image", source: { type: "base64", media_type: im.media_type, data: im.data } })),
+                  { type: "text", text: usuario },
+                ]
+              : usuario,
+          },
+        ],
       }),
     });
     if (r.status === 401) throw new IaIndisponivel("A chave da IA foi recusada. Confira ANTHROPIC_API_KEY no Cloudflare.");
@@ -40,6 +52,7 @@ export async function chamarIa(sistema: string, usuario: string, maxTokens = 120
     return (j.content ?? []).map((c) => (c.type === "text" ? c.text ?? "" : "")).join("");
   }
 
+  if (imagens.length) throw new IaIndisponivel("A análise de fotos precisa da chave ANTHROPIC_API_KEY no Cloudflare.");
   const { generateResponse } = await import("@lovable.dev/ai-gateway");
   const r = await generateResponse({
     model: "openai/gpt-6-astra",

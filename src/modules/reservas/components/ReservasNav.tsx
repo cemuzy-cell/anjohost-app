@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Bot, CalendarDays, ClipboardList, Home, MessageSquare, Settings2, Star, Users, BookOpen } from "lucide-react";
+import { Bot, CalendarDays, ClipboardList, Home, MessageSquare, Settings2, Star, Users, BookOpen, TrendingUp, LifeBuoy, Megaphone } from "lucide-react";
 import type { ReactNode } from "react";
 
 const ABAS = [
@@ -7,7 +7,10 @@ const ABAS = [
   { to: "/reservas", label: "Calendário", icon: CalendarDays, exato: true },
   { to: "/reservas/tarefas", label: "Tarefas", icon: ClipboardList },
   { to: "/reservas/mensagens", label: "Mensagens", icon: MessageSquare },
-  { to: "/reservas/agente", label: "Agente IA", icon: Bot },
+  { to: "/reservas/agente", label: "Respostas IA", icon: Bot },
+  { to: "/reservas/precos", label: "Preços IA", icon: TrendingUp },
+  { to: "/reservas/ocorrencias", label: "Ocorrências", icon: LifeBuoy },
+  { to: "/reservas/anuncio", label: "Anúncio IA", icon: Megaphone },
   { to: "/reservas/hospedes", label: "Hóspedes", icon: Users },
   { to: "/reservas/avaliacoes", label: "Avaliações", icon: Star },
   { to: "/reservas/regras", label: "Regras", icon: Settings2 },
@@ -70,3 +73,18 @@ export function Cartao({ titulo, acao, children, className = "" }: { titulo?: Re
 export function Vazio({ children }: { children: ReactNode }) {
   return <p className="px-5 py-8 text-center text-sm text-muted-foreground">{children}</p>;
 }
+
+/** Aviso quando a chave da IA ainda nao foi cadastrada. */
+export function AvisoIa({ provedor }: { provedor: string | null | undefined }) {
+  if (provedor !== null) return null;
+  return (
+    <div className="mb-5 rounded-2xl border border-[#D3A85B]/50 bg-[#D3A85B]/10 p-4 text-sm">
+      <p className="font-medium">Falta ligar a IA</p>
+      <p className="mt-1 text-muted-foreground">
+        Cadastre a chave <code className="rounded bg-secondary px-1">ANTHROPIC_API_KEY</code> no Cloudflare (Workers &amp; Pages → anjohost-app → Settings → Variables and Secrets, tipo Secret).
+      </p>
+    </div>
+  );
+}
+
+export const selectCls = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";

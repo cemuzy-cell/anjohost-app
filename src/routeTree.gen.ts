@@ -106,11 +106,14 @@ import { Route as ProprietarioAuthenticatedMasterRouteImport } from './routes/pr
 import { Route as ProprietarioAuthenticatedPainelRouteImport } from './routes/proprietario/_authenticated/painel'
 import { Route as ReservasAppIndexRouteImport } from './routes/reservas/_app/index'
 import { Route as ReservasAppAgenteRouteImport } from './routes/reservas/_app/agente'
+import { Route as ReservasAppAnuncioRouteImport } from './routes/reservas/_app/anuncio'
 import { Route as ReservasAppAvaliacoesRouteImport } from './routes/reservas/_app/avaliacoes'
 import { Route as ReservasAppGuiaRouteImport } from './routes/reservas/_app/guia'
 import { Route as ReservasAppHojeRouteImport } from './routes/reservas/_app/hoje'
 import { Route as ReservasAppHospedesRouteImport } from './routes/reservas/_app/hospedes'
 import { Route as ReservasAppMensagensRouteImport } from './routes/reservas/_app/mensagens'
+import { Route as ReservasAppOcorrenciasRouteImport } from './routes/reservas/_app/ocorrencias'
+import { Route as ReservasAppPrecosRouteImport } from './routes/reservas/_app/precos'
 import { Route as ReservasAppRegrasRouteImport } from './routes/reservas/_app/regras'
 import { Route as ReservasAppTarefasRouteImport } from './routes/reservas/_app/tarefas'
 import { Route as RhAuthenticatedBeneficiosRouteImport } from './routes/rh/_authenticated/beneficios'
@@ -671,6 +674,11 @@ const ReservasAppAgenteRoute = ReservasAppAgenteRouteImport.update({
   path: '/agente',
   getParentRoute: () => ReservasAppRouteRoute,
 } as any)
+const ReservasAppAnuncioRoute = ReservasAppAnuncioRouteImport.update({
+  id: '/anuncio',
+  path: '/anuncio',
+  getParentRoute: () => ReservasAppRouteRoute,
+} as any)
 const ReservasAppAvaliacoesRoute = ReservasAppAvaliacoesRouteImport.update({
   id: '/avaliacoes',
   path: '/avaliacoes',
@@ -694,6 +702,16 @@ const ReservasAppHospedesRoute = ReservasAppHospedesRouteImport.update({
 const ReservasAppMensagensRoute = ReservasAppMensagensRouteImport.update({
   id: '/mensagens',
   path: '/mensagens',
+  getParentRoute: () => ReservasAppRouteRoute,
+} as any)
+const ReservasAppOcorrenciasRoute = ReservasAppOcorrenciasRouteImport.update({
+  id: '/ocorrencias',
+  path: '/ocorrencias',
+  getParentRoute: () => ReservasAppRouteRoute,
+} as any)
+const ReservasAppPrecosRoute = ReservasAppPrecosRouteImport.update({
+  id: '/precos',
+  path: '/precos',
   getParentRoute: () => ReservasAppRouteRoute,
 } as any)
 const ReservasAppRegrasRoute = ReservasAppRegrasRouteImport.update({
@@ -1016,11 +1034,14 @@ export interface FileRoutesByFullPath {
   '/proprietario/master': typeof ProprietarioAuthenticatedMasterRoute
   '/proprietario/painel': typeof ProprietarioAuthenticatedPainelRoute
   '/reservas/agente': typeof ReservasAppAgenteRoute
+  '/reservas/anuncio': typeof ReservasAppAnuncioRoute
   '/reservas/avaliacoes': typeof ReservasAppAvaliacoesRoute
   '/reservas/guia': typeof ReservasAppGuiaRoute
   '/reservas/hoje': typeof ReservasAppHojeRoute
   '/reservas/hospedes': typeof ReservasAppHospedesRoute
   '/reservas/mensagens': typeof ReservasAppMensagensRoute
+  '/reservas/ocorrencias': typeof ReservasAppOcorrenciasRoute
+  '/reservas/precos': typeof ReservasAppPrecosRoute
   '/reservas/regras': typeof ReservasAppRegrasRoute
   '/reservas/tarefas': typeof ReservasAppTarefasRoute
   '/rh/beneficios': typeof RhAuthenticatedBeneficiosRoute
@@ -1143,11 +1164,14 @@ export interface FileRoutesByTo {
   '/proprietario/master': typeof ProprietarioAuthenticatedMasterRoute
   '/proprietario/painel': typeof ProprietarioAuthenticatedPainelRoute
   '/reservas/agente': typeof ReservasAppAgenteRoute
+  '/reservas/anuncio': typeof ReservasAppAnuncioRoute
   '/reservas/avaliacoes': typeof ReservasAppAvaliacoesRoute
   '/reservas/guia': typeof ReservasAppGuiaRoute
   '/reservas/hoje': typeof ReservasAppHojeRoute
   '/reservas/hospedes': typeof ReservasAppHospedesRoute
   '/reservas/mensagens': typeof ReservasAppMensagensRoute
+  '/reservas/ocorrencias': typeof ReservasAppOcorrenciasRoute
+  '/reservas/precos': typeof ReservasAppPrecosRoute
   '/reservas/regras': typeof ReservasAppRegrasRoute
   '/reservas/tarefas': typeof ReservasAppTarefasRoute
   '/rh/beneficios': typeof RhAuthenticatedBeneficiosRoute
@@ -1286,11 +1310,14 @@ export interface FileRoutesById {
   '/proprietario/_authenticated/master': typeof ProprietarioAuthenticatedMasterRoute
   '/proprietario/_authenticated/painel': typeof ProprietarioAuthenticatedPainelRoute
   '/reservas/_app/agente': typeof ReservasAppAgenteRoute
+  '/reservas/_app/anuncio': typeof ReservasAppAnuncioRoute
   '/reservas/_app/avaliacoes': typeof ReservasAppAvaliacoesRoute
   '/reservas/_app/guia': typeof ReservasAppGuiaRoute
   '/reservas/_app/hoje': typeof ReservasAppHojeRoute
   '/reservas/_app/hospedes': typeof ReservasAppHospedesRoute
   '/reservas/_app/mensagens': typeof ReservasAppMensagensRoute
+  '/reservas/_app/ocorrencias': typeof ReservasAppOcorrenciasRoute
+  '/reservas/_app/precos': typeof ReservasAppPrecosRoute
   '/reservas/_app/regras': typeof ReservasAppRegrasRoute
   '/reservas/_app/tarefas': typeof ReservasAppTarefasRoute
   '/rh/_authenticated/beneficios': typeof RhAuthenticatedBeneficiosRoute
@@ -1424,11 +1451,14 @@ export interface FileRouteTypes {
     | '/proprietario/master'
     | '/proprietario/painel'
     | '/reservas/agente'
+    | '/reservas/anuncio'
     | '/reservas/avaliacoes'
     | '/reservas/guia'
     | '/reservas/hoje'
     | '/reservas/hospedes'
     | '/reservas/mensagens'
+    | '/reservas/ocorrencias'
+    | '/reservas/precos'
     | '/reservas/regras'
     | '/reservas/tarefas'
     | '/rh/beneficios'
@@ -1551,11 +1581,14 @@ export interface FileRouteTypes {
     | '/proprietario/master'
     | '/proprietario/painel'
     | '/reservas/agente'
+    | '/reservas/anuncio'
     | '/reservas/avaliacoes'
     | '/reservas/guia'
     | '/reservas/hoje'
     | '/reservas/hospedes'
     | '/reservas/mensagens'
+    | '/reservas/ocorrencias'
+    | '/reservas/precos'
     | '/reservas/regras'
     | '/reservas/tarefas'
     | '/rh/beneficios'
@@ -1693,11 +1726,14 @@ export interface FileRouteTypes {
     | '/proprietario/_authenticated/master'
     | '/proprietario/_authenticated/painel'
     | '/reservas/_app/agente'
+    | '/reservas/_app/anuncio'
     | '/reservas/_app/avaliacoes'
     | '/reservas/_app/guia'
     | '/reservas/_app/hoje'
     | '/reservas/_app/hospedes'
     | '/reservas/_app/mensagens'
+    | '/reservas/_app/ocorrencias'
+    | '/reservas/_app/precos'
     | '/reservas/_app/regras'
     | '/reservas/_app/tarefas'
     | '/rh/_authenticated/beneficios'
@@ -2456,6 +2492,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReservasAppAgenteRouteImport
       parentRoute: typeof ReservasAppRouteRoute
     }
+    '/reservas/_app/anuncio': {
+      id: '/reservas/_app/anuncio'
+      path: '/anuncio'
+      fullPath: '/reservas/anuncio'
+      preLoaderRoute: typeof ReservasAppAnuncioRouteImport
+      parentRoute: typeof ReservasAppRouteRoute
+    }
     '/reservas/_app/avaliacoes': {
       id: '/reservas/_app/avaliacoes'
       path: '/avaliacoes'
@@ -2489,6 +2532,20 @@ declare module '@tanstack/react-router' {
       path: '/mensagens'
       fullPath: '/reservas/mensagens'
       preLoaderRoute: typeof ReservasAppMensagensRouteImport
+      parentRoute: typeof ReservasAppRouteRoute
+    }
+    '/reservas/_app/ocorrencias': {
+      id: '/reservas/_app/ocorrencias'
+      path: '/ocorrencias'
+      fullPath: '/reservas/ocorrencias'
+      preLoaderRoute: typeof ReservasAppOcorrenciasRouteImport
+      parentRoute: typeof ReservasAppRouteRoute
+    }
+    '/reservas/_app/precos': {
+      id: '/reservas/_app/precos'
+      path: '/precos'
+      fullPath: '/reservas/precos'
+      preLoaderRoute: typeof ReservasAppPrecosRouteImport
       parentRoute: typeof ReservasAppRouteRoute
     }
     '/reservas/_app/regras': {
@@ -3139,11 +3196,14 @@ const ProprietarioRouteRouteWithChildren =
 
 interface ReservasAppRouteRouteChildren {
   ReservasAppAgenteRoute: typeof ReservasAppAgenteRoute
+  ReservasAppAnuncioRoute: typeof ReservasAppAnuncioRoute
   ReservasAppAvaliacoesRoute: typeof ReservasAppAvaliacoesRoute
   ReservasAppGuiaRoute: typeof ReservasAppGuiaRoute
   ReservasAppHojeRoute: typeof ReservasAppHojeRoute
   ReservasAppHospedesRoute: typeof ReservasAppHospedesRoute
   ReservasAppMensagensRoute: typeof ReservasAppMensagensRoute
+  ReservasAppOcorrenciasRoute: typeof ReservasAppOcorrenciasRoute
+  ReservasAppPrecosRoute: typeof ReservasAppPrecosRoute
   ReservasAppRegrasRoute: typeof ReservasAppRegrasRoute
   ReservasAppTarefasRoute: typeof ReservasAppTarefasRoute
   ReservasAppIndexRoute: typeof ReservasAppIndexRoute
@@ -3151,11 +3211,14 @@ interface ReservasAppRouteRouteChildren {
 
 const ReservasAppRouteRouteChildren: ReservasAppRouteRouteChildren = {
   ReservasAppAgenteRoute: ReservasAppAgenteRoute,
+  ReservasAppAnuncioRoute: ReservasAppAnuncioRoute,
   ReservasAppAvaliacoesRoute: ReservasAppAvaliacoesRoute,
   ReservasAppGuiaRoute: ReservasAppGuiaRoute,
   ReservasAppHojeRoute: ReservasAppHojeRoute,
   ReservasAppHospedesRoute: ReservasAppHospedesRoute,
   ReservasAppMensagensRoute: ReservasAppMensagensRoute,
+  ReservasAppOcorrenciasRoute: ReservasAppOcorrenciasRoute,
+  ReservasAppPrecosRoute: ReservasAppPrecosRoute,
   ReservasAppRegrasRoute: ReservasAppRegrasRoute,
   ReservasAppTarefasRoute: ReservasAppTarefasRoute,
   ReservasAppIndexRoute: ReservasAppIndexRoute,

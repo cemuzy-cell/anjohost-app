@@ -252,3 +252,49 @@ export function quote(listing: Listing, checkIn: string, checkOut: string, rates
   }
   return { total, nights };
 }
+
+/** Grava precos e estadias minimas sugeridos (mantem o fechamento) e avisa a Channex so do que mudou. */
+export async function aplicarSugestoes(
+  linhas: { listing_id: string; date: string; price: number; min_stay: number }[],
+  current: Map<string, Rate>,
+  listings: Listing[],
+) {
+  if (!linhas.length) return 0;
+  const byId = new Map(listings.map((l) => [l.id, l]));
+  const rows = linhas.map((r) => {
+    const cur = current.get(`${r.listing_id}|${r.date}`);
+    const l = byId.get(r.listing_id);
+    return {
+      listing_id: r.listing_id,
+      date: r.date,
+      price: r.price === l?.base_price ? null : r.price,
+      min_stay: r.min_stay === l?.min_stay ? null : r.min_stay,
+      closed: cur?.closed ?? false,
+      updated_at: new Date().toISOString(),
+      synced_at: null,
+    };
+  });
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error } = await db.from("ch_rates").upsert(rows.slice(i, i + 500), { onConflict: "listing_id,date" });
+    fail(error);
+  }
+  const ids = [...new Set(rows.map((r) => r.listing_id))];
+  const changes = ids.flatMap((id) => {
+    const l = byId.get(id);
+    return toChanges(
+      id,
+      rows
+        .filter((r) => r.listing_id === id)
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .map((r) => {
+          const cur = current.get(`${id}|${r.date}`);
+          const f: AriChange["fields"] = [];
+          if ((r.price ?? l?.base_price) !== (cur?.price ?? l?.base_price)) f.push("rate");
+          if ((r.min_stay ?? l?.min_stay) !== (cur?.min_stay ?? l?.min_stay)) f.push("min_stay");
+          return { date: r.date, fields: f };
+        }),
+    );
+  });
+  void notifyChannex(listings, changes, "preco-ia");
+  return rows.length;
+}
