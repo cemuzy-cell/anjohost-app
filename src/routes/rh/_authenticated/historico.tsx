@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/modules/rh/integrations/supabase/client";
@@ -27,7 +28,7 @@ function Historico() {
 
   const byDay = new Map<string, NonNullable<typeof q.data>>();
   for (const e of q.data ?? []) {
-    const k = new Date(e.created_at).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
+    const k = new Date(e.created_at).toLocaleDateString(locale(), { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
     byDay.set(k, [...(byDay.get(k) ?? []), e]);
   }
 
@@ -43,7 +44,7 @@ function Historico() {
               {[...entries].reverse().map((e) => (
                 <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                   <span className="w-36">{ENTRY_LABELS[e.entry_type]}</span>
-                  <span className="tabular-nums font-medium">{new Date(e.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>
+                  <span className="tabular-nums font-medium">{new Date(e.created_at).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })}</span>
                   <span className="flex-1 text-muted-foreground text-xs">{e.note}</span>
                   <StatusBadge status={e.status} />
                 </li>

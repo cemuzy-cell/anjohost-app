@@ -1,3 +1,4 @@
+import { locale, moeda } from "@/lib/i18n";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Check, ChevronLeft, ChevronRight, Copy, Loader2, MessageCircle, Receipt, Undo2, X } from "lucide-react";
@@ -23,7 +24,7 @@ type Fatura = {
 
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const hojeSP = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
-const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const brl = (v: number) => v.toLocaleString(locale(), { style: "currency", currency: moeda() });
 const dataBR = (d: string) => d.split("-").reverse().join("/");
 function somarMes(m: string, n: number) {
   return new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1 + n, 1)).toISOString().slice(0, 7);

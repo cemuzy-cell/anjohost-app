@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -73,7 +74,7 @@ function Equipe() {
             <div className="min-w-48 flex-1">
               <p className="font-medium">{e.profile?.full_name || e.profile?.email}</p>
               <p className="text-sm text-muted-foreground">
-                {ENTRY_LABELS[e.entry_type]} · {new Date(e.created_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+                {ENTRY_LABELS[e.entry_type]} · {new Date(e.created_at).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" })}
               </p>
               <p className="text-xs text-muted-foreground">
                 Rosto: {e.face_match == null ? "não verificado" : e.face_match ? `confere (${Math.round(Number(e.face_confidence) * 100)}%)` : "não confere"}

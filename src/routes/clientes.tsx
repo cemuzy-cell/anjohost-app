@@ -1,3 +1,4 @@
+import { FUSOS, IDIOMAS, MOEDAS, PADRAO_DO_PAIS, PAISES, simbolo, type Idioma, type Moeda, type Pais } from "@/lib/i18n";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/clientes")({
 const MENSAL_PADRAO: Partial<Record<Cliente["plano"], number>> = { basico: 100, completo: 200 };
 
 type Form = Omit<Cliente, "id" | "created_at"> & { id?: string; adminNome: string; adminEmail: string };
-const NOVO: Form = { nome: "", documento: "", email: "", telefone: "", cidade: "", plano: "completo", blocos: TODOS_BLOCOS, ativo: true, observacoes: "", mensalidade: 200, dia_vencimento: 10, adminNome: "", adminEmail: "" };
+const NOVO: Form = { nome: "", documento: "", email: "", telefone: "", cidade: "", plano: "completo", blocos: TODOS_BLOCOS, ativo: true, observacoes: "", mensalidade: 200, dia_vencimento: 10, pais: "BR", idioma: "pt", moeda: "BRL", fuso: "America/Sao_Paulo", adminNome: "", adminEmail: "" };
 
 function ClientesPage() {
   const [clientes, setClientes] = useState<Cliente[] | null>(null);
@@ -123,7 +124,7 @@ function ClientesPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="truncate font-display text-lg font-semibold text-[#1A201E]">{c.nome}</h2>
-                    <span className="rounded-full bg-[#EEE8DE] px-2 py-0.5 text-[11px] font-medium text-[#1E3D3A]">{PLANOS[c.plano]}{Number(c.mensalidade) > 0 ? ` · ${Number(c.mensalidade).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}/mês` : ""}</span>
+                    <span className="rounded-full bg-[#EEE8DE] px-2 py-0.5 text-[11px] font-medium text-[#1E3D3A]">{PLANOS[c.plano]}{Number(c.mensalidade) > 0 ? ` · ${Number(c.mensalidade).toLocaleString(c.idioma === "es" ? "es-419" : "pt-BR", { style: "currency", currency: c.moeda ?? "BRL" })}/mês` : ""}</span>
                     {!c.ativo && <span className="rounded-full bg-[#B42318]/10 px-2 py-0.5 text-[11px] font-medium text-[#B42318]">inativo</span>}
                     {c.id === atual && <span className="rounded-full bg-[#D3A85B]/20 px-2 py-0.5 text-[11px] font-medium text-[#8a6420]">você está aqui</span>}
                   </div>
@@ -164,6 +165,20 @@ function ClientesPage() {
                 <Campo label="E-mail"><Input type="email" value={form.email ?? ""} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Campo>
                 <Campo label="WhatsApp"><Input value={form.telefone ?? ""} onChange={(e) => setForm({ ...form, telefone: e.target.value })} /></Campo>
               </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Campo label="País">
+                  <Selecao valor={form.pais} opcoes={PAISES} onChange={(v) => setForm({ ...form, pais: v as Pais, ...PADRAO_DO_PAIS[v as Pais] })} />
+                </Campo>
+                <Campo label="Idioma do app">
+                  <Selecao valor={form.idioma} opcoes={IDIOMAS} onChange={(v) => setForm({ ...form, idioma: v as Idioma })} />
+                </Campo>
+                <Campo label="Moeda">
+                  <Selecao valor={form.moeda} opcoes={MOEDAS} onChange={(v) => setForm({ ...form, moeda: v as Moeda })} />
+                </Campo>
+                <Campo label="Fuso horário">
+                  <Selecao valor={form.fuso} opcoes={FUSOS} onChange={(v) => setForm({ ...form, fuso: v })} />
+                </Campo>
+              </div>
               <Campo label="Plano">
                 <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#EEE8DE] p-1 text-sm">
                   {(["basico", "completo", "personalizado"] as const).map((p) => (
@@ -172,7 +187,7 @@ function ClientesPage() {
                 </div>
               </Campo>
               <div className="grid gap-3 sm:grid-cols-2">
-                <Campo label="Mensalidade (R$)"><Input inputMode="decimal" value={String(form.mensalidade).replace(".", ",")} onChange={(e) => setForm({ ...form, mensalidade: Number(e.target.value.replace(/\./g, "").replace(",", ".")) || 0 })} /></Campo>
+                <Campo label={`Mensalidade (${simbolo(form.moeda)})`}><Input inputMode="decimal" value={String(form.mensalidade).replace(".", ",")} onChange={(e) => setForm({ ...form, mensalidade: Number(e.target.value.replace(/\./g, "").replace(",", ".")) || 0 })} /></Campo>
                 <Campo label="Dia do vencimento"><Input type="number" min={1} max={28} value={form.dia_vencimento} onChange={(e) => setForm({ ...form, dia_vencimento: Number(e.target.value) })} /></Campo>
               </div>
               <Campo label="Blocos contratados">
@@ -210,3 +225,16 @@ function Campo({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
+function Selecao({ valor, opcoes, onChange }: { valor: string; opcoes: Record<string, string>; onChange: (v: string) => void }) {
+  return (
+    <select
+      value={valor}
+      onChange={(e) => onChange(e.target.value)}
+      className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+    >
+      {Object.entries(opcoes).map(([k, v]) => (
+        <option key={k} value={k}>{v}</option>
+      ))}
+    </select>
+  );
+}

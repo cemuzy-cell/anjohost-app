@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { configurarLocal, type Idioma, type Moeda, type Pais } from "@/lib/i18n";
 
 export type Bloco = "operacao" | "comercial" | "gestao" | "financeiro" | "ia";
 
@@ -17,6 +18,10 @@ export type Acesso = {
   master: boolean;
   papel: "admin" | "membro" | null;
   plano?: Cliente["plano"] | null;
+  idioma?: Idioma;
+  moeda?: Moeda;
+  fuso?: string;
+  pais?: Pais;
   blocos: Bloco[];
 };
 
@@ -33,6 +38,10 @@ export type Cliente = {
   observacoes: string | null;
   mensalidade: number;
   dia_vencimento: number;
+  idioma: Idioma;
+  moeda: Moeda;
+  fuso: string;
+  pais: Pais;
   created_at: string;
 };
 
@@ -50,7 +59,9 @@ export function carregarAcesso(force = false): Promise<Acesso> {
       if (!s.session) return VAZIO;
       const { data, error } = await sb.rpc("meu_acesso");
       if (error || !data) return VAZIO;
-      return { ...VAZIO, ...(data as Acesso), blocos: ((data as Acesso).blocos ?? []) as Bloco[] };
+      const a = { ...VAZIO, ...(data as Acesso), blocos: ((data as Acesso).blocos ?? []) as Bloco[] };
+      configurarLocal(a);
+      return a;
     })();
   }
   return cache;

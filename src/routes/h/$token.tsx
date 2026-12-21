@@ -1,3 +1,4 @@
+import { locale, moeda } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { CalendarDays, Clock, KeyRound, Loader2, MapPin, MessageCircle, ScrollText, ShoppingBag, Wifi } from "lucide-react";
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/h/$token")({
 type Dados = Awaited<ReturnType<typeof obterGuia>>;
 type Rec = { nome: string; tipo: string; descricao?: string; link?: string };
 const dataBR = (k: string) => k.split("-").reverse().join("/");
-const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const brl = (v: number) => v.toLocaleString(locale(), { style: "currency", currency: moeda() });
 
 function GuiaHospede() {
   const { token } = Route.useParams();

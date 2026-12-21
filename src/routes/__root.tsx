@@ -8,6 +8,8 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { carregarAcesso } from "@/lib/access";
+import { configurarLocal } from "@/lib/i18n";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -122,6 +124,15 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+
+  useEffect(() => {
+    // Idioma, moeda e fuso do cliente. Sem login: idioma salvo ou o do navegador.
+    void carregarAcesso().then((a) => {
+      if (a.cliente_id) return;
+      const nav = typeof navigator !== "undefined" && navigator.language?.toLowerCase().startsWith("es");
+      configurarLocal(nav ? { idioma: "es", pais: "OUTRO", moeda: "USD" } : null);
+    });
+  }, []);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {

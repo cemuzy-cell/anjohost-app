@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -361,7 +362,7 @@ function MediaColumn({
 function MediaThumb({ m, canDelete, onDelete }: { m: MediaRow; canDelete: boolean; onDelete: () => void }) {
   const { data: url } = useSignedUrl(m.path);
   const when = m.created_at
-    ? new Date(m.created_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+    ? new Date(m.created_at).toLocaleString(locale(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
     : "";
   return (
     <div className="group relative aspect-square overflow-hidden rounded-xl bg-muted">

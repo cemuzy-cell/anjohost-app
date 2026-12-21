@@ -1,3 +1,4 @@
+import { locale, moeda } from "@/lib/i18n";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -68,7 +69,7 @@ function Cadastros() {
                 <td className="p-3">{r.cpf ?? "—"}</td>
                 <td className="p-3">{r.cargo ?? "—"}</td>
                 <td className="p-3">{fmtDate(r.admission_date)}</td>
-                <td className="p-3">{r.salary != null ? Number(r.salary).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) : "—"}</td>
+                <td className="p-3">{r.salary != null ? Number(r.salary).toLocaleString(locale(), { style: "currency", currency: moeda() }) : "—"}</td>
                 <td className="p-3">{r.phone ?? "—"}</td>
                 <td className="p-3">{r.situacao}</td>
                 <td className="p-3">{r.user_id ? "✓" : <span className="text-muted-foreground">sem acesso</span>}</td>

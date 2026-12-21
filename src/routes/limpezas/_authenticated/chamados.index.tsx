@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -92,7 +93,7 @@ function Chamados() {
                 </div>
                 {t.description && <p className="mt-2 line-clamp-2 text-sm">{t.description}</p>}
                 <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted-foreground">
-                  <span>Aberto em {new Date(t.created_at).toLocaleDateString("pt-BR")}</span>
+                  <span>Aberto em {new Date(t.created_at).toLocaleDateString(locale())}</span>
                   {t.due_date && <span className="inline-flex items-center gap-1"><CalendarClock className="size-3.5" />Prazo {fmtDate(t.due_date)}</span>}
                 </div>
               </Link>

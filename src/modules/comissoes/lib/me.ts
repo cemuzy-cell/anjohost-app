@@ -1,3 +1,4 @@
+import { locale, moeda } from "@/lib/i18n";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/modules/comissoes/integrations/supabase/client";
 
@@ -23,7 +24,7 @@ export function useMe() {
 }
 
 export const brl = (v: number | string | null | undefined) =>
-  Number(v ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  Number(v ?? 0).toLocaleString(locale(), { style: "currency", currency: moeda() });
 
 export const roleLabel: Record<Role, string> = { master: "Master", supervisor: "Supervisor", closer: "Closer", operador: "Operador" };
 

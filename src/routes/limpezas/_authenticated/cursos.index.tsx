@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -195,9 +196,9 @@ function ContractSection({ uid, preview, contract }: { uid: string; preview: boo
       <div className="panel flex flex-wrap items-center gap-3 p-5">
         <CheckCircle2 className="size-6 text-success" />
         <div className="flex-1">
-          <div className="font-semibold">Você assinou em {new Date(contract.signed_at).toLocaleDateString("pt-BR")}</div>
+          <div className="font-semibold">Você assinou em {new Date(contract.signed_at).toLocaleDateString(locale())}</div>
           <p className="text-sm text-muted-foreground">
-            {both ? `A Anjo Host também assinou em ${new Date(contract.company_signed_at!).toLocaleDateString("pt-BR")}. O contrato está completo.` : "Falta a assinatura da Anjo Host. Você não precisa fazer nada."}
+            {both ? `A Anjo Host também assinou em ${new Date(contract.company_signed_at!).toLocaleDateString(locale())}. O contrato está completo.` : "Falta a assinatura da Anjo Host. Você não precisa fazer nada."}
           </p>
         </div>
         <Button variant="outline" className="rounded-full" onClick={async () => { const u = await cadastrosUrl(contract.company_signed_path ?? contract.signed_path); if (u) window.open(u, "_blank", "noopener"); }}>Ver meu contrato</Button>
@@ -453,12 +454,12 @@ function CleanersProgress({ isMaster }: { isMaster: boolean }) {
                   {k?.signed_at ? (
                     <div className="space-y-1">
                       <div>
-                        <div>Diarista assinou em {new Date(k.signed_at).toLocaleDateString("pt-BR")}</div>
+                        <div>Diarista assinou em {new Date(k.signed_at).toLocaleDateString(locale())}</div>
                         <div className={`text-xs ${k.govbr_detected ? "text-success" : "text-warning"}`}>{k.govbr_detected ? "Assinatura gov.br encontrada" : "Assinatura digital de outro tipo — confira"}</div>
                       </div>
                       {k.company_signed_at ? (
                         <div>
-                          <div>AA Host assinou em {new Date(k.company_signed_at).toLocaleDateString("pt-BR")}</div>
+                          <div>AA Host assinou em {new Date(k.company_signed_at).toLocaleDateString(locale())}</div>
                           <div className={`text-xs ${k.company_govbr_detected ? "text-success" : "text-warning"}`}>{k.company_govbr_detected ? "Assinatura gov.br encontrada" : "Assinatura digital de outro tipo — confira"}</div>
                         </div>
                       ) : (

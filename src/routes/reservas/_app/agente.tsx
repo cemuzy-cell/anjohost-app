@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -462,7 +463,7 @@ function HistoricoAba() {
             {itens.map((h) => (
               <li key={h.id} className="px-5 py-3 text-sm">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <span>{new Date(h.created_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</span>
+                  <span>{new Date(h.created_at).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" })}</span>
                   {h.assunto && <span className="rounded-full bg-secondary px-2 py-0.5">{h.assunto}</span>}
                   {h.urgencia === "alta" && <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-destructive">urgente</span>}
                   {h.avaliacao && <span>{h.avaliacao === "boa" ? "👍" : "👎"}</span>}

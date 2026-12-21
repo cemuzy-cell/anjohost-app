@@ -5,6 +5,7 @@ import { instrucoesPrecificacao, interpretarPrecificacao, pedidoPrecificacao, ty
 import { TIPOS_OCORRENCIA, instrucoesOcorrencia, interpretarOcorrencia, pedidoOcorrencia, type Plano, type TipoOcorrencia } from "./ocorrencias";
 import { CANAIS_ANUNCIO, instrucoesAnuncio, interpretarAnuncio, pedidoAnuncio, type CanalAnuncio, type Revisao } from "./anuncio";
 import type { ImagemIa } from "./ia.server";
+import { idiomaDoCliente, paraIdioma } from "./ia-idioma";
 
 // Agentes de IA (exigem login; leem com as permissoes do usuario, entao respeitam o cliente atual).
 
@@ -62,7 +63,7 @@ export const analisarPrecos = createServerFn({ method: "POST" })
       }
       const { chamarIa } = await import("./ia.server");
       const bruto = await chamarIa(
-        instrucoesPrecificacao(),
+        paraIdioma(instrucoesPrecificacao(), await idiomaDoCliente(db)),
         pedidoPrecificacao({ hoje, imoveis: data.imoveis, sugestoes: data.sugestoes, reservasRecentes: recentes.count ?? 0, diariaMedia: noites ? receita / noites : null }),
         3000,
       );
@@ -107,7 +108,7 @@ export const planejarOcorrencia = createServerFn({ method: "POST" })
 
       const { chamarIa } = await import("./ia.server");
       const bruto = await chamarIa(
-        instrucoesOcorrencia(empresa),
+        paraIdioma(instrucoesOcorrencia(empresa), await idiomaDoCliente(db)),
         pedidoOcorrencia({
           tipo: data.tipo,
           descricao: data.descricao,
@@ -158,7 +159,7 @@ export const revisarAnuncio = createServerFn({ method: "POST" })
       const db = context.supabase as unknown as Q;
       if (!(await temIa(db))) return { ok: false, error: SEM_IA };
       const { chamarIa } = await import("./ia.server");
-      const bruto = await chamarIa(instrucoesAnuncio(data.canal), pedidoAnuncio({ ...data, qtdFotos: data.fotos.length }), 4000, data.fotos);
+      const bruto = await chamarIa(paraIdioma(instrucoesAnuncio(data.canal), await idiomaDoCliente(db)), pedidoAnuncio({ ...data, qtdFotos: data.fotos.length }), 4000, data.fotos);
       const revisao = interpretarAnuncio(bruto, data.canal, data.fotos.length);
       if (!revisao) return { ok: false, error: "A IA não conseguiu revisar o anúncio. Tente de novo." };
       await db.from("ia_anuncios").insert({ listing_id: data.listingId, canal: data.canal, titulo: data.titulo || null, nota: revisao.nota, revisao });

@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Building2, Check, ChevronDown, LayoutGrid, LogOut, ShieldCheck, Users, MessageCircle } from "lucide-react";
+import { Building2, Check, ChevronDown, Languages, LayoutGrid, LogOut, ShieldCheck, Users, MessageCircle } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,6 +12,7 @@ import {
 import { MODULES, moduleById } from "@/lib/modules";
 import { initials, signOutEverywhere, useSessionUser } from "@/lib/session";
 import { listarClientes, trocarCliente, useAcesso, type Cliente } from "@/lib/access";
+import { escolherIdioma, idioma, IDIOMAS, type Idioma } from "@/lib/i18n";
 
 export function BrandMark({ className = "" }: { className?: string }) {
   return (
@@ -152,6 +153,16 @@ export function ModuleBar({ current }: { current: string }) {
                   </div>
                 </>
               )}
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                <Languages className="h-3.5 w-3.5" /> Idioma
+              </DropdownMenuLabel>
+              {(Object.keys(IDIOMAS) as Idioma[]).map((i) => (
+                <DropdownMenuItem key={i} onSelect={() => i !== idioma() && escolherIdioma(i)} className="gap-2" data-no-translate>
+                  <span className="w-4">{i === idioma() && <Check className="h-4 w-4 text-[#1E3D3A]" />}</span>
+                  {IDIOMAS[i]}
+                </DropdownMenuItem>
+              ))}
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => void signOutEverywhere()} className="gap-2 text-destructive focus:text-destructive">
                 <LogOut className="h-4 w-4" /> Sair

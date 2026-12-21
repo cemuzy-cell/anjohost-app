@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { FileText, MapPin, Phone } from "lucide-react";
@@ -111,7 +112,7 @@ export function ProfessionalApplications() {
                 }}>
                   <FileText className="size-4" /> {a.document_path ? "Ver documento" : "Sem documento"}
                 </Button>
-                <span className="text-xs text-muted-foreground">Enviado em {new Date(a.created_at).toLocaleDateString("pt-BR")}</span>
+                <span className="text-xs text-muted-foreground">Enviado em {new Date(a.created_at).toLocaleDateString(locale())}</span>
                 <div className="ml-auto flex gap-2">
                   {a.status !== "recusado" && (
                     <Button size="sm" variant="outline" className="rounded-full" disabled={review.isPending} onClick={() => { if (window.confirm(a.status === "aprovado" ? "Retirar o acesso desta pessoa?" : "Recusar este cadastro?")) review.mutate({ id: a.id, approve: false }); }}>

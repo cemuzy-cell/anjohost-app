@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -13,7 +14,7 @@ export const Route = createFileRoute("/rh/_authenticated/fechamento")({
 });
 
 const COLS = ["entrada", "saida_intervalo", "volta_intervalo", "saida"] as const;
-const hm = (d: string) => new Date(d).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+const hm = (d: string) => new Date(d).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
 const fmtMin = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(Math.round(m % 60)).padStart(2, "0")}`;
 
 function Fechamento() {
@@ -73,7 +74,7 @@ function Fechamento() {
     return { day, date, cell, mins, weekend: date.getDay() === 0 || date.getDay() === 6 };
   });
 
-  const monthLabel = new Date(y!, m! - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  const monthLabel = new Date(y!, m! - 1, 1).toLocaleDateString(locale(), { month: "long", year: "numeric" });
   const canPick = me?.isRH || me?.isGestor || me?.isMaster;
 
   return (
@@ -113,7 +114,7 @@ function Fechamento() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.day} className={r.weekend ? "bg-muted/60" : ""}>
-                <td className="border px-2 py-1 capitalize">{String(r.day).padStart(2, "0")} {r.date.toLocaleDateString("pt-BR", { weekday: "short" })}</td>
+                <td className="border px-2 py-1 capitalize">{String(r.day).padStart(2, "0")} {r.date.toLocaleDateString(locale(), { weekday: "short" })}</td>
                 {COLS.map((c) => <td key={c} className="border px-2 py-1 tabular-nums">{r.cell[c] ? hm(r.cell[c]!) : ""}</td>)}
                 <td className="border px-2 py-1 tabular-nums">{r.mins ? fmtMin(r.mins) : ""}</td>
                 <td className="border px-2 py-1 w-24"></td>

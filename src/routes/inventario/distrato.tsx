@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -112,7 +113,7 @@ function Distrato() {
                     </p>
                     {a.distrato_em && (
                       <p className="text-xs text-muted-foreground">
-                        Em distrato desde {new Date(a.distrato_em).toLocaleDateString("pt-BR")}
+                        Em distrato desde {new Date(a.distrato_em).toLocaleDateString(locale())}
                       </p>
                     )}
                   </div>

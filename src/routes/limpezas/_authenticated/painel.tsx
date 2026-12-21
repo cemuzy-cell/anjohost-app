@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -134,8 +135,8 @@ function DayCalendar({ canEdit, toggle }: { canEdit: boolean; toggle: React.Reac
           return (
             <section key={iso} className={`panel p-4 ${iso === today ? "ring-2 ring-primary/40" : ""}`}>
               <div className="mb-3 flex items-baseline justify-between">
-                <h2 className="text-xl font-bold">{label(iso) || d.toLocaleDateString("pt-BR", { weekday: "long" })}</h2>
-                <span className="text-sm text-muted-foreground">{d.toLocaleDateString("pt-BR", { day: "2-digit", month: "long" })} · {list.length} limpezas</span>
+                <h2 className="text-xl font-bold">{label(iso) || d.toLocaleDateString(locale(), { weekday: "long" })}</h2>
+                <span className="text-sm text-muted-foreground">{d.toLocaleDateString(locale(), { day: "2-digit", month: "long" })} · {list.length} limpezas</span>
               </div>
               {list.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Nenhuma limpeza.</p>

@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/modules/limpezas/integrations/supabase/client";
 
@@ -56,7 +57,7 @@ export function fillContract(body: string, d: ContractData, today = new Date()) 
     endereco: d.address.trim() || blank,
     telefone: d.phone.trim() || blank,
     email: d.email.trim() || blank,
-    data: today.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }),
+    data: today.toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" }),
   };
   return body.replace(/\{\{\s*([a-z_]+)\s*\}\}/gi, (all, k: string) => map[k.toLowerCase()] ?? all);
 }

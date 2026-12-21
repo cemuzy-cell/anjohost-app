@@ -1,4 +1,5 @@
 // Agendamento de atendimento ao proprietário: horários publicados pelo master.
+import { locale } from "@/lib/i18n";
 export const SERVICES = {
   copacabana: { label: "Atendimento na loja de Copacabana", short: "Loja Copacabana", kind: "presencial" },
   carlos: { label: "Call com Carlos", short: "Call Carlos", kind: "call" },
@@ -41,7 +42,7 @@ export function parseTimes(input: string): string[] {
 }
 
 export const fmtDay = (iso: string) =>
-  new Date(iso).toLocaleDateString("pt-BR", { timeZone: TZ, weekday: "short", day: "2-digit", month: "2-digit" });
+  new Date(iso).toLocaleDateString(locale(), { timeZone: TZ, weekday: "short", day: "2-digit", month: "2-digit" });
 export const fmtTime = (iso: string) =>
-  new Date(iso).toLocaleTimeString("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
+  new Date(iso).toLocaleTimeString(locale(), { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
 export const dayKey = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: TZ });

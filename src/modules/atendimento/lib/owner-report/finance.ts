@@ -1,4 +1,5 @@
 // Copied verbatim from AnjoHost Investor Hub (src/lib/finance.ts) — keep in sync so values match the owner panel.
+import { locale, moeda } from "@/lib/i18n";
 export type Reservation = {
   id: string; property_id: string; guest_name: string | null; check_in: string; check_out: string;
   total_value: number; override_value: number | null; override_note: string | null; status: string | null; canal_id: string | null; channel?: string | null;
@@ -15,7 +16,7 @@ export const competenceLabel = { checkin: "mês do check-in", checkout: "mês do
 export const channelLabel = (r: Reservation) => r.channel || (r.canal_id ? "Sincronize novamente" : "Manual");
 export type Cost = { id: string; property_id: string; month: string; kind: string; category: string; amount: number; created_by?: string | null };
 
-export const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+export const brl = (n: number) => n.toLocaleString(locale(), { style: "currency", currency: moeda() });
 export const monthKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
 const toDate = (s: string) => { const [y = 0, m = 1, d = 1] = s.slice(0, 10).split("-").map(Number); return new Date(y, m - 1, d); };
 const DAY = 86400000;

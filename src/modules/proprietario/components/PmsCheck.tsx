@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -274,7 +275,7 @@ function PmsAutoSync() {
       {st.data && (
         <div className="mt-3 space-y-2 text-sm">
           <p className={st.data.last_ok ? "text-muted-foreground" : "text-destructive"}>
-            Última sincronização: {st.data.last_run_at ? new Date(st.data.last_run_at).toLocaleString("pt-BR") : "—"} · {st.data.last_ok ? "concluída" : `falhou${info?.error ? `: ${info.error}` : ""}`}
+            Última sincronização: {st.data.last_run_at ? new Date(st.data.last_run_at).toLocaleString(locale()) : "—"} · {st.data.last_ok ? "concluída" : `falhou${info?.error ? `: ${info.error}` : ""}`}
             {st.data.last_ok && info ? ` · ${info.inserted ?? 0} novas, ${info.updated ?? 0} atualizadas, ${info.canceled ?? 0} canceladas` : ""}
           </p>
           {!!info?.created?.length && <p>Apartamentos criados: <b>{info.created.join(", ")}</b> — designe o proprietário na aba Proprietários.</p>}

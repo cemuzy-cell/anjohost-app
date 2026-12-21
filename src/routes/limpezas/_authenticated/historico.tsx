@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -70,7 +71,7 @@ function History() {
           <tbody className="divide-y">
             {rows.map((r) => (
               <tr key={r.id}>
-                <td className="whitespace-nowrap p-4">{new Date(r.created_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" })}</td>
+                <td className="whitespace-nowrap p-4">{new Date(r.created_at).toLocaleString(locale(), { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" })}</td>
                 <td className="p-4 font-medium">{name(r.user_id)}</td>
                 <td className="p-4">{ACTION[r.action] ?? r.action}</td>
                 <td className="p-4">{TABLE[r.table_name] ?? r.table_name}</td>

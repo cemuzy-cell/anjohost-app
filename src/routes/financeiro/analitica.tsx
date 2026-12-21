@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -20,8 +21,8 @@ type Dados = Awaited<ReturnType<typeof carregarAnalitica>>;
 
 const CORES = ["#1F3A5F", "#D3A85B", "#2F8F5B", "#8C6BB1", "#C8553D", "#4A90A4", "#9AA5B1"];
 const br = (k: string) => k.split("-").reverse().join("/");
-const pct = (n: number) => `${n.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}%`;
-const num = (n: number, d = 1) => n.toLocaleString("pt-BR", { maximumFractionDigits: d });
+const pct = (n: number) => `${n.toLocaleString(locale(), { maximumFractionDigits: 0 })}%`;
+const num = (n: number, d = 1) => n.toLocaleString(locale(), { maximumFractionDigits: d });
 
 function AnaliticaPage() {
   const hoje = todayKey();

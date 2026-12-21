@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -185,7 +186,7 @@ function Painel() {
           <tbody>
             {list.map((c) => (
               <tr key={c.id} className="border-b last:border-0">
-                <td className="p-4">{new Date(c.sale_date + "T12:00").toLocaleDateString("pt-BR")}</td>
+                <td className="p-4">{new Date(c.sale_date + "T12:00").toLocaleDateString(locale())}</td>
                 <td>{c.commission_rules?.name ?? "—"}</td>
                 <td className="text-muted-foreground">{c.description}{c.quantity != null && <div className="text-xs">Qtd.: {c.quantity}{c.address && ` · ${c.address}`}</div>}{c.review_note && <div className="text-xs">Obs.: {c.review_note}</div>}</td>
                 <td>{brl(c.sale_value)}</td>

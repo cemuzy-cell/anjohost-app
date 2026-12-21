@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -88,7 +89,7 @@ export function ObservationsThread({
             <div className="text-sm leading-snug">
               <span className="font-semibold">{o.author_name}</span>{" "}
               <span className="text-muted-foreground">
-                · {new Date(o.created_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+                · {new Date(o.created_at).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" })}
                 {showContext && o.apartments?.name ? ` · ${o.apartments.name}` : ""}
               </span>
               <p className="mt-0.5 whitespace-pre-wrap text-foreground/90">{o.body}</p>

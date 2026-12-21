@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -79,7 +80,7 @@ function Reservations() {
                 const iso = isoDate(d);
                 return (
                   <th key={iso} className={`p-1 text-center font-semibold ${iso === today ? "text-primary" : "text-muted-foreground"}`}>
-                    <div className="text-[10px] uppercase">{d.toLocaleDateString("pt-BR", { weekday: "short" }).slice(0, 3)}</div>
+                    <div className="text-[10px] uppercase">{d.toLocaleDateString(locale(), { weekday: "short" }).slice(0, 3)}</div>
                     <div className="font-display text-base">{d.getDate()}</div>
                   </th>
                 );

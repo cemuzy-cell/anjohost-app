@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -91,8 +92,8 @@ function Painel() {
   return (
     <div className="mx-auto max-w-5xl">
       <p className="text-sm text-muted-foreground">Olá, {me?.profile?.full_name || me?.email}</p>
-      <h1 className="text-5xl font-semibold tabular-nums">{now.toLocaleTimeString("pt-BR")}</h1>
-      <p className="text-muted-foreground capitalize">{now.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
+      <h1 className="text-5xl font-semibold tabular-nums">{now.toLocaleTimeString(locale())}</h1>
+      <p className="text-muted-foreground capitalize">{now.toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long" })}</p>
 
       {needsFace ? (
         <div className="mt-8 rounded-xl border border-primary/40 bg-accent p-6">
@@ -142,7 +143,7 @@ function Painel() {
                   <span>{ENTRY_LABELS[e.entry_type] ?? e.entry_type}</span>
                   <span className="flex items-center gap-3">
                     <StatusBadge status={e.status} />
-                    <span className="tabular-nums font-medium">{new Date(e.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>
+                    <span className="tabular-nums font-medium">{new Date(e.created_at).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })}</span>
                   </span>
                 </li>
               ))}

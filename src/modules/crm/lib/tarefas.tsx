@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -11,7 +12,7 @@ import { Checkbox } from "@/modules/crm/components/ui/checkbox";
 export type Tarefa = Database["public"]["Tables"]["lead_tarefas"]["Row"];
 
 export const fmtDataHora = (iso: string) =>
-  new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+  new Date(iso).toLocaleString(locale(), { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
 
 export function useTarefas() {
   return useQuery({

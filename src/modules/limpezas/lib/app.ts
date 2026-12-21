@@ -1,3 +1,4 @@
+import { locale, moeda } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/modules/limpezas/integrations/supabase/client";
 import type { Database } from "@/modules/limpezas/integrations/supabase/types";
@@ -39,10 +40,10 @@ export { DEFAULT_CHECKLIST } from "./checklist";
 export type ChecklistItem = { label: string; done: boolean };
 
 export const brl = (n: number | string | null | undefined) =>
-  Number(n ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  Number(n ?? 0).toLocaleString(locale(), { style: "currency", currency: moeda() });
 
 export const fmtDate = (d: string) =>
-  new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
+  new Date(d + "T12:00:00").toLocaleDateString(locale(), { day: "2-digit", month: "short" });
 
 export const isoDate = (d: Date) => {
   const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000);

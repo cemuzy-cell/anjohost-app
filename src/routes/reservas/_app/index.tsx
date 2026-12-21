@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -181,7 +182,7 @@ function ReservasPage() {
             <span className="ml-2 text-muted-foreground">
               {sync.pending ? `${sync.pending} alteração(ões) na fila` : "tudo enviado"}
               {sync.errors ? ` · ${sync.errors} com erro` : ""}
-              {sync.last ? ` · último envio ${new Date(sync.last).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}` : ""}
+              {sync.last ? ` · último envio ${new Date(sync.last).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" })}` : ""}
             </span>
           </div>
           <div className="flex flex-wrap gap-2">

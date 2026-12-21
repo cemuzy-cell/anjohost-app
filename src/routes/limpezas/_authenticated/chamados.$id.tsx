@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -98,9 +99,9 @@ function TicketPage() {
             <p className="mt-1 whitespace-pre-wrap text-sm">{t.description || "Sem detalhes."}</p>
           </div>
           <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-            <span>Aberto em {new Date(t.created_at).toLocaleDateString("pt-BR")}</span>
+            <span>Aberto em {new Date(t.created_at).toLocaleDateString(locale())}</span>
             {t.due_date && <span>Prazo {fmtDate(t.due_date)}</span>}
-            {t.completed_at && <span>Concluído em {new Date(t.completed_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>}
+            {t.completed_at && <span>Concluído em {new Date(t.completed_at).toLocaleString(locale(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>}
           </div>
           {isSup && (
             <div className="grid gap-3 border-t pt-3 sm:grid-cols-2">
@@ -212,7 +213,7 @@ function MediaBlock({ ticketId, phase, label, media, canAdd, myId, isSup }: { ti
 
 function Thumb({ m, canDelete, onDelete }: { m: MediaRow; canDelete: boolean; onDelete: () => void }) {
   const { data: url } = useSignedUrl(m.path);
-  const when = new Date(m.created_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const when = new Date(m.created_at).toLocaleString(locale(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   return (
     <div className="group relative aspect-square overflow-hidden rounded-xl bg-muted">
       {url && (m.media_type === "video" ? (

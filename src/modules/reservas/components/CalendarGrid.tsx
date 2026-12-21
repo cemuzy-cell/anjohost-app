@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Lock } from "lucide-react";
 import type { Booking, Listing, Rate } from "../lib/db";
@@ -107,7 +108,7 @@ export function CalendarGrid({ listings, days, rates, bookings, onSelect, onBook
                   <span className="truncate">{l.short_name || l.name}</span>
                 </span>
                 <span className="text-[11px] text-muted-foreground">
-                  base R$ {Number(l.base_price).toLocaleString("pt-BR")} · mín {l.min_stay}n
+                  base R$ {Number(l.base_price).toLocaleString(locale())} · mín {l.min_stay}n
                 </span>
               </button>
 
@@ -141,7 +142,7 @@ export function CalendarGrid({ listings, days, rates, bookings, onSelect, onBook
                     ) : (
                       <>
                         <span className={"text-[12px] font-semibold " + (custom ? "text-[#1E3D3A]" : "text-muted-foreground")}>
-                          {Math.round(price).toLocaleString("pt-BR")}
+                          {Math.round(price).toLocaleString(locale())}
                         </span>
                         {minStay > 1 && <span className="text-[10px] text-muted-foreground">mín {minStay}</span>}
                       </>

@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -151,7 +152,7 @@ function SheetPanel({ isMaster }: { isMaster: boolean }) {
           <div><span className="text-muted-foreground">Planilha:</span> <strong>{cfg?.title ?? "nenhuma"}</strong></div>
           {cfg?.last_sync_at && (
             <div>
-              <span className="text-muted-foreground">Última leitura: {new Date(cfg.last_sync_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</span>
+              <span className="text-muted-foreground">Última leitura: {new Date(cfg.last_sync_at).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" })}</span>
               <div className={ok ? "text-success" : "text-primary"}>{cfg.last_status}</div>
             </div>
           )}
@@ -248,7 +249,7 @@ function Row({ a }: { a: { id: string; name: string; ical_url: string | null; ca
       <td className="px-5 py-2 text-xs">
         {a.last_sync_at ? (
           <>
-            <div className="text-muted-foreground">{new Date(a.last_sync_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</div>
+            <div className="text-muted-foreground">{new Date(a.last_sync_at).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" })}</div>
             <div className={ok ? "text-success" : "text-primary"}>{a.last_sync_status}</div>
           </>
         ) : "—"}

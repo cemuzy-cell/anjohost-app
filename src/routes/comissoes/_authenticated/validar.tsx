@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -91,7 +92,7 @@ function Validar() {
           <div key={c.id} className="grid items-center gap-3 rounded-2xl border bg-card p-4 md:grid-cols-12">
             <div className="md:col-span-3">
               <div className="font-medium">{c.operator_name}</div>
-              <div className="text-xs text-muted-foreground">{new Date(c.sale_date + "T12:00").toLocaleDateString("pt-BR")} · {c.commission_rules?.name}</div>
+              <div className="text-xs text-muted-foreground">{new Date(c.sale_date + "T12:00").toLocaleDateString(locale())} · {c.commission_rules?.name}</div>
             </div>
             <div className="text-sm text-muted-foreground md:col-span-3">{c.description}{c.quantity != null ? <div>Qtd.: {c.quantity}{c.address && ` · ${c.address}`}</div> : <div>Venda: {brl(c.sale_value)}</div>}</div>
             {c.status === "pendente" ? (

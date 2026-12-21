@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { useAccess } from "@/modules/proprietario/hooks/use-session";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -218,7 +219,7 @@ function Painel() {
                     </div>
                     {fb.guestPaid > 0 && (
                       <p className="mt-0.5 text-xs text-muted-foreground">
-                        Hóspede pagou {brl(fb.guestPaid)} · taxa do canal −{brl(fb.channelFee)}{fb.channelFee > 0 ? ` (${fb.channelFeePct.toLocaleString("pt-BR")}%)` : ""} · {fb.cleaningWaived ? "limpeza não cobrada (maior que a reserva)" : `limpeza ${brl(fb.cleaning)} paga pelo hóspede`}
+                        Hóspede pagou {brl(fb.guestPaid)} · taxa do canal −{brl(fb.channelFee)}{fb.channelFee > 0 ? ` (${fb.channelFeePct.toLocaleString(locale())}%)` : ""} · {fb.cleaningWaived ? "limpeza não cobrada (maior que a reserva)" : `limpeza ${brl(fb.cleaning)} paga pelo hóspede`}
                       </p>
                     )}
                   </button>
@@ -298,7 +299,7 @@ function ResDialog({ r, pct, retain, onClose }: { r: Reservation | null; pct: nu
   const ref = comp === "checkin" ? r.check_in : comp === "checkout" ? r.check_out : null;
   const fb = feeBreakdown(r, retain, pct);
   const ch = CHANNEL_INFO[fb.kind];
-  const pctTxt = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+  const pctTxt = (n: number) => n.toLocaleString(locale(), { maximumFractionDigits: 2 });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
@@ -453,7 +454,7 @@ function CleaningReports({ propertyId }: { propertyId: string }) {
           const list = (c.checklist ?? []) as unknown as Check[];
           return (
             <div key={c.id} className="border-t pt-4 first:border-t-0 first:pt-0">
-              <p className="text-sm font-medium">{new Date(c.finished_at).toLocaleString("pt-BR")}{c.cleaner_name ? ` · ${c.cleaner_name}` : ""}</p>
+              <p className="text-sm font-medium">{new Date(c.finished_at).toLocaleString(locale())}{c.cleaner_name ? ` · ${c.cleaner_name}` : ""}</p>
               {list.length > 0 && (
                 <ul className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
                   {list.map((i, k) => <li key={k} className={i.ok ? "" : "text-destructive"}>{i.ok ? "✓" : "✗"} {i.item}{i.note ? ` — ${i.note}` : ""}</li>)}
@@ -519,7 +520,7 @@ function Precificador({ propertyId, neighborhood, month, occ }: { propertyId: st
   );
 }
 
-const pctTxt = (n: number, d = 1) => `${(n * 100).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d })}%`;
+const pctTxt = (n: number, d = 1) => `${(n * 100).toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d })}%`;
 const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${brl(Math.abs(n))}`;
 
 function MonthlyProfit({ month, sum, res, costs, pct, retain, saleValue, rent, onPick }: {

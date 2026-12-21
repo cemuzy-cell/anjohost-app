@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { idiomaDoCliente, paraIdioma } from "./ia-idioma";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { AGENTE_PADRAO, instrucoesAvaliacao, instrucoesDoAgente, interpretar, montarContexto, pedidoDoUsuario, type AgenteCfg, type Conhecimento, type ImovelAgente, type Resultado } from "./agente";
 import type { Reserva } from "./hospedagem";
@@ -90,7 +91,7 @@ export const sugerirResposta = createServerFn({ method: "POST" })
       );
 
       const { chamarIa } = await import("./ia.server");
-      const bruto = await chamarIa(instrucoesDoAgente(cfg, empresa), pedidoDoUsuario(contexto, data.mensagem, data.rascunho));
+      const bruto = await chamarIa(paraIdioma(instrucoesDoAgente(cfg, empresa), await idiomaDoCliente(db)), pedidoDoUsuario(contexto, data.mensagem, data.rascunho));
       const r = interpretar(bruto);
       if (!r) return { ok: false, error: "A IA não conseguiu montar a resposta. Tente de novo." };
 
@@ -134,7 +135,7 @@ export const sugerirRespostaAvaliacao = createServerFn({ method: "POST" })
       const { chamarIa } = await import("./ia.server");
       const texto = (
         await chamarIa(
-          instrucoesAvaliacao(cfg, empresa),
+          paraIdioma(instrucoesAvaliacao(cfg, empresa), await idiomaDoCliente(db)),
           `Canal: ${av.canal}\nImóvel: ${nomeImovel || "—"}\nHóspede: ${av.hospede || "—"}\nNota: ${av.nota}/${av.escala}\nComentário: ${av.comentario?.trim() || "(sem comentário)"}`,
           500,
         )

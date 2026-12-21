@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Download, Building2, UserRound, ArrowUpRight, CalendarDays, RotateCcw } from "lucide-react";
@@ -19,7 +20,7 @@ import { DemoPrecificador } from "@/modules/proprietario/components/DemoPrecific
 const months = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 const initialMonth = new Date(2026, 10, 1);
 const shortDate = (s: string) => s.slice(0, 10).split("-").reverse().join("/");
-const pct = (n: number | null) => n === null ? "—" : `${(n * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
+const pct = (n: number | null) => n === null ? "—" : `${(n * 100).toLocaleString(locale(), { maximumFractionDigits: 2 })}%`;
 
 export function DemoPanel({ guestName }: { guestName?: string }) {
   const [pid, setPid] = useState("demo-copa");

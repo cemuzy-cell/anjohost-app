@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { cancelOwnerBlock, retryOwnerBlock } from "@/modules/proprietario/lib/blocks.functions";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -332,7 +333,7 @@ function UsersList() {
   const { data: access } = useAccess();
   const [q, setQ] = useState("");
   const users = useQuery({ queryKey: ["all-users"], queryFn: () => list() });
-  const dt = (s: string | null) => (s ? new Date(s).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "nunca entrou");
+  const dt = (s: string | null) => (s ? new Date(s).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" }) : "nunca entrou");
   const rows = (users.data ?? []).filter((u) => `${u.full_name} ${u.email}`.toLowerCase().includes(q.toLowerCase()));
   async function remove(u: { id: string; email: string; full_name: string }) {
     if (!confirm(`Excluir o acesso de ${u.full_name || u.email}? A pessoa não conseguirá mais entrar e os apartamentos dela ficam sem proprietário.`)) return;

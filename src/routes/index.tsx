@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/")({
 const GROUPS: ModuleInfo["group"][] = ["Operação", "Comercial", "Gestão", "Financeiro"];
 
 function greeting() {
-  const h = Number(new Intl.DateTimeFormat("pt-BR", { hour: "numeric", hour12: false, timeZone: "America/Sao_Paulo" }).format(new Date()));
+  const h = Number(new Intl.DateTimeFormat(locale(), { hour: "numeric", hour12: false, timeZone: "America/Sao_Paulo" }).format(new Date()));
   if (h >= 5 && h < 12) return "Bom dia";
   if (h >= 12 && h < 18) return "Boa tarde";
   return "Boa noite";
@@ -30,7 +31,7 @@ function Hub() {
   const acesso = useAcesso();
   const liberados = acesso ? MODULES.filter((m) => acesso.blocos.includes(m.bloco)) : [];
   const first = user?.name.split(" ")[0] ?? "";
-  const today = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Sao_Paulo" }).format(new Date());
+  const today = new Intl.DateTimeFormat(locale(), { weekday: "long", day: "numeric", month: "long", timeZone: "America/Sao_Paulo" }).format(new Date());
 
   return (
     <div className="min-h-screen bg-[#F7F3EC]">

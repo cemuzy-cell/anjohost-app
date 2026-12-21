@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/comissoes/_authenticated/campanhas")({
 });
 
 const empty = { name: "", description: "", goal: "", target: "", bonus_value: "", start_date: new Date().toISOString().slice(0, 10), end_date: "" };
-const fmt = (d: string | null) => (d ? new Date(d + "T12:00").toLocaleDateString("pt-BR") : "sem data final");
+const fmt = (d: string | null) => (d ? new Date(d + "T12:00").toLocaleDateString(locale()) : "sem data final");
 
 function Campanhas() {
   const { data: me } = useMe();
@@ -123,7 +124,7 @@ function Progress({ c, canEdit, onDone }: { c: Camp; canEdit: boolean; onDone: (
       </div>
       {pct !== null && <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary" style={{ width: `${pct}%` }} /></div>}
       {c.update_note && <p className="text-sm">{c.update_note}</p>}
-      <p className="text-xs text-muted-foreground">Atualizado em {new Date(c.updated_at).toLocaleString("pt-BR")}</p>
+      <p className="text-xs text-muted-foreground">Atualizado em {new Date(c.updated_at).toLocaleString(locale())}</p>
       {canEdit && (
         <form className="flex flex-wrap gap-2 pt-1" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
           <Input className="w-24" type="number" step="0.01" value={cur} onChange={(e) => setCur(e.target.value)} />

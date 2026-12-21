@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { useState } from "react";
 import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/modules/proprietario/components/ui/button";
@@ -52,7 +53,7 @@ export function DemoPrecificador({ property, month, occupied }: { property: Demo
       </ResponsiveContainer>
     </div>
     <div className="mt-3 flex flex-wrap items-center gap-2 text-sm"><span className="text-muted-foreground">Consultar dia:</span>{rows.map(r => <Button key={r.day} variant={selected === r.day ? "default" : "ghost"} size="icon" className="h-7 w-7 text-xs" aria-label={`Ocupação do dia ${r.day}`} onClick={() => setSelected(r.day)}>{r.day}</Button>)}</div>
-    <p aria-live="polite" className="mt-3 min-h-10 text-sm text-muted-foreground">{current ? `Dia ${current.day}: região ${percent(current.region)} · Rio ${percent(current.city)} · seu imóvel ${current.mine ? "ocupado" : "livre"}.` : `Seu imóvel está ${Math.abs(mine - region).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} pontos percentuais ${mine >= region ? "acima" : "abaixo"} da região neste mês.`}</p>
+    <p aria-live="polite" className="mt-3 min-h-10 text-sm text-muted-foreground">{current ? `Dia ${current.day}: região ${percent(current.region)} · Rio ${percent(current.city)} · seu imóvel ${current.mine ? "ocupado" : "livre"}.` : `Seu imóvel está ${Math.abs(mine - region).toLocaleString(locale(), { maximumFractionDigits: 1 })} pontos percentuais ${mine >= region ? "acima" : "abaixo"} da região neste mês.`}</p>
   </section>;
 }
 

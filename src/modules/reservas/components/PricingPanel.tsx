@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -143,7 +144,7 @@ export function PricingPanel({ selection, listings, rates, onClose, onSaved, onN
             )}
             {mode === "base" && (
               <p className="text-sm text-muted-foreground">
-                Volta ao preço base do imóvel (R$ {Number(listing.base_price).toLocaleString("pt-BR")}).
+                Volta ao preço base do imóvel (R$ {Number(listing.base_price).toLocaleString(locale())}).
               </p>
             )}
           </div>

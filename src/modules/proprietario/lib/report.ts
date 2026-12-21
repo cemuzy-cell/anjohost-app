@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { brl, monthKey, monthSummary, channelLabel, type Cost, type Reservation } from "@/modules/proprietario/lib/finance";
 import { CHANNEL_INFO, CLEANING_EXPLAIN, CLEANING_WAIVED_EXPLAIN, feeBreakdown } from "@/modules/proprietario/lib/fee-breakdown";
 
@@ -103,7 +104,7 @@ export async function downloadMonthlyReport(opts: {
 
   y += 3; ensure(8); doc.setFontSize(8); doc.setTextColor(120);
   doc.text("Airbnb e diretas contam no mês do check-in; Booking, Expedia e Decolar no mês do check-out.", L, y);
-  doc.text(`Gerado em ${new Date().toLocaleDateString("pt-BR")}`, L, y + 4);
+  doc.text(`Gerado em ${new Date().toLocaleDateString(locale())}`, L, y + 4);
 
   doc.save(`Anjohost_${propertyName.replace(/[^\w]+/g, "_")}_${mk.slice(0, 7)}.pdf`);
 }

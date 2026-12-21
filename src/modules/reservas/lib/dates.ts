@@ -1,4 +1,5 @@
 // Datas como texto "AAAA-MM-DD", sem fuso: o calendario e por noite, nao por horario.
+import { locale, moeda } from "@/lib/i18n";
 const DAY = 86_400_000;
 
 export function toKey(d: Date): string {
@@ -58,4 +59,4 @@ export function isFirstOfMonth(k: string): boolean {
 export const brl = (v: number | null | undefined, digits = 0) =>
   v == null
     ? "—"
-    : Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: digits });
+    : Number(v).toLocaleString(locale(), { style: "currency", currency: moeda(), maximumFractionDigits: digits });

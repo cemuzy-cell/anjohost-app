@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -31,7 +32,7 @@ type Status = { numero: boolean; token: boolean; segredo: boolean; verificacao: 
 
 const ETAPA: Record<WaConversa["etapa"], string> = { novo: "Novo", qualificado: "Qualificado", proposta: "Proposta", cliente: "Cliente", perdido: "Perdido" };
 const PLANO: Record<string, string> = { essencial: "Essencial", operacao: "Operação", sob_medida: "Sob medida" };
-const hora = (iso: string) => new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+const hora = (iso: string) => new Date(iso).toLocaleString(locale(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
 function VendasPage() {
   const [cfg, setCfg] = useState<WaConfig | null>(null);

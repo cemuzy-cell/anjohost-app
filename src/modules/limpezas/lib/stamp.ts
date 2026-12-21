@@ -1,4 +1,5 @@
 // Burns date/time (and an optional label) into the bottom of a photo before upload.
+import { locale } from "@/lib/i18n";
 export async function stampImage(file: File, label: string): Promise<File> {
   if (!file.type.startsWith("image/")) return file;
   try {
@@ -13,7 +14,7 @@ export async function stampImage(file: File, label: string): Promise<File> {
     const ctx = canvas.getContext("2d");
     if (!ctx) return file;
     ctx.drawImage(bmp, 0, 0, w, h);
-    const when = new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    const when = new Date().toLocaleString(locale(), { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
     const text = `${when}  ·  ${label}`;
     const fs = Math.max(16, Math.round(w / 32));
     ctx.font = `bold ${fs}px sans-serif`;

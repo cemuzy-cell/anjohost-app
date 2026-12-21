@@ -1,3 +1,4 @@
+import { locale } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -86,7 +87,7 @@ function Usuarios() {
                   {u.nome || u.email}
                   {u.master && <span className="inline-flex items-center gap-1 rounded-full bg-brand px-2 py-0.5 text-xs text-brand-foreground"><Shield className="h-3 w-3" /> Master</span>}
                 </p>
-                <p className="text-xs text-muted-foreground">{u.email} · último acesso: {u.ultimo ? new Date(u.ultimo).toLocaleString("pt-BR") : "nunca"}</p>
+                <p className="text-xs text-muted-foreground">{u.email} · último acesso: {u.ultimo ? new Date(u.ultimo).toLocaleString(locale()) : "nunca"}</p>
               </div>
               <button
                 title="Trocar senha"
