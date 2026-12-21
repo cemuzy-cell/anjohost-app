@@ -130,11 +130,8 @@ function RootComponent() {
     void carregarAcesso().then((a) => {
       if (a.cliente_id) return;
       const lang = typeof navigator !== "undefined" ? navigator.language?.toLowerCase() ?? "" : "";
-      configurarLocal(
-        lang.startsWith("es") ? { idioma: "es", pais: "OUTRO", moeda: "USD" }
-        : lang.startsWith("en") ? { idioma: "en", pais: "OUTRO", moeda: "USD" }
-        : null,
-      );
+      // Sem cliente (tela de login etc.): português, exceto navegador em espanhol.
+      configurarLocal(lang.startsWith("es") ? { idioma: "es", pais: "OUTRO", moeda: "USD" } : null);
     });
   }, []);
 
