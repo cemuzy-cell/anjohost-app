@@ -27,7 +27,7 @@ export const convidarPessoa = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const admin = supabaseAdmin as any;
-    const appUrl = (process.env["APP_URL"] || "https://anjohost-app.cemuzy.workers.dev").replace(/\/$/, "");
+    const appUrl = (process.env["APP_URL"] || "https://app.anjohost.com.br").replace(/\/$/, "");
 
     let userId: string | null = null;
     let convidado = false;

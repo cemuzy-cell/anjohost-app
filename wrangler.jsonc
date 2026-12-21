@@ -5,8 +5,9 @@
   "vars": {
     "SUPABASE_URL": "https://psneiavobxqmgbettszj.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_NuJ8pR21ghepEBbKA-rDYg_RwAzn5pm",
-    "APP_URL": "https://anjohost-app.cemuzy.workers.dev",
+    "APP_URL": "https://app.anjohost.com.br",
     "CHANNEX_BASE_URL": "https://app.channex.io/api/v1"
   },
-  "keep_vars": true
+  "keep_vars": true,
+  "routes": [{ "pattern": "app.anjohost.com.br", "custom_domain": true }]
 }
