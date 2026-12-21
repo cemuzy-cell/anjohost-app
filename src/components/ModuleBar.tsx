@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Building2, Check, ChevronDown, Languages, LayoutGrid, LogOut, ShieldCheck, Users, MessageCircle } from "lucide-react";
+import { Building2, Check, ChevronDown, Languages, LayoutGrid, LogOut, ShieldCheck, Users, MessageCircle, Inbox } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -131,6 +131,11 @@ export function ModuleBar({ current }: { current: string }) {
               {acesso?.master && (
                 <DropdownMenuItem asChild>
                   <a href="/clientes" className="gap-2"><ShieldCheck className="h-4 w-4" /> Painel de clientes</a>
+                </DropdownMenuItem>
+              )}
+              {acesso?.master && (
+                <DropdownMenuItem asChild>
+                  <a href="/clientes?aba=leads" className="gap-2"><Inbox className="h-4 w-4" /> Contatos do site</a>
                 </DropdownMenuItem>
               )}
               {acesso?.master && (

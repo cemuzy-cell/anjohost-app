@@ -53,6 +53,9 @@ function Hub() {
               {acesso.master && (
                 <a href="/clientes" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#D3A85B] px-4 text-sm font-semibold text-[#152E2B] hover:bg-[#ddb46a]">Painel de clientes</a>
               )}
+              {acesso.master && (
+                <a href="/clientes?aba=leads" className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#D3A85B]/60 px-4 text-sm font-semibold text-[#F4EFE7] hover:bg-white/10">Contatos do site</a>
+              )}
               {acesso.papel === "admin" && (
                 <a href="/acessos" className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/20 px-4 text-sm font-medium text-[#F4EFE7] hover:bg-white/10">Acessos da equipe</a>
               )}

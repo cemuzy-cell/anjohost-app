@@ -98,7 +98,7 @@ function ClientesPage() {
       subtitulo={clientes ? `${ativos} cliente(s) ativo(s) · cada cliente vê só os próprios dados` : "Carregando…"}
       acoes={<Button onClick={() => setForm({ ...NOVO })} className="gap-2"><Plus className="h-4 w-4" /> Novo cliente</Button>}
     >
-      <Tabs defaultValue="clientes">
+      <Tabs defaultValue={typeof window !== "undefined" && new URLSearchParams(window.location.search).get("aba") === "leads" ? "leads" : "clientes"}>
       <TabsList className="mb-5">
         <TabsTrigger value="clientes">Clientes</TabsTrigger>
         <TabsTrigger value="cobranca">Cobrança</TabsTrigger>
