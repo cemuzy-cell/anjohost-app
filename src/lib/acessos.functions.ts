@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const PAPEIS_ADMIN = ["master", "admin", "gestor", "supervisor", "rh", "finance", "operador", "operator", "atendente"] as const;
+const PAPEIS_ADMIN = ["admin", "gestor", "supervisor", "rh", "finance", "operador", "operator", "atendente"] as const;
 const PAPEIS_EQUIPE = ["equipe", "operador", "operator", "funcionario"] as const;
 
 /** Convida (ou inclui, se ja tiver conta) uma pessoa na equipe de um cliente. */
