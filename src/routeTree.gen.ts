@@ -24,6 +24,7 @@ import { Route as ProprietarioRouteRouteImport } from './routes/proprietario/rou
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as ReservasRouteRouteImport } from './routes/reservas/route'
 import { Route as RhRouteRouteImport } from './routes/rh/route'
+import { Route as VendasRouteImport } from './routes/vendas'
 import { Route as AtendimentoIndexRouteImport } from './routes/atendimento/index'
 import { Route as AtendimentoAuthenticatedRouteRouteImport } from './routes/atendimento/_authenticated/route'
 import { Route as AtendimentoAuthRouteImport } from './routes/atendimento/auth'
@@ -60,6 +61,7 @@ import { Route as ReservasAuthRouteImport } from './routes/reservas/auth'
 import { Route as RhIndexRouteImport } from './routes/rh/index'
 import { Route as RhAuthenticatedRouteRouteImport } from './routes/rh/_authenticated/route'
 import { Route as RhAuthRouteImport } from './routes/rh/auth'
+import { Route as ApiWhatsappWebhookRouteImport } from './routes/api/whatsapp/webhook'
 import { Route as AtendimentoAuthenticatedEquipeRouteImport } from './routes/atendimento/_authenticated/equipe'
 import { Route as AtendimentoAuthenticatedSupervisaoRouteImport } from './routes/atendimento/_authenticated/supervisao'
 import { Route as AtendimentoAuthenticatedTreinarIaRouteImport } from './routes/atendimento/_authenticated/treinar-ia'
@@ -228,6 +230,11 @@ const ReservasRouteRoute = ReservasRouteRouteImport.update({
 const RhRouteRoute = RhRouteRouteImport.update({
   id: '/rh',
   path: '/rh',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VendasRoute = VendasRouteImport.update({
+  id: '/vendas',
+  path: '/vendas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AtendimentoIndexRoute = AtendimentoIndexRouteImport.update({
@@ -407,6 +414,11 @@ const RhAuthRoute = RhAuthRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => RhRouteRoute,
+} as any)
+const ApiWhatsappWebhookRoute = ApiWhatsappWebhookRouteImport.update({
+  id: '/api/whatsapp/webhook',
+  path: '/api/whatsapp/webhook',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AtendimentoAuthenticatedEquipeRoute =
   AtendimentoAuthenticatedEquipeRouteImport.update({
@@ -963,6 +975,7 @@ export interface FileRoutesByFullPath {
   '/clientes': typeof ClientesRoute
   '/login': typeof LoginRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/vendas': typeof VendasRoute
   '/atendimento/auth': typeof AtendimentoAuthRoute
   '/atendimento/reset-password': typeof AtendimentoResetPasswordRoute
   '/comissoes/auth': typeof ComissoesAuthRoute
@@ -991,6 +1004,7 @@ export interface FileRoutesByFullPath {
   '/operacao/': typeof OperacaoIndexRoute
   '/proprietario/': typeof ProprietarioIndexRoute
   '/rh/': typeof RhIndexRoute
+  '/api/whatsapp/webhook': typeof ApiWhatsappWebhookRoute
   '/atendimento/equipe': typeof AtendimentoAuthenticatedEquipeRoute
   '/atendimento/supervisao': typeof AtendimentoAuthenticatedSupervisaoRoute
   '/atendimento/treinar-ia': typeof AtendimentoAuthenticatedTreinarIaRoute
@@ -1093,6 +1107,7 @@ export interface FileRoutesByTo {
   '/clientes': typeof ClientesRoute
   '/login': typeof LoginRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/vendas': typeof VendasRoute
   '/atendimento': typeof AtendimentoIndexRoute
   '/comissoes': typeof ComissoesIndexRoute
   '/crm': typeof CrmIndexRoute
@@ -1121,6 +1136,7 @@ export interface FileRoutesByTo {
   '/rh/auth': typeof RhAuthRoute
   '/financeiro': typeof FinanceiroIndexRoute
   '/inventario': typeof InventarioIndexRoute
+  '/api/whatsapp/webhook': typeof ApiWhatsappWebhookRoute
   '/atendimento/equipe': typeof AtendimentoAuthenticatedEquipeRoute
   '/atendimento/supervisao': typeof AtendimentoAuthenticatedSupervisaoRoute
   '/atendimento/treinar-ia': typeof AtendimentoAuthenticatedTreinarIaRoute
@@ -1231,6 +1247,7 @@ export interface FileRoutesById {
   '/clientes': typeof ClientesRoute
   '/login': typeof LoginRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/vendas': typeof VendasRoute
   '/atendimento/_authenticated': typeof AtendimentoAuthenticatedRouteRouteWithChildren
   '/comissoes/_authenticated': typeof ComissoesAuthenticatedRouteRouteWithChildren
   '/crm/_authenticated': typeof CrmAuthenticatedRouteRouteWithChildren
@@ -1267,6 +1284,7 @@ export interface FileRoutesById {
   '/operacao/': typeof OperacaoIndexRoute
   '/proprietario/': typeof ProprietarioIndexRoute
   '/rh/': typeof RhIndexRoute
+  '/api/whatsapp/webhook': typeof ApiWhatsappWebhookRoute
   '/atendimento/_authenticated/equipe': typeof AtendimentoAuthenticatedEquipeRoute
   '/atendimento/_authenticated/supervisao': typeof AtendimentoAuthenticatedSupervisaoRoute
   '/atendimento/_authenticated/treinar-ia': typeof AtendimentoAuthenticatedTreinarIaRoute
@@ -1380,6 +1398,7 @@ export interface FileRouteTypes {
     | '/clientes'
     | '/login'
     | '/redefinir-senha'
+    | '/vendas'
     | '/atendimento/auth'
     | '/atendimento/reset-password'
     | '/comissoes/auth'
@@ -1408,6 +1427,7 @@ export interface FileRouteTypes {
     | '/operacao/'
     | '/proprietario/'
     | '/rh/'
+    | '/api/whatsapp/webhook'
     | '/atendimento/equipe'
     | '/atendimento/supervisao'
     | '/atendimento/treinar-ia'
@@ -1510,6 +1530,7 @@ export interface FileRouteTypes {
     | '/clientes'
     | '/login'
     | '/redefinir-senha'
+    | '/vendas'
     | '/atendimento'
     | '/comissoes'
     | '/crm'
@@ -1538,6 +1559,7 @@ export interface FileRouteTypes {
     | '/rh/auth'
     | '/financeiro'
     | '/inventario'
+    | '/api/whatsapp/webhook'
     | '/atendimento/equipe'
     | '/atendimento/supervisao'
     | '/atendimento/treinar-ia'
@@ -1647,6 +1669,7 @@ export interface FileRouteTypes {
     | '/clientes'
     | '/login'
     | '/redefinir-senha'
+    | '/vendas'
     | '/atendimento/_authenticated'
     | '/comissoes/_authenticated'
     | '/crm/_authenticated'
@@ -1683,6 +1706,7 @@ export interface FileRouteTypes {
     | '/operacao/'
     | '/proprietario/'
     | '/rh/'
+    | '/api/whatsapp/webhook'
     | '/atendimento/_authenticated/equipe'
     | '/atendimento/_authenticated/supervisao'
     | '/atendimento/_authenticated/treinar-ia'
@@ -1795,7 +1819,9 @@ export interface RootRouteChildren {
   ClientesRoute: typeof ClientesRoute
   LoginRoute: typeof LoginRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
+  VendasRoute: typeof VendasRoute
   HTokenRoute: typeof HTokenRoute
+  ApiWhatsappWebhookRoute: typeof ApiWhatsappWebhookRoute
   ApiCrmPublicLeadsCalculadoraRoute: typeof ApiCrmPublicLeadsCalculadoraRoute
   ApiProprietarioPublicCleaningReportRoute: typeof ApiProprietarioPublicCleaningReportRoute
   ApiReservasChannexWebhookRoute: typeof ApiReservasChannexWebhookRoute
@@ -1916,6 +1942,13 @@ declare module '@tanstack/react-router' {
       path: '/rh'
       fullPath: '/rh'
       preLoaderRoute: typeof RhRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vendas': {
+      id: '/vendas'
+      path: '/vendas'
+      fullPath: '/vendas'
+      preLoaderRoute: typeof VendasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/atendimento/': {
@@ -2169,6 +2202,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/rh/auth'
       preLoaderRoute: typeof RhAuthRouteImport
       parentRoute: typeof RhRouteRoute
+    }
+    '/api/whatsapp/webhook': {
+      id: '/api/whatsapp/webhook'
+      path: '/api/whatsapp/webhook'
+      fullPath: '/api/whatsapp/webhook'
+      preLoaderRoute: typeof ApiWhatsappWebhookRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/atendimento/_authenticated/equipe': {
       id: '/atendimento/_authenticated/equipe'
@@ -3307,7 +3347,9 @@ const rootRouteChildren: RootRouteChildren = {
   ClientesRoute: ClientesRoute,
   LoginRoute: LoginRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
+  VendasRoute: VendasRoute,
   HTokenRoute: HTokenRoute,
+  ApiWhatsappWebhookRoute: ApiWhatsappWebhookRoute,
   ApiCrmPublicLeadsCalculadoraRoute: ApiCrmPublicLeadsCalculadoraRoute,
   ApiProprietarioPublicCleaningReportRoute:
     ApiProprietarioPublicCleaningReportRoute,

@@ -1,0 +1,192 @@
+// Agente de WhatsApp para interessados na Anjo Host: logica pura (sem rede, sem banco), testavel.
+
+export type WaConfig = {
+  ativo: boolean;
+  nome_agente: string;
+  instrucoes: string | null;
+  link_essencial: string | null;
+  link_operacao: string | null;
+  pausa_horas: number;
+};
+
+export type WaConversa = {
+  id: string;
+  telefone: string;
+  nome: string | null;
+  estado: "agente" | "humano" | "encerrada";
+  etapa: "novo" | "qualificado" | "proposta" | "cliente" | "perdido";
+  imoveis: number | null;
+  cidade: string | null;
+  canais: string | null;
+  sistema_atual: string | null;
+  plano_sugerido: string | null;
+  resumo: string | null;
+  precisa_humano: boolean;
+  motivo_humano: string | null;
+  humano_em: string | null;
+  ultima_msg_em: string;
+  created_at: string;
+};
+
+export type WaMensagem = { autor: "cliente" | "agente" | "humano"; texto: string | null; tipo: string; created_at: string };
+
+/** Mensagem que chegou do interessado. */
+export type Entrada = { waMsgId: string; telefone: string; nome: string | null; tipo: string; texto: string | null };
+/** Mensagem que a equipe mandou pelo app WhatsApp Business (eco da coexistencia). */
+export type Eco = { waMsgId: string; telefone: string; texto: string | null };
+
+type Obj = Record<string, unknown>;
+const obj = (v: unknown): Obj => (v && typeof v === "object" ? (v as Obj) : {});
+const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+const so = (v: unknown) => String(v ?? "").replace(/\D/g, "");
+
+/** Le o corpo do webhook da Meta: mensagens recebidas e ecos do app (respostas da equipe pelo celular). */
+export function lerWebhook(corpo: unknown): { entradas: Entrada[]; ecos: Eco[] } {
+  const entradas: Entrada[] = [];
+  const ecos: Eco[] = [];
+  for (const e of arr(obj(corpo)["entry"])) {
+    for (const ch of arr(obj(e)["changes"])) {
+      const c = obj(ch);
+      const v = obj(c["value"]);
+      if (c["field"] === "messages") {
+        const nomes = new Map(arr(v["contacts"]).map((x) => [so(obj(x)["wa_id"]), String(obj(obj(x)["profile"])["name"] ?? "") || null]));
+        for (const m0 of arr(v["messages"])) {
+          const m = obj(m0);
+          const tipo = String(m["type"] ?? "text");
+          let texto: string | null = null;
+          if (tipo === "text") texto = String(obj(m["text"])["body"] ?? "");
+          else if (tipo === "button") texto = String(obj(m["button"])["text"] ?? "");
+          else if (tipo === "interactive") {
+            const i = obj(m["interactive"]);
+            texto = String(obj(i["button_reply"])["title"] ?? obj(i["list_reply"])["title"] ?? "") || null;
+          } else if (tipo === "image" || tipo === "video" || tipo === "document") texto = String(obj(m[tipo])["caption"] ?? "") || null;
+          const tel = so(m["from"]);
+          if (!tel || !m["id"]) continue;
+          entradas.push({ waMsgId: String(m["id"]), telefone: tel, nome: nomes.get(tel) ?? null, tipo, texto: texto?.trim() || null });
+        }
+      }
+      if (c["field"] === "smb_message_echoes") {
+        for (const m0 of arr(v["message_echoes"])) {
+          const m = obj(m0);
+          const tel = so(m["to"]);
+          if (!tel || !m["id"]) continue;
+          ecos.push({ waMsgId: String(m["id"]), telefone: tel, texto: String(obj(m["text"])["body"] ?? "") || null });
+        }
+      }
+    }
+  }
+  return { entradas, ecos };
+}
+
+/** O agente responde? Nao se estiver desligado, encerrado, ou se alguem da equipe respondeu ha pouco. */
+export function agenteDeveResponder(cfg: Pick<WaConfig, "ativo" | "pausa_horas">, c: Pick<WaConversa, "estado" | "humano_em">, agora: Date): boolean {
+  if (!cfg.ativo) return false;
+  if (c.estado !== "agente") return false;
+  if (c.humano_em && agora.getTime() - Date.parse(c.humano_em) < cfg.pausa_horas * 3_600_000) return false;
+  return true;
+}
+
+export function instrucoesWhatsapp(cfg: WaConfig): string {
+  const link = (l: string | null) => (l?.trim() ? l.trim() : "(link ainda não cadastrado: diga que a equipe envia em seguida)");
+  return [
+    `Você é ${cfg.nome_agente}, atendente da Anjo Host no WhatsApp. Conversa com pessoas interessadas na Anjo Host.`,
+    "",
+    "SOBRE A ANJO HOST",
+    "- Consultoria de aluguel por temporada com acompanhamento direto de um mentor (não é curso, não tem aulas): a equipe põe a mão na prática junto com o anfitrião, pelo WhatsApp.",
+    "- Slogan: Rentabilize mais. Preocupe-se menos. Nunca sozinho.",
+    "- Atende todo o Brasil, de forma remota.",
+    "- Equipe com experiência real operando mais de 200 imóveis e mais de 70 mil reservas.",
+    "- Tudo incluso no plano, sem aumentar o preço: app próprio com channel manager (Airbnb, Booking, Expedia e Decolar no mesmo calendário), financeiro, gestão de receita e preços, limpezas, equipe (RH), CRM e agentes de IA.",
+    "- Não cobra porcentagem sobre as reservas.",
+    "- Ajuda em situações difíceis: dano no imóvel, hóspede que não sai, avaliação injusta, disputa com plataforma e pedidos de reembolso (AirCover).",
+    "",
+    "PLANOS (anuidade + manutenção mensal, vendidos no Hotmart, 7 dias de garantia)",
+    `- Essencial, de 1 a 4 imóveis: R$ 648,40 por ano (ou 12x de R$ 54,04) + R$ 100 por mês de manutenção. Inclui 10 ocorrências por ano e 1 aplicativo customizado. Link: ${link(cfg.link_essencial)}`,
+    `- Operação, de 5 a 40 imóveis: R$ 1.621 por ano (ou 12x de R$ 135,09) + R$ 200 por mês de manutenção. Inclui 20 ocorrências por ano e 2 aplicativos customizados. Link: ${link(cfg.link_operacao)}`,
+    "- Acima de 40 imóveis: proposta sob medida, feita por uma pessoa da equipe.",
+    "",
+    "COMO CONVERSAR",
+    "- Português do Brasil, tom humano, próximo e seguro. Mensagens curtas (até 3 frases), como no WhatsApp. No máximo 1 emoji, quando fizer sentido.",
+    "- Descubra, uma pergunta por vez: quantos imóveis tem, em que cidade, em quais plataformas anuncia e se já usa algum sistema.",
+    "- Recomende o plano pelo número de imóveis e explique o valor em poucas palavras. Mande o link só quando a pessoa demonstrar interesse.",
+    "- Não invente nada fora do que está aqui: nada de descontos, prazos, resultados garantidos, números de faturamento, nomes de pessoas ou de fornecedores. Não cite concorrentes nem fornecedores pelo nome.",
+    "- Se perguntarem algo que você não sabe, diga que vai confirmar com a equipe e passe para um humano.",
+    "- Você é um assistente virtual da equipe; se perguntarem se é robô, diga a verdade com naturalidade.",
+    "- Nunca peça CPF, cartão ou senha. Pagamento é só pelo link do Hotmart.",
+    "",
+    "PASSE PARA UM HUMANO (passar_para_humano = true) quando: a pessoa pedir para falar com alguém; tiver mais de 40 imóveis; reclamar; falar de problema urgente com hóspede ou imóvel; pedir desconto ou condição especial; perguntar algo que não está aqui; ou mandar áudio, foto ou documento sem texto. Nesses casos, avise com gentileza que alguém da equipe vai responder em breve.",
+    cfg.instrucoes?.trim() ? `\nORIENTAÇÕES DA EQUIPE\n${cfg.instrucoes.trim()}` : "",
+    "",
+    "Responda SOMENTE com JSON válido, sem texto fora dele:",
+    '{"resposta":"texto para enviar","nome":"nome da pessoa ou vazio","imoveis":0,"cidade":"","canais":"","sistema_atual":"","plano_sugerido":"essencial|operacao|sob_medida|","etapa":"novo|qualificado|proposta","resumo":"1 frase sobre o lead","passar_para_humano":false,"motivo":""}',
+    "Use 0 ou vazio para o que ainda não souber.",
+  ].join("\n");
+}
+
+export function historicoParaIa(msgs: WaMensagem[], nomeAgente: string): string {
+  return msgs
+    .slice(-20)
+    .map((m) => {
+      const quem = m.autor === "cliente" ? "Interessado" : m.autor === "agente" ? nomeAgente : "Equipe";
+      const t = m.texto?.trim() || (m.tipo === "audio" ? "[áudio]" : m.tipo === "image" ? "[foto]" : `[${m.tipo}]`);
+      return `${quem}: ${t}`;
+    })
+    .join("\n");
+}
+
+export type Decisao = {
+  resposta: string;
+  nome: string | null;
+  imoveis: number | null;
+  cidade: string | null;
+  canais: string | null;
+  sistema_atual: string | null;
+  plano_sugerido: string | null;
+  etapa: "novo" | "qualificado" | "proposta";
+  resumo: string | null;
+  passarParaHumano: boolean;
+  motivo: string | null;
+};
+
+const txt = (v: unknown, max = 200) => {
+  const s = String(v ?? "").trim().slice(0, max);
+  return s ? s : null;
+};
+
+export function interpretarDecisao(bruto: string): Decisao | null {
+  const m = bruto.match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  try {
+    const j = JSON.parse(m[0]) as Obj;
+    const resposta = String(j["resposta"] ?? "").trim().slice(0, 1500);
+    if (!resposta) return null;
+    const n = Math.round(Number(j["imoveis"]));
+    const plano = String(j["plano_sugerido"] ?? "");
+    const etapa = String(j["etapa"] ?? "novo");
+    return {
+      resposta,
+      nome: txt(j["nome"], 80),
+      imoveis: Number.isFinite(n) && n > 0 && n < 100000 ? n : null,
+      cidade: txt(j["cidade"], 80),
+      canais: txt(j["canais"], 120),
+      sistema_atual: txt(j["sistema_atual"], 80),
+      plano_sugerido: ["essencial", "operacao", "sob_medida"].includes(plano) ? plano : null,
+      etapa: etapa === "qualificado" || etapa === "proposta" ? etapa : "novo",
+      resumo: txt(j["resumo"], 300),
+      passarParaHumano: j["passar_para_humano"] === true,
+      motivo: txt(j["motivo"], 200),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Plano pelo numero de imoveis (o mesmo criterio da oferta). */
+export function planoPorImoveis(n: number | null): string | null {
+  if (!n) return null;
+  if (n <= 4) return "essencial";
+  if (n <= 40) return "operacao";
+  return "sob_medida";
+}
+
+export const RESPOSTA_PADRAO_HUMANO = "Obrigado pela mensagem! Uma pessoa da nossa equipe vai te responder por aqui em breve. 🙂";
