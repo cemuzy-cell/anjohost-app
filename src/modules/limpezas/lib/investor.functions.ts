@@ -36,6 +36,7 @@ export const sendInvestorReport = createServerFn({ method: "POST" })
 
     const links = await Promise.all(
       (media ?? []).map(async (m) => {
+        if (/^https?:\/\//.test(m.path)) return { url: m.path, type: m.media_type === "video" ? "video" : "photo" };
         const { data: s } = await supabase.storage.from("media").createSignedUrl(m.path, ONE_YEAR);
         return s?.signedUrl ? { url: s.signedUrl, type: m.media_type === "video" ? "video" : "photo" } : null;
       }),

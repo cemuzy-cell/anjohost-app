@@ -164,6 +164,7 @@ export function usePrices(enabled = true) {
 
 export async function signedUrl(path: string | null | undefined) {
   if (!path) return null;
+  if (/^https?:\/\//.test(path)) return path; // foto ja publica (ex.: demonstracao)
   const { data } = await supabase.storage.from("media").createSignedUrl(path, 3600);
   return data?.signedUrl ?? null;
 }
