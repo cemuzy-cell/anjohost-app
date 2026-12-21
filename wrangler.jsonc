@@ -9,5 +9,6 @@
     "CHANNEX_BASE_URL": "https://app.channex.io/api/v1"
   },
   "keep_vars": true,
+  "workers_dev": true,
   "routes": [{ "pattern": "app.anjohost.com.br", "custom_domain": true }]
 }
