@@ -15,7 +15,7 @@ export const convidarPessoa = createServerFn({ method: "POST" })
         nome: z.string().trim().min(2, "Informe o nome").max(120),
         email: z.string().trim().toLowerCase().email("E-mail inválido").max(200),
         papel: z.enum(["admin", "membro"]),
-        blocos: z.array(z.enum(["operacao", "comercial", "gestao", "financeiro"])).max(4),
+        blocos: z.array(z.enum(["operacao", "comercial", "gestao", "financeiro", "ia"])).max(5),
       })
       .parse(d),
   )

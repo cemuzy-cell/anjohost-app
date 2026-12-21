@@ -10,6 +10,14 @@ type Q = {
   rpc: (f: string, a?: Record<string, unknown>) => Promise<{ data: unknown }>;
 };
 
+export const SEM_IA = "Os agentes de IA fazem parte do plano Completo. Fale com a Anjo Host para mudar de plano.";
+
+/** O cliente atual tem o bloco de IA (plano Completo)? */
+async function temIa(db: Q): Promise<boolean> {
+  const { data } = await db.rpc("tem_bloco", { _bloco: "ia" });
+  return data === true;
+}
+
 function hojeSP(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
@@ -42,6 +50,7 @@ export const sugerirResposta = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<({ ok: true; id: string | null } & Resultado) | { ok: false; error: string; semChave?: boolean }> => {
     try {
       const db = context.supabase as unknown as Q;
+      if (!(await temIa(db))) return { ok: false, error: SEM_IA };
       const hoje = hojeSP();
       const { cfg, empresa } = await configuracao(db);
 
@@ -112,6 +121,7 @@ export const sugerirRespostaAvaliacao = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<{ ok: true; texto: string } | { ok: false; error: string; semChave?: boolean }> => {
     try {
       const db = context.supabase as unknown as Q;
+      if (!(await temIa(db))) return { ok: false, error: SEM_IA };
       const { data: a } = await db.from("avaliacoes").select("hospede,nota,escala,comentario,canal,listing_id").eq("id", data.avaliacaoId).maybeSingle();
       if (!a) return { ok: false, error: "Avaliação não encontrada." };
       const av = a as { hospede: string | null; nota: number; escala: number; comentario: string | null; canal: string; listing_id: string | null };

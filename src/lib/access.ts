@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
-export type Bloco = "operacao" | "comercial" | "gestao" | "financeiro";
+export type Bloco = "operacao" | "comercial" | "gestao" | "financeiro" | "ia";
 
 export const BLOCOS: { id: Bloco; label: string; descricao: string }[] = [
-  { id: "operacao", label: "Operação", descricao: "Reservas, limpezas, operação, atendimento e inventário" },
-  { id: "comercial", label: "Comercial", descricao: "CRM de captação, comissões e portal do proprietário" },
+  { id: "operacao", label: "Operação", descricao: "Reservas, limpezas, operação, check-in, atendimento, inventário e portal do proprietário" },
+  { id: "comercial", label: "Comercial", descricao: "CRM de captação e comissões" },
   { id: "gestao", label: "Gestão", descricao: "Equipe e RH" },
   { id: "financeiro", label: "Financeiro", descricao: "Resultado, taxas, repasses e despesas" },
+  { id: "ia", label: "IA", descricao: "Agentes de IA: respostas, preços, ocorrências e anúncio" },
 ];
 
 export type Acesso = {
@@ -15,6 +16,7 @@ export type Acesso = {
   cliente_nome: string | null;
   master: boolean;
   papel: "admin" | "membro" | null;
+  plano?: Cliente["plano"] | null;
   blocos: Bloco[];
 };
 
@@ -25,7 +27,7 @@ export type Cliente = {
   email: string | null;
   telefone: string | null;
   cidade: string | null;
-  plano: "essencial" | "operacao" | "personalizado" | "interno";
+  plano: "basico" | "completo" | "personalizado" | "interno";
   blocos: Bloco[];
   ativo: boolean;
   observacoes: string | null;
@@ -88,9 +90,18 @@ export function blocoLabel(b: string) {
   return BLOCOS.find((x) => x.id === b)?.label ?? b;
 }
 
+export const TODOS_BLOCOS: Bloco[] = ["operacao", "comercial", "gestao", "financeiro", "ia"];
+
+/** Blocos de cada plano (o banco aplica a mesma regra). Personalizado: escolhidos a mao. */
+export const BLOCOS_DO_PLANO: Partial<Record<Cliente["plano"], Bloco[]>> = {
+  basico: ["operacao"],
+  completo: TODOS_BLOCOS,
+  interno: TODOS_BLOCOS,
+};
+
 export const PLANOS: Record<Cliente["plano"], string> = {
-  essencial: "Essencial",
-  operacao: "Operação",
+  basico: "Básico",
+  completo: "Completo",
   personalizado: "Personalizado",
   interno: "Interno",
 };

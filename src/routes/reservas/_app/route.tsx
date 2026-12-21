@@ -1,6 +1,7 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, useRouterState } from "@tanstack/react-router";
+import { BlocoRequerido } from "@/components/BlocoGuard";
 import { supabase } from "@/integrations/supabase/client";
-import { ReservasNav } from "@/modules/reservas/components/ReservasNav";
+import { ReservasNav, TELAS_IA } from "@/modules/reservas/components/ReservasNav";
 
 export const Route = createFileRoute("/reservas/_app")({
   ssr: false,
@@ -9,10 +10,22 @@ export const Route = createFileRoute("/reservas/_app")({
     if (error || !data.user) throw redirect({ to: "/reservas/auth" });
     return { user: data.user };
   },
-  component: () => (
+  component: Layout,
+});
+
+function Layout() {
+  const path = useRouterState({ select: (s) => s.location.pathname }).replace(/\/$/, "");
+  const tela = TELAS_IA[path];
+  return (
     <>
       <ReservasNav />
-      <Outlet />
+      {tela ? (
+        <BlocoRequerido bloco="ia" titulo={tela}>
+          <Outlet />
+        </BlocoRequerido>
+      ) : (
+        <Outlet />
+      )}
     </>
-  ),
-});
+  );
+}

@@ -1,28 +1,40 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Bot, CalendarDays, ClipboardList, Home, MessageSquare, Settings2, Star, Users, BookOpen, TrendingUp, LifeBuoy, Megaphone } from "lucide-react";
 import type { ReactNode } from "react";
+import { useAcesso } from "@/lib/access";
 
 const ABAS = [
   { to: "/reservas/hoje", label: "Hoje", icon: Home },
   { to: "/reservas", label: "Calendário", icon: CalendarDays, exato: true },
   { to: "/reservas/tarefas", label: "Tarefas", icon: ClipboardList },
   { to: "/reservas/mensagens", label: "Mensagens", icon: MessageSquare },
-  { to: "/reservas/agente", label: "Respostas IA", icon: Bot },
-  { to: "/reservas/precos", label: "Preços IA", icon: TrendingUp },
-  { to: "/reservas/ocorrencias", label: "Ocorrências", icon: LifeBuoy },
-  { to: "/reservas/anuncio", label: "Anúncio IA", icon: Megaphone },
+  { to: "/reservas/agente", ia: true, label: "Respostas IA", icon: Bot },
+  { to: "/reservas/precos", ia: true, label: "Preços IA", icon: TrendingUp },
+  { to: "/reservas/ocorrencias", ia: true, label: "Ocorrências", icon: LifeBuoy },
+  { to: "/reservas/anuncio", ia: true, label: "Anúncio IA", icon: Megaphone },
   { to: "/reservas/hospedes", label: "Hóspedes", icon: Users },
   { to: "/reservas/avaliacoes", label: "Avaliações", icon: Star },
   { to: "/reservas/regras", label: "Regras", icon: Settings2 },
   { to: "/reservas/guia", label: "Guia", icon: BookOpen },
 ] as const;
 
+/** Telas de Reservas que usam IA (ficam fora do plano Basico). */
+export const TELAS_IA: Record<string, string> = {
+  "/reservas/agente": "Respostas IA",
+  "/reservas/precos": "Preços IA",
+  "/reservas/ocorrencias": "Ocorrências",
+  "/reservas/anuncio": "Anúncio IA",
+};
+
 export function ReservasNav() {
   const path = useRouterState({ select: (s) => s.location.pathname }).replace(/\/$/, "") || "/";
+  const acesso = useAcesso();
+  const comIa = !acesso || acesso.blocos.includes("ia");
+  const abas = ABAS.filter((a) => comIa || !("ia" in a));
   return (
     <div className="sticky top-14 z-30 border-b border-border bg-background/90 backdrop-blur print:hidden">
       <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:px-6">
-        {ABAS.map((a) => {
+        {abas.map((a) => {
           const ativo = "exato" in a ? path === a.to : path.startsWith(a.to);
           return (
             <Link

@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Cobranca } from "@/components/Cobranca";
 import { BlocosPicker, Painel, Vazio } from "@/components/Painel";
-import { BLOCOS, PLANOS, blocoLabel, carregarAcesso, listarClientes, sb, trocarCliente, type Cliente } from "@/lib/access";
+import { BLOCOS, BLOCOS_DO_PLANO, PLANOS, TODOS_BLOCOS, blocoLabel, carregarAcesso, listarClientes, sb, trocarCliente, type Cliente } from "@/lib/access";
 import { convidarPessoa } from "@/lib/acessos.functions";
 
 export const Route = createFileRoute("/clientes")({
@@ -26,10 +26,10 @@ export const Route = createFileRoute("/clientes")({
   component: ClientesPage,
 });
 
-const MENSAL_PADRAO: Partial<Record<Cliente["plano"], number>> = { essencial: 100, operacao: 200 };
+const MENSAL_PADRAO: Partial<Record<Cliente["plano"], number>> = { basico: 100, completo: 200 };
 
 type Form = Omit<Cliente, "id" | "created_at"> & { id?: string; adminNome: string; adminEmail: string };
-const NOVO: Form = { nome: "", documento: "", email: "", telefone: "", cidade: "", plano: "operacao", blocos: ["operacao", "comercial", "gestao", "financeiro"], ativo: true, observacoes: "", mensalidade: 200, dia_vencimento: 10, adminNome: "", adminEmail: "" };
+const NOVO: Form = { nome: "", documento: "", email: "", telefone: "", cidade: "", plano: "completo", blocos: TODOS_BLOCOS, ativo: true, observacoes: "", mensalidade: 200, dia_vencimento: 10, adminNome: "", adminEmail: "" };
 
 function ClientesPage() {
   const [clientes, setClientes] = useState<Cliente[] | null>(null);
@@ -166,8 +166,8 @@ function ClientesPage() {
               </div>
               <Campo label="Plano">
                 <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#EEE8DE] p-1 text-sm">
-                  {(["essencial", "operacao", "personalizado"] as const).map((p) => (
-                    <button key={p} type="button" onClick={() => setForm({ ...form, plano: p, mensalidade: MENSAL_PADRAO[p] ?? form.mensalidade })} className={"rounded-lg px-2 py-1.5 font-medium " + (form.plano === p ? "bg-white shadow-sm" : "text-[#6A6259]")}>{PLANOS[p]}</button>
+                  {(["basico", "completo", "personalizado"] as const).map((p) => (
+                    <button key={p} type="button" onClick={() => setForm({ ...form, plano: p, blocos: BLOCOS_DO_PLANO[p] ?? form.blocos, mensalidade: MENSAL_PADRAO[p] ?? form.mensalidade })} className={"rounded-lg px-2 py-1.5 font-medium " + (form.plano === p ? "bg-white shadow-sm" : "text-[#6A6259]")}>{PLANOS[p]}</button>
                   ))}
                 </div>
               </Campo>
@@ -176,7 +176,8 @@ function ClientesPage() {
                 <Campo label="Dia do vencimento"><Input type="number" min={1} max={28} value={form.dia_vencimento} onChange={(e) => setForm({ ...form, dia_vencimento: Number(e.target.value) })} /></Campo>
               </div>
               <Campo label="Blocos contratados">
-                <BlocosPicker valor={form.blocos} onChange={(b) => setForm({ ...form, blocos: b })} />
+                <BlocosPicker valor={BLOCOS_DO_PLANO[form.plano] ?? form.blocos} disabled={!!BLOCOS_DO_PLANO[form.plano]} onChange={(b) => setForm({ ...form, blocos: b })} />
+                {BLOCOS_DO_PLANO[form.plano] && <p className="mt-1.5 text-xs font-medium text-[#1E3D3A]">{form.plano === "basico" ? "Básico: sem CRM, Comissões, RH, Financeiro e IA." : "Completo: acesso a todos os módulos."} Para escolher bloco a bloco, use Personalizado.</p>}
                 <p className="mt-1.5 text-xs text-[#6A6259]">{BLOCOS.filter((b) => form.blocos.includes(b.id)).map((b) => b.descricao).join(" · ") || "Nenhum bloco"}</p>
               </Campo>
               <Campo label="Observações"><Textarea rows={2} value={form.observacoes ?? ""} onChange={(e) => setForm({ ...form, observacoes: e.target.value })} /></Campo>

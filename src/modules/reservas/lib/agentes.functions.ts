@@ -14,6 +14,14 @@ type Q = {
 };
 type Falha = { ok: false; error: string; semChave?: boolean };
 
+export const SEM_IA = "Os agentes de IA fazem parte do plano Completo. Fale com a Anjo Host para mudar de plano.";
+
+/** O cliente atual tem o bloco de IA (plano Completo)? */
+async function temIa(db: Q): Promise<boolean> {
+  const { data } = await db.rpc("tem_bloco", { _bloco: "ia" });
+  return data === true;
+}
+
 function hojeSP(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
@@ -35,6 +43,7 @@ export const analisarPrecos = createServerFn({ method: "POST" })
     try {
       if (!data.sugestoes.length) return { ok: false, error: "Não há noites livres no período para analisar." };
       const db = context.supabase as unknown as Q;
+      if (!(await temIa(db))) return { ok: false, error: SEM_IA };
       const hoje = hojeSP();
       const ids = data.imoveis.map((i) => i.id);
       const [recentes, passadas] = await Promise.all([
@@ -79,6 +88,7 @@ export const planejarOcorrencia = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<({ ok: true; id: string | null; plano: Plano }) | Falha> => {
     try {
       const db = context.supabase as unknown as Q;
+      if (!(await temIa(db))) return { ok: false, error: SEM_IA };
       type R = { guest_name: string; check_in: string; check_out: string; total: number | null; listing_id: string; channel: string };
       let reserva = null as R | null;
       if (data.bookingId) {
@@ -146,6 +156,7 @@ export const revisarAnuncio = createServerFn({ method: "POST" })
   .handler(async ({ data, context }): Promise<({ ok: true; revisao: Revisao }) | Falha> => {
     try {
       const db = context.supabase as unknown as Q;
+      if (!(await temIa(db))) return { ok: false, error: SEM_IA };
       const { chamarIa } = await import("./ia.server");
       const bruto = await chamarIa(instrucoesAnuncio(data.canal), pedidoAnuncio({ ...data, qtdFotos: data.fotos.length }), 4000, data.fotos);
       const revisao = interpretarAnuncio(bruto, data.canal, data.fotos.length);

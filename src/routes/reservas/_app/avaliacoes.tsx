@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Copy, Loader2, Plus, Sparkles, Star, Trash2 } from "lucide-react";
 import { sugerirRespostaAvaliacao } from "@/modules/reservas/lib/agente.functions";
+import { useAcesso } from "@/lib/access";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -40,6 +41,8 @@ function AvaliacoesPage() {
   const [respondendo, setRespondendo] = useState<Avaliacao | null>(null);
   const [texto, setTexto] = useState("");
   const [gerandoIa, setGerandoIa] = useState(false);
+  const acesso = useAcesso();
+  const comIa = !acesso || acesso.blocos.includes("ia");
   async function gerarComIa() {
     if (!respondendo) return;
     setGerandoIa(true);
@@ -141,7 +144,7 @@ function AvaliacoesPage() {
       <Dialog open={!!respondendo} onOpenChange={(o) => !o && setRespondendo(null)}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader><DialogTitle>Responder avaliação</DialogTitle></DialogHeader>
-          <div className="flex items-start justify-between gap-3"><p className="text-sm text-muted-foreground">Resposta sugerida conforme a nota. Ajuste, copie e publique no canal; depois salve aqui.</p><Button size="sm" variant="outline" className="shrink-0 gap-1.5" disabled={gerandoIa} onClick={() => void gerarComIa()}>{gerandoIa ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} Escrever com IA</Button></div>
+          <div className="flex items-start justify-between gap-3"><p className="text-sm text-muted-foreground">Resposta sugerida conforme a nota. Ajuste, copie e publique no canal; depois salve aqui.</p>{comIa && <Button size="sm" variant="outline" className="shrink-0 gap-1.5" disabled={gerandoIa} onClick={() => void gerarComIa()}>{gerandoIa ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} Escrever com IA</Button>}</div>
           <Textarea rows={6} value={texto} onChange={(e) => setTexto(e.target.value)} />
           <DialogFooter>
             <Button variant="outline" className="gap-1.5" onClick={() => { void navigator.clipboard.writeText(texto); toast.success("Copiada"); }}><Copy className="h-4 w-4" /> Copiar</Button>
