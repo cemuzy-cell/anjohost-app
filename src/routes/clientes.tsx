@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Cobranca } from "@/components/Cobranca";
+import { LeadsSite } from "@/components/LeadsSite";
 import { BlocosPicker, Painel, Vazio } from "@/components/Painel";
 import { BLOCOS, BLOCOS_DO_PLANO, PLANOS, TODOS_BLOCOS, blocoLabel, carregarAcesso, listarClientes, sb, trocarCliente, type Cliente } from "@/lib/access";
 import { convidarPessoa } from "@/lib/acessos.functions";
@@ -101,7 +102,11 @@ function ClientesPage() {
       <TabsList className="mb-5">
         <TabsTrigger value="clientes">Clientes</TabsTrigger>
         <TabsTrigger value="cobranca">Cobrança</TabsTrigger>
+        <TabsTrigger value="leads">Contatos do site</TabsTrigger>
       </TabsList>
+      <TabsContent value="leads">
+        <LeadsSite />
+      </TabsContent>
       <TabsContent value="cobranca">
         {clientes ? <Cobranca clientes={clientes} /> : null}
       </TabsContent>

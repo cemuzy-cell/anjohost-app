@@ -61,6 +61,7 @@ import { Route as ReservasAuthRouteImport } from './routes/reservas/auth'
 import { Route as RhIndexRouteImport } from './routes/rh/index'
 import { Route as RhAuthenticatedRouteRouteImport } from './routes/rh/_authenticated/route'
 import { Route as RhAuthRouteImport } from './routes/rh/auth'
+import { Route as ApiSiteContatoRouteImport } from './routes/api/site/contato'
 import { Route as ApiWhatsappWebhookRouteImport } from './routes/api/whatsapp/webhook'
 import { Route as AtendimentoAuthenticatedEquipeRouteImport } from './routes/atendimento/_authenticated/equipe'
 import { Route as AtendimentoAuthenticatedSupervisaoRouteImport } from './routes/atendimento/_authenticated/supervisao'
@@ -414,6 +415,11 @@ const RhAuthRoute = RhAuthRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => RhRouteRoute,
+} as any)
+const ApiSiteContatoRoute = ApiSiteContatoRouteImport.update({
+  id: '/api/site/contato',
+  path: '/api/site/contato',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiWhatsappWebhookRoute = ApiWhatsappWebhookRouteImport.update({
   id: '/api/whatsapp/webhook',
@@ -1004,6 +1010,7 @@ export interface FileRoutesByFullPath {
   '/operacao/': typeof OperacaoIndexRoute
   '/proprietario/': typeof ProprietarioIndexRoute
   '/rh/': typeof RhIndexRoute
+  '/api/site/contato': typeof ApiSiteContatoRoute
   '/api/whatsapp/webhook': typeof ApiWhatsappWebhookRoute
   '/atendimento/equipe': typeof AtendimentoAuthenticatedEquipeRoute
   '/atendimento/supervisao': typeof AtendimentoAuthenticatedSupervisaoRoute
@@ -1136,6 +1143,7 @@ export interface FileRoutesByTo {
   '/rh/auth': typeof RhAuthRoute
   '/financeiro': typeof FinanceiroIndexRoute
   '/inventario': typeof InventarioIndexRoute
+  '/api/site/contato': typeof ApiSiteContatoRoute
   '/api/whatsapp/webhook': typeof ApiWhatsappWebhookRoute
   '/atendimento/equipe': typeof AtendimentoAuthenticatedEquipeRoute
   '/atendimento/supervisao': typeof AtendimentoAuthenticatedSupervisaoRoute
@@ -1284,6 +1292,7 @@ export interface FileRoutesById {
   '/operacao/': typeof OperacaoIndexRoute
   '/proprietario/': typeof ProprietarioIndexRoute
   '/rh/': typeof RhIndexRoute
+  '/api/site/contato': typeof ApiSiteContatoRoute
   '/api/whatsapp/webhook': typeof ApiWhatsappWebhookRoute
   '/atendimento/_authenticated/equipe': typeof AtendimentoAuthenticatedEquipeRoute
   '/atendimento/_authenticated/supervisao': typeof AtendimentoAuthenticatedSupervisaoRoute
@@ -1427,6 +1436,7 @@ export interface FileRouteTypes {
     | '/operacao/'
     | '/proprietario/'
     | '/rh/'
+    | '/api/site/contato'
     | '/api/whatsapp/webhook'
     | '/atendimento/equipe'
     | '/atendimento/supervisao'
@@ -1559,6 +1569,7 @@ export interface FileRouteTypes {
     | '/rh/auth'
     | '/financeiro'
     | '/inventario'
+    | '/api/site/contato'
     | '/api/whatsapp/webhook'
     | '/atendimento/equipe'
     | '/atendimento/supervisao'
@@ -1706,6 +1717,7 @@ export interface FileRouteTypes {
     | '/operacao/'
     | '/proprietario/'
     | '/rh/'
+    | '/api/site/contato'
     | '/api/whatsapp/webhook'
     | '/atendimento/_authenticated/equipe'
     | '/atendimento/_authenticated/supervisao'
@@ -1821,6 +1833,7 @@ export interface RootRouteChildren {
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   VendasRoute: typeof VendasRoute
   HTokenRoute: typeof HTokenRoute
+  ApiSiteContatoRoute: typeof ApiSiteContatoRoute
   ApiWhatsappWebhookRoute: typeof ApiWhatsappWebhookRoute
   ApiCrmPublicLeadsCalculadoraRoute: typeof ApiCrmPublicLeadsCalculadoraRoute
   ApiProprietarioPublicCleaningReportRoute: typeof ApiProprietarioPublicCleaningReportRoute
@@ -2202,6 +2215,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/rh/auth'
       preLoaderRoute: typeof RhAuthRouteImport
       parentRoute: typeof RhRouteRoute
+    }
+    '/api/site/contato': {
+      id: '/api/site/contato'
+      path: '/api/site/contato'
+      fullPath: '/api/site/contato'
+      preLoaderRoute: typeof ApiSiteContatoRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/whatsapp/webhook': {
       id: '/api/whatsapp/webhook'
@@ -3349,6 +3369,7 @@ const rootRouteChildren: RootRouteChildren = {
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   VendasRoute: VendasRoute,
   HTokenRoute: HTokenRoute,
+  ApiSiteContatoRoute: ApiSiteContatoRoute,
   ApiWhatsappWebhookRoute: ApiWhatsappWebhookRoute,
   ApiCrmPublicLeadsCalculadoraRoute: ApiCrmPublicLeadsCalculadoraRoute,
   ApiProprietarioPublicCleaningReportRoute:
