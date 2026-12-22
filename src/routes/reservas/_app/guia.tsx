@@ -79,7 +79,7 @@ function GuiaPage() {
   }
 
   if (!ims) return <div className="flex justify-center py-24 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /></div>;
-  const recs = guia.recomendacoes ?? [];
+  const recs = Array.isArray(guia.recomendacoes) ? guia.recomendacoes : [];
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">

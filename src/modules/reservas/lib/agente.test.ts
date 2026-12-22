@@ -32,3 +32,13 @@ describe("agente", () => {
     expect(interpretar('{"sugestoes":["a"],"urgencia":"x","tarefa":null}')?.urgencia).toBe("nenhuma");
   });
 });
+
+import { dicasDoBairro } from "./agente";
+describe("dicasDoBairro", () => {
+  it("aceita lista, texto e valores inválidos", () => {
+    expect(dicasDoBairro([{ nome: "Padaria", tipo: "Café" }])).toBe("Padaria (Café)");
+    expect(dicasDoBairro("Praia a 2 quadras")).toBe("Praia a 2 quadras");
+    expect(dicasDoBairro({ nome: "x" })).toBe("");
+    expect(dicasDoBairro(null)).toBe("");
+  });
+});

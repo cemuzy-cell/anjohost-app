@@ -115,7 +115,7 @@ export function montarContexto(c: Contexto, cfg: AgenteCfg): string {
       g.regras && `- Regras da casa: ${g.regras}`,
       g.checkout && `- Instruções de saída: ${g.checkout}`,
       g.contato && `- Contato da equipe: ${g.contato}`,
-      g.recomendacoes?.length && `- Dicas do bairro: ${g.recomendacoes.map((x) => `${x.nome} (${x.tipo})${x.descricao ? ` — ${x.descricao}` : ""}`).join("; ")}`,
+      dicasDoBairro(g.recomendacoes) && `- Dicas do bairro: ${dicasDoBairro(g.recomendacoes)}`,
       podeLiberarAcesso(r, c.hoje, cfg) && g.acesso ? `- INSTRUÇÕES DE ACESSO (pode enviar hoje): ${g.acesso}` : g.acesso ? "- Instruções de acesso: existem, mas NÃO podem ser enviadas agora (só no dia da entrada)." : "",
       c.linkGuia && `- Guia digital do hóspede: ${c.linkGuia}`,
     ];
@@ -207,4 +207,16 @@ export function instrucoesAvaliacao(cfg: AgenteCfg, empresa: string): string {
 - Nota boa: agradeça e cite algo específico do comentário. Nota baixa: reconheça o problema sem discutir, diga o que foi ou será melhorado, sem expor dados pessoais e sem prometer compensação.
 - Nunca invente fatos que não estejam no comentário.${cfg.assinatura ? `\n- Assine como "${cfg.assinatura}".` : ""}
 Saída: SOMENTE o texto da resposta, sem aspas.`;
+}
+
+
+/** Dicas do bairro em texto; aceita lista, texto solto ou valor vazio vindo do banco. */
+export function dicasDoBairro(recs: unknown): string {
+  if (typeof recs === "string") return recs.trim();
+  if (!Array.isArray(recs)) return "";
+  return recs
+    .filter((x): x is { nome?: unknown; tipo?: unknown; descricao?: unknown } => !!x && typeof x === "object")
+    .filter((x) => typeof x.nome === "string" && x.nome.trim())
+    .map((x) => `${String(x.nome)}${x.tipo ? ` (${String(x.tipo)})` : ""}${x.descricao ? ` — ${String(x.descricao)}` : ""}`)
+    .join("; ");
 }
