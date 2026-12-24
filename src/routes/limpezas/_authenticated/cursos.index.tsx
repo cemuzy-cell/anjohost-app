@@ -459,7 +459,7 @@ function CleanersProgress({ isMaster }: { isMaster: boolean }) {
                       </div>
                       {k.company_signed_at ? (
                         <div>
-                          <div>AA Host assinou em {new Date(k.company_signed_at).toLocaleDateString(locale())}</div>
+                          <div>Anjo Host assinou em {new Date(k.company_signed_at).toLocaleDateString(locale())}</div>
                           <div className={`text-xs ${k.company_govbr_detected ? "text-success" : "text-warning"}`}>{k.company_govbr_detected ? "Assinatura gov.br encontrada" : "Assinatura digital de outro tipo — confira"}</div>
                         </div>
                       ) : (

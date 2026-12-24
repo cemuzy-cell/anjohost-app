@@ -299,7 +299,7 @@ function MediaColumn({
     setBusy(true);
     try {
       for (const raw of Array.from(files)) {
-        const f = await stampImage(raw, `${aptName ?? "AA Host"} · ${phase}`);
+        const f = await stampImage(raw, `${aptName ?? "Anjo Host"} · ${phase}`);
         const path = await uploadFile(f, `cleanings/${cleaningId}/${phase}`);
         const { error } = await supabase.from("cleaning_media").insert({
           cleaning_id: cleaningId,
