@@ -61,6 +61,7 @@ import { Route as ReservasAuthRouteImport } from './routes/reservas/auth'
 import { Route as RhIndexRouteImport } from './routes/rh/index'
 import { Route as RhAuthenticatedRouteRouteImport } from './routes/rh/_authenticated/route'
 import { Route as RhAuthRouteImport } from './routes/rh/auth'
+import { Route as ApiReservasPrecoAutoRouteImport } from './routes/api/reservas/preco-auto'
 import { Route as ApiSiteContatoRouteImport } from './routes/api/site/contato'
 import { Route as ApiWhatsappWebhookRouteImport } from './routes/api/whatsapp/webhook'
 import { Route as AtendimentoAuthenticatedEquipeRouteImport } from './routes/atendimento/_authenticated/equipe'
@@ -144,6 +145,7 @@ import { Route as LimpezasAuthenticatedLimpezaIdRouteImport } from './routes/lim
 import { Route as OperacaoAuthenticatedDemandasIndexRouteImport } from './routes/operacao/_authenticated/demandas.index'
 import { Route as OperacaoAuthenticatedDemandasIdRouteImport } from './routes/operacao/_authenticated/demandas.$id'
 import { Route as OperacaoAuthenticatedDemandasNovaRouteImport } from './routes/operacao/_authenticated/demandas.nova'
+import { Route as ReservasAppContratoIdRouteImport } from './routes/reservas/_app/contrato.$id'
 import { Route as RhAuthenticatedFichaIdRouteImport } from './routes/rh/_authenticated/ficha.$id'
 import { Route as ApiCrmPublicV1LeadsRouteImport } from './routes/api/crm/public/v1/leads'
 import { Route as ApiInventarioPublicV1VistoriasRouteImport } from './routes/api/inventario/public/v1/vistorias'
@@ -415,6 +417,11 @@ const RhAuthRoute = RhAuthRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => RhRouteRoute,
+} as any)
+const ApiReservasPrecoAutoRoute = ApiReservasPrecoAutoRouteImport.update({
+  id: '/api/reservas/preco-auto',
+  path: '/api/reservas/preco-auto',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSiteContatoRoute = ApiSiteContatoRouteImport.update({
   id: '/api/site/contato',
@@ -889,6 +896,11 @@ const OperacaoAuthenticatedDemandasNovaRoute =
     path: '/demandas/nova',
     getParentRoute: () => OperacaoAuthenticatedRouteRoute,
   } as any)
+const ReservasAppContratoIdRoute = ReservasAppContratoIdRouteImport.update({
+  id: '/contrato/$id',
+  path: '/contrato/$id',
+  getParentRoute: () => ReservasAppRouteRoute,
+} as any)
 const RhAuthenticatedFichaIdRoute = RhAuthenticatedFichaIdRouteImport.update({
   id: '/ficha/$id',
   path: '/ficha/$id',
@@ -1010,6 +1022,7 @@ export interface FileRoutesByFullPath {
   '/operacao/': typeof OperacaoIndexRoute
   '/proprietario/': typeof ProprietarioIndexRoute
   '/rh/': typeof RhIndexRoute
+  '/api/reservas/preco-auto': typeof ApiReservasPrecoAutoRoute
   '/api/site/contato': typeof ApiSiteContatoRoute
   '/api/whatsapp/webhook': typeof ApiWhatsappWebhookRoute
   '/atendimento/equipe': typeof AtendimentoAuthenticatedEquipeRoute
@@ -1090,6 +1103,7 @@ export interface FileRoutesByFullPath {
   '/limpezas/limpeza/$id': typeof LimpezasAuthenticatedLimpezaIdRoute
   '/operacao/demandas/$id': typeof OperacaoAuthenticatedDemandasIdRoute
   '/operacao/demandas/nova': typeof OperacaoAuthenticatedDemandasNovaRoute
+  '/reservas/contrato/$id': typeof ReservasAppContratoIdRoute
   '/rh/ficha/$id': typeof RhAuthenticatedFichaIdRoute
   '/limpezas/chamados/': typeof LimpezasAuthenticatedChamadosIndexRoute
   '/limpezas/cursos/': typeof LimpezasAuthenticatedCursosIndexRoute
@@ -1143,6 +1157,7 @@ export interface FileRoutesByTo {
   '/rh/auth': typeof RhAuthRoute
   '/financeiro': typeof FinanceiroIndexRoute
   '/inventario': typeof InventarioIndexRoute
+  '/api/reservas/preco-auto': typeof ApiReservasPrecoAutoRoute
   '/api/site/contato': typeof ApiSiteContatoRoute
   '/api/whatsapp/webhook': typeof ApiWhatsappWebhookRoute
   '/atendimento/equipe': typeof AtendimentoAuthenticatedEquipeRoute
@@ -1221,6 +1236,7 @@ export interface FileRoutesByTo {
   '/limpezas/limpeza/$id': typeof LimpezasAuthenticatedLimpezaIdRoute
   '/operacao/demandas/$id': typeof OperacaoAuthenticatedDemandasIdRoute
   '/operacao/demandas/nova': typeof OperacaoAuthenticatedDemandasNovaRoute
+  '/reservas/contrato/$id': typeof ReservasAppContratoIdRoute
   '/rh/ficha/$id': typeof RhAuthenticatedFichaIdRoute
   '/limpezas/chamados': typeof LimpezasAuthenticatedChamadosIndexRoute
   '/limpezas/cursos': typeof LimpezasAuthenticatedCursosIndexRoute
@@ -1292,6 +1308,7 @@ export interface FileRoutesById {
   '/operacao/': typeof OperacaoIndexRoute
   '/proprietario/': typeof ProprietarioIndexRoute
   '/rh/': typeof RhIndexRoute
+  '/api/reservas/preco-auto': typeof ApiReservasPrecoAutoRoute
   '/api/site/contato': typeof ApiSiteContatoRoute
   '/api/whatsapp/webhook': typeof ApiWhatsappWebhookRoute
   '/atendimento/_authenticated/equipe': typeof AtendimentoAuthenticatedEquipeRoute
@@ -1372,6 +1389,7 @@ export interface FileRoutesById {
   '/limpezas/_authenticated/limpeza/$id': typeof LimpezasAuthenticatedLimpezaIdRoute
   '/operacao/_authenticated/demandas/$id': typeof OperacaoAuthenticatedDemandasIdRoute
   '/operacao/_authenticated/demandas/nova': typeof OperacaoAuthenticatedDemandasNovaRoute
+  '/reservas/_app/contrato/$id': typeof ReservasAppContratoIdRoute
   '/rh/_authenticated/ficha/$id': typeof RhAuthenticatedFichaIdRoute
   '/limpezas/_authenticated/chamados/': typeof LimpezasAuthenticatedChamadosIndexRoute
   '/limpezas/_authenticated/cursos/': typeof LimpezasAuthenticatedCursosIndexRoute
@@ -1436,6 +1454,7 @@ export interface FileRouteTypes {
     | '/operacao/'
     | '/proprietario/'
     | '/rh/'
+    | '/api/reservas/preco-auto'
     | '/api/site/contato'
     | '/api/whatsapp/webhook'
     | '/atendimento/equipe'
@@ -1516,6 +1535,7 @@ export interface FileRouteTypes {
     | '/limpezas/limpeza/$id'
     | '/operacao/demandas/$id'
     | '/operacao/demandas/nova'
+    | '/reservas/contrato/$id'
     | '/rh/ficha/$id'
     | '/limpezas/chamados/'
     | '/limpezas/cursos/'
@@ -1569,6 +1589,7 @@ export interface FileRouteTypes {
     | '/rh/auth'
     | '/financeiro'
     | '/inventario'
+    | '/api/reservas/preco-auto'
     | '/api/site/contato'
     | '/api/whatsapp/webhook'
     | '/atendimento/equipe'
@@ -1647,6 +1668,7 @@ export interface FileRouteTypes {
     | '/limpezas/limpeza/$id'
     | '/operacao/demandas/$id'
     | '/operacao/demandas/nova'
+    | '/reservas/contrato/$id'
     | '/rh/ficha/$id'
     | '/limpezas/chamados'
     | '/limpezas/cursos'
@@ -1717,6 +1739,7 @@ export interface FileRouteTypes {
     | '/operacao/'
     | '/proprietario/'
     | '/rh/'
+    | '/api/reservas/preco-auto'
     | '/api/site/contato'
     | '/api/whatsapp/webhook'
     | '/atendimento/_authenticated/equipe'
@@ -1797,6 +1820,7 @@ export interface FileRouteTypes {
     | '/limpezas/_authenticated/limpeza/$id'
     | '/operacao/_authenticated/demandas/$id'
     | '/operacao/_authenticated/demandas/nova'
+    | '/reservas/_app/contrato/$id'
     | '/rh/_authenticated/ficha/$id'
     | '/limpezas/_authenticated/chamados/'
     | '/limpezas/_authenticated/cursos/'
@@ -1833,6 +1857,7 @@ export interface RootRouteChildren {
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   VendasRoute: typeof VendasRoute
   HTokenRoute: typeof HTokenRoute
+  ApiReservasPrecoAutoRoute: typeof ApiReservasPrecoAutoRoute
   ApiSiteContatoRoute: typeof ApiSiteContatoRoute
   ApiWhatsappWebhookRoute: typeof ApiWhatsappWebhookRoute
   ApiCrmPublicLeadsCalculadoraRoute: typeof ApiCrmPublicLeadsCalculadoraRoute
@@ -2215,6 +2240,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/rh/auth'
       preLoaderRoute: typeof RhAuthRouteImport
       parentRoute: typeof RhRouteRoute
+    }
+    '/api/reservas/preco-auto': {
+      id: '/api/reservas/preco-auto'
+      path: '/api/reservas/preco-auto'
+      fullPath: '/api/reservas/preco-auto'
+      preLoaderRoute: typeof ApiReservasPrecoAutoRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/site/contato': {
       id: '/api/site/contato'
@@ -2797,6 +2829,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OperacaoAuthenticatedDemandasNovaRouteImport
       parentRoute: typeof OperacaoAuthenticatedRouteRoute
     }
+    '/reservas/_app/contrato/$id': {
+      id: '/reservas/_app/contrato/$id'
+      path: '/contrato/$id'
+      fullPath: '/reservas/contrato/$id'
+      preLoaderRoute: typeof ReservasAppContratoIdRouteImport
+      parentRoute: typeof ReservasAppRouteRoute
+    }
     '/rh/_authenticated/ficha/$id': {
       id: '/rh/_authenticated/ficha/$id'
       path: '/ficha/$id'
@@ -3267,6 +3306,7 @@ interface ReservasAppRouteRouteChildren {
   ReservasAppRegrasRoute: typeof ReservasAppRegrasRoute
   ReservasAppTarefasRoute: typeof ReservasAppTarefasRoute
   ReservasAppIndexRoute: typeof ReservasAppIndexRoute
+  ReservasAppContratoIdRoute: typeof ReservasAppContratoIdRoute
 }
 
 const ReservasAppRouteRouteChildren: ReservasAppRouteRouteChildren = {
@@ -3282,6 +3322,7 @@ const ReservasAppRouteRouteChildren: ReservasAppRouteRouteChildren = {
   ReservasAppRegrasRoute: ReservasAppRegrasRoute,
   ReservasAppTarefasRoute: ReservasAppTarefasRoute,
   ReservasAppIndexRoute: ReservasAppIndexRoute,
+  ReservasAppContratoIdRoute: ReservasAppContratoIdRoute,
 }
 
 const ReservasAppRouteRouteWithChildren =
@@ -3369,6 +3410,7 @@ const rootRouteChildren: RootRouteChildren = {
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   VendasRoute: VendasRoute,
   HTokenRoute: HTokenRoute,
+  ApiReservasPrecoAutoRoute: ApiReservasPrecoAutoRoute,
   ApiSiteContatoRoute: ApiSiteContatoRoute,
   ApiWhatsappWebhookRoute: ApiWhatsappWebhookRoute,
   ApiCrmPublicLeadsCalculadoraRoute: ApiCrmPublicLeadsCalculadoraRoute,

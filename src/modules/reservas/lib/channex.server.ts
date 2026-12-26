@@ -3,6 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { addDays, todayKey } from "./dates";
+import { estadiaMinima, opcoesOcupacao, semEntrada, semSaida, type RegraEstadia } from "./regras-reserva";
 
 const BASE = () => (process.env["CHANNEX_BASE_URL"] || "https://staging.channex.io/api/v1").replace(/\/$/, "");
 const db = () => supabaseAdmin as unknown as SupabaseClient;
@@ -74,9 +75,22 @@ type ListingRow = {
   channex_room_type_id: string | null;
   channex_rate_plan_id: string | null;
   cliente_id: string | null;
+  hospedes_incluidos: number | null;
+  valor_hospede_extra: number;
+  max_noites: number | null;
+  sem_checkin: number[];
+  sem_checkout: number[];
 };
 
-const LISTING_COLS = "id,name,base_price,min_stay,max_guests,channex_property_id,channex_room_type_id,channex_rate_plan_id,cliente_id";
+const LISTING_COLS =
+  "id,name,base_price,min_stay,max_guests,channex_property_id,channex_room_type_id,channex_rate_plan_id,cliente_id,hospedes_incluidos,valor_hospede_extra,max_noites,sem_checkin,sem_checkout";
+
+/** Regras de estadia minima do cliente do imovel. */
+async function regrasDoCliente(clienteId: string | null): Promise<RegraEstadia[]> {
+  if (!clienteId) return [];
+  const { data } = await db().from("ch_regras_estadia").select("id,nome,imoveis,de,ate,dias_semana,min_noites,ativo").eq("cliente_id", clienteId).eq("ativo", true);
+  return (data ?? []) as RegraEstadia[];
+}
 
 /** Cria imovel, tipo de quarto e tarifa na Channex (um imovel Channex por apartamento). */
 export async function connectListing(listingId: string, appUrl: string) {
@@ -175,7 +189,7 @@ function mergeRanges(ranges: Range[]): Range[] {
 /** Monta os valores de ARI de um imovel num intervalo, so com os campos que mudaram, juntando dias iguais em faixas. */
 async function buildAri(l: ListingRow, from: string, to: string, fields: AriField[] = ALL_FIELDS) {
   const want = new Set(fields);
-  const [{ data: rates }, { data: bookings }] = await Promise.all([
+  const [{ data: rates }, { data: bookings }, regras] = await Promise.all([
     db().from("ch_rates").select("date,price,min_stay,closed").eq("listing_id", l.id).gte("date", from).lte("date", to),
     db()
       .from("ch_bookings")
@@ -184,20 +198,23 @@ async function buildAri(l: ListingRow, from: string, to: string, fields: AriFiel
       .neq("status", "cancelada")
       .lte("check_in", to)
       .gt("check_out", from),
+    regrasDoCliente(l.cliente_id),
   ]);
   const rateByDay = new Map((rates ?? []).map((r: { date: string; price: number | null; min_stay: number | null; closed: boolean }) => [r.date, r]));
   const booked = new Set<string>();
   for (const b of (bookings ?? []) as { check_in: string; check_out: string }[])
     for (let d = b.check_in; d < b.check_out; d = addDays(d, 1)) booked.add(d);
 
-  type Day = { date: string; rate: string; minStay: number; stopSell: boolean; avail: number };
+  type Day = { date: string; rate: string; minStay: number; stopSell: boolean; avail: number; cta: boolean; ctd: boolean };
   const days: Day[] = [];
   for (let d = from; d <= to; d = addDays(d, 1)) {
     const r = rateByDay.get(d);
     days.push({
       date: d,
       rate: Number(r?.price ?? l.base_price).toFixed(2),
-      minStay: Math.max(1, Number(r?.min_stay ?? l.min_stay)),
+      minStay: estadiaMinima(l, d, regras, r?.min_stay == null ? null : Number(r.min_stay)),
+      cta: semEntrada(l, d),
+      ctd: semSaida(l, d),
       stopSell: Boolean(r?.closed),
       avail: booked.has(d) ? 0 : 1,
     });
@@ -210,7 +227,7 @@ async function buildAri(l: ListingRow, from: string, to: string, fields: AriFiel
     let j = i;
     const same = (b: Day) =>
       (!want.has("rate") || b.rate === a.rate) &&
-      (!want.has("min_stay") || b.minStay === a.minStay) &&
+      (!want.has("min_stay") || (b.minStay === a.minStay && b.cta === a.cta && b.ctd === a.ctd)) &&
       (!want.has("stop_sell") || b.stopSell === a.stopSell);
     while (j + 1 < days.length && same(days[j + 1]!)) j++;
     const v: Json = {
@@ -220,7 +237,12 @@ async function buildAri(l: ListingRow, from: string, to: string, fields: AriFiel
       date_to: days[j]!.date,
     };
     if (want.has("rate")) v["rate"] = a.rate;
-    if (want.has("min_stay")) v["min_stay_arrival"] = a.minStay;
+    if (want.has("min_stay")) {
+      v["min_stay_arrival"] = a.minStay;
+      v["closed_to_arrival"] = a.cta;
+      v["closed_to_departure"] = a.ctd;
+      v["max_stay"] = l.max_noites && l.max_noites > 0 ? l.max_noites : 0;
+    }
     if (want.has("stop_sell")) v["stop_sell"] = a.stopSell;
     if (RESTRICTION_FIELDS.some((f) => want.has(f))) restrictions.push(v);
     i = j + 1;
@@ -464,4 +486,65 @@ export async function pullBookings() {
   for (const t of touched) await enqueue([t.listingId], t.from, t.to, "reserva", ["availability"]);
   if (touched.length) await processQueue().catch((e) => console.warn("[channex] envio apos reserva falhou:", e));
   return { revisions: feed.data?.length ?? 0, saved, conflicts };
+}
+
+// ---------- tarifas: hospede extra e margem por canal ----------
+
+type CanalMargem = { canal: string; markup_pct: number };
+
+/**
+ * Atualiza a tarifa padrao do imovel com o valor por hospede extra e cria/atualiza uma tarifa derivada
+ * por canal com a margem dele (herda estadia minima, fechamentos e disponibilidade da tarifa padrao).
+ * Cada canal precisa estar mapeado para a sua tarifa no painel da Channex.
+ */
+export async function syncTarifas(listingId: string) {
+  const { data: l, error } = await db().from("ch_listings").select(LISTING_COLS).eq("id", listingId).single<ListingRow>();
+  if (error || !l) throw new ChannexError("Imóvel não encontrado.");
+  if (!l.channex_rate_plan_id || !l.channex_property_id || !l.channex_room_type_id) throw new ChannexError("Imóvel ainda não conectado à Channex.");
+  const options = opcoesOcupacao(l);
+  await channex("PUT", `/rate_plans/${l.channex_rate_plan_id}`, {
+    rate_plan: { title: "Tarifa padrão", rate_mode: options.length > 1 ? "derived" : "manual", options },
+  });
+
+  const { data: canais } = await db().from("fin_canais").select("canal,markup_pct").eq("cliente_id", l.cliente_id ?? "");
+  const { data: existentes } = await db().from("ch_tarifas_canal").select("id,canal,channex_rate_plan_id").eq("listing_id", l.id);
+  const porCanal = new Map(((existentes ?? []) as { id: string; canal: string; channex_rate_plan_id: string | null }[]).map((t) => [t.canal, t]));
+  const feitos: { canal: string; markup: number; rate_plan_id: string }[] = [];
+  for (const c of ((canais ?? []) as CanalMargem[]).filter((x) => x.canal !== "direto" && Number(x.markup_pct) > 0)) {
+    const markup = Number(c.markup_pct);
+    const body = {
+      rate_plan: {
+        property_id: l.channex_property_id,
+        room_type_id: l.channex_room_type_id,
+        parent_rate_plan_id: l.channex_rate_plan_id,
+        title: `Tarifa ${c.canal} (+${markup}%)`,
+        currency: "BRL",
+        sell_mode: "per_room",
+        rate_mode: "cascade",
+        inherit_rate: true,
+        inherit_closed_to_arrival: true,
+        inherit_closed_to_departure: true,
+        inherit_stop_sell: true,
+        inherit_min_stay_arrival: true,
+        inherit_min_stay_through: true,
+        inherit_max_stay: true,
+        inherit_availability_offset: true,
+        options: options.map((o) => ({ occupancy: o.occupancy, is_primary: o.is_primary, rate: 0, derived_option: { rate: [["increase_by_percent", markup.toFixed(2)]] } })),
+      },
+    };
+    const atual = porCanal.get(c.canal);
+    let id = atual?.channex_rate_plan_id ?? null;
+    if (id) await channex("PUT", `/rate_plans/${id}`, body);
+    else id = (await channex<{ data: { id: string } }>("POST", "/rate_plans", body)).data.id;
+    await db()
+      .from("ch_tarifas_canal")
+      .upsert(
+        { listing_id: l.id, canal: c.canal, markup_pct: markup, channex_rate_plan_id: id, cliente_id: l.cliente_id, atualizado_em: new Date().toISOString() },
+        { onConflict: "listing_id,canal" },
+      );
+    feitos.push({ canal: c.canal, markup, rate_plan_id: id });
+  }
+  // reenvia estadia minima, dias sem entrada/saida e maximo de noites para os proximos 500 dias
+  await enqueue([l.id], todayKey(), addDays(todayKey(), 499), "regras", ["min_stay"]);
+  return { imovel: l.name, ocupacoes: options.length, canais: feitos };
 }

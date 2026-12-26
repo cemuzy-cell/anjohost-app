@@ -13,6 +13,9 @@ import { channelInfo, db } from "@/modules/reservas/lib/db";
 import { brl } from "@/modules/reservas/lib/dates";
 import type { Imovel, Politica, Promocao, TaxaExtra } from "@/modules/reservas/lib/hospedagem";
 import { dataBR, falhou, imoveis } from "@/modules/reservas/lib/operacao";
+import { RegrasReserva } from "@/modules/reservas/components/RegrasReserva";
+import { ContratoModelo } from "@/modules/reservas/components/ContratoModelo";
+import { PrecoAuto } from "@/modules/reservas/components/PrecoAuto";
 
 export const Route = createFileRoute("/reservas/_app/regras")({
   head: () => ({ meta: [{ title: "Regras · Reservas · Anjo Host" }] }),
@@ -82,15 +85,30 @@ function RegrasPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      <Cabecalho titulo="Regras" descricao="Taxas extras, políticas de cancelamento, promoções, margem por canal e horários padrão de cada imóvel." />
-      <Tabs defaultValue="taxas">
+      <Cabecalho titulo="Regras" descricao="Regras de reserva, taxas extras, cancelamento, promoções, margem por canal, horários e contrato de reserva direta." />
+      <Tabs defaultValue="reserva">
         <TabsList className="flex-wrap">
+          <TabsTrigger value="reserva">Regras de reserva</TabsTrigger>
+          <TabsTrigger value="preco-auto">Preço automático</TabsTrigger>
           <TabsTrigger value="taxas">Taxas extras</TabsTrigger>
           <TabsTrigger value="politicas">Cancelamento</TabsTrigger>
           <TabsTrigger value="promocoes">Promoções e cupons</TabsTrigger>
           <TabsTrigger value="canais">Margem por canal</TabsTrigger>
           <TabsTrigger value="imoveis">Horários e contratos</TabsTrigger>
+          <TabsTrigger value="contrato">Contrato de reserva direta</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="reserva" className="mt-4">
+          <RegrasReserva />
+        </TabsContent>
+
+        <TabsContent value="preco-auto" className="mt-4">
+          <PrecoAuto />
+        </TabsContent>
+
+        <TabsContent value="contrato" className="mt-4">
+          <ContratoModelo />
+        </TabsContent>
 
         <TabsContent value="taxas" className="mt-4">
           <Cartao titulo="Taxas extras" acao={<Button size="sm" className="gap-1.5" onClick={() => setTaxa({ nome: "", cobranca: "por_estadia", valor: 0, a_partir_hospede: 0, imoveis: [], opcional: false, ativo: true })}><Plus className="h-4 w-4" /> Nova taxa</Button>}>
@@ -166,7 +184,7 @@ function RegrasPage() {
                 </tbody>
               </table>
             )}
-            <p className="px-5 py-3 text-xs text-muted-foreground">Hoje a Channex recebe um preço único por imóvel. Para mandar um preço diferente por canal, é preciso criar uma tarifa por canal na Channex; a margem daqui fica pronta para isso.</p>
+            <p className="px-5 py-3 text-xs text-muted-foreground">Em "Regras de reserva", o botão "Enviar para a Channex" cria uma tarifa por canal com esta margem (derivada da tarifa padrão). Depois, na Channex, ligue cada canal à tarifa dele.</p>
           </Cartao>
         </TabsContent>
 

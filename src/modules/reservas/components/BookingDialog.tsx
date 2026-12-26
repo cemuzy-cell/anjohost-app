@@ -5,9 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { Booking, Listing, Rate } from "../lib/db";
-import { CHANNELS, notifyChannex, quote, saveBooking } from "../lib/db";
+import { FileText, Plus, Trash2 } from "lucide-react";
+import type { Booking, HospedeReserva, Listing, Rate } from "../lib/db";
+import { CHANNELS, db, loadHospedes, notifyChannex, quote, saveBooking, saveHospedes } from "../lib/db";
 import { addDays, brl } from "../lib/dates";
+import { validarEstadia, type RegraEstadia } from "../lib/regras-reserva";
 
 export type BookingDraft = Partial<Booking> & { listing_id: string; check_in: string; check_out: string };
 
@@ -26,17 +28,36 @@ export function BookingDialog({ draft, listings, rates, onClose, onSaved }: Prop
   const [totalTouched, setTotalTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [acomp, setAcomp] = useState<HospedeReserva[]>([]);
+  const [regras, setRegras] = useState<RegraEstadia[]>([]);
   useEffect(() => {
     setConfirmCancel(false);
     setF(draft);
     setTotalTouched(Boolean(draft?.id));
+    setAcomp([]);
+    if (draft?.id) void loadHospedes(draft.id).then((h) => setAcomp(h.filter((x) => !x.principal))).catch(() => {});
   }, [draft]);
+  useEffect(() => {
+    void db.from("ch_regras_estadia").select("id,nome,imoveis,de,ate,dias_semana,min_noites,ativo").eq("ativo", true).then(({ data }) => setRegras((data ?? []) as RegraEstadia[]));
+  }, []);
 
   const listing = listings.find((l) => l.id === f?.listing_id);
   const q = useMemo(
-    () => (listing && f && f.check_out > f.check_in ? quote(listing, f.check_in, f.check_out, rates) : null),
+    () => (listing && f && f.check_out > f.check_in ? quote(listing, f.check_in, f.check_out, rates, f.guests) : null),
     [listing, f, rates],
   );
+  const aviso = useMemo(() => {
+    if (!listing || !f || f.check_out <= f.check_in) return null;
+    const v = validarEstadia(
+      { id: listing.id, base_price: listing.base_price, min_stay: listing.min_stay, max_guests: listing.max_guests, hospedes_incluidos: listing.hospedes_incluidos ?? null, valor_hospede_extra: listing.valor_hospede_extra ?? 0, max_noites: listing.max_noites ?? null, sem_checkin: listing.sem_checkin ?? [], sem_checkout: listing.sem_checkout ?? [] },
+      f.check_in,
+      f.check_out,
+      f.guests ?? null,
+      regras,
+      rates.get(`${listing.id}|${f.check_in}`)?.min_stay ?? null,
+    );
+    return v.ok ? null : v.motivo;
+  }, [listing, f, regras, rates]);
   if (!f) return null;
   const set = (patch: Partial<BookingDraft>) => setF({ ...f, ...patch });
   const total = totalTouched ? f.total ?? null : q?.total ?? null;
@@ -47,7 +68,8 @@ export function BookingDialog({ draft, listings, rates, onClose, onSaved }: Prop
     if (f.check_out <= f.check_in) { toast.error("O check-out precisa ser depois do check-in."); return; }
     setBusy(true);
     try {
-      await saveBooking({ ...f, guest_name: f.guest_name.trim(), total, status: status ?? f.status ?? "confirmada" });
+      const id = await saveBooking({ ...f, guest_name: f.guest_name.trim(), total, status: status ?? f.status ?? "confirmada" });
+      if (id && status !== "cancelada") await saveHospedes(id, acomp);
       // disponibilidade mudou: avisa a Channex nas datas antigas e novas
       // reserva nova: so as datas dela; alteracao: datas antigas e novas (e o imovel antigo, se mudou)
       // so as noites afetadas: as da reserva nova e, se foi alterada, as antigas (sem os dias do meio)
@@ -82,7 +104,7 @@ export function BookingDialog({ draft, listings, rates, onClose, onSaved }: Prop
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-h-[92vh] max-w-lg overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display text-xl">{f.id ? "Reserva" : "Nova reserva"}</DialogTitle>
         </DialogHeader>
@@ -138,6 +160,39 @@ export function BookingDialog({ draft, listings, rates, onClose, onSaved }: Prop
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
+              <Label>Documento (CPF ou passaporte)</Label>
+              <Input value={f.documento ?? ""} onChange={(e) => set({ documento: e.target.value })} placeholder="opcional" />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Contato de emergência</Label>
+              <Input value={f.contato_emergencia ?? ""} onChange={(e) => set({ contato_emergencia: e.target.value })} placeholder="nome e telefone" />
+            </div>
+          </div>
+          <div className="space-y-2 rounded-lg border border-border p-3">
+            <div className="flex items-center justify-between">
+              <Label>Acompanhantes</Label>
+              <Button type="button" size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => setAcomp([...acomp, { nome: "", documento: null, nascimento: null, telefone: null, email: null, principal: false }])}>
+                <Plus className="h-3.5 w-3.5" /> Adicionar hóspede
+              </Button>
+            </div>
+            {!acomp.length && <p className="text-xs text-muted-foreground">Nomes e documentos de quem vai junto, para o condomínio e o contrato.</p>}
+            {acomp.map((h, i) => {
+              const up = (p: Partial<HospedeReserva>) => setAcomp(acomp.map((x, j) => (j === i ? { ...x, ...p } : x)));
+              return (
+                <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2">
+                  <Input className="h-9" value={h.nome} onChange={(e) => up({ nome: e.target.value })} placeholder="Nome" />
+                  <Input className="h-9" value={h.documento ?? ""} onChange={(e) => up({ documento: e.target.value })} placeholder="Documento" />
+                  <Button type="button" size="icon" variant="ghost" className="h-9 w-9" onClick={() => setAcomp(acomp.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
+                  <Input className="h-9" value={h.telefone ?? ""} onChange={(e) => up({ telefone: e.target.value })} placeholder="Telefone (opcional)" />
+                  <Input className="h-9" type="date" value={h.nascimento ?? ""} onChange={(e) => up({ nascimento: e.target.value || null })} title="Nascimento (opcional)" />
+                  <span />
+                </div>
+              );
+            })}
+            {f.guests != null && acomp.length + 1 > f.guests && <p className="text-xs text-amber-700">Há mais pessoas listadas ({acomp.length + 1}) do que hóspedes na reserva ({f.guests}).</p>}
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
               <Label>Canal</Label>
               <select className={field} value={f.channel ?? "direto"} onChange={(e) => set({ channel: e.target.value })}>
                 {Object.entries(CHANNELS).map(([k, c]) => (
@@ -165,6 +220,7 @@ export function BookingDialog({ draft, listings, rates, onClose, onSaved }: Prop
             {q && (
               <p className="text-xs text-muted-foreground">
                 {q.nights} noite(s) pelo calendário: {brl(q.total)}
+                {q.extra > 0 && ` (inclui ${brl(q.extra)} de hóspede extra)`}
                 {totalTouched && (
                   <button type="button" className="ml-2 underline" onClick={() => { setTotalTouched(false); set({ total: null }); }}>
                     usar este valor
@@ -173,6 +229,7 @@ export function BookingDialog({ draft, listings, rates, onClose, onSaved }: Prop
               </p>
             )}
           </div>
+          {aviso && <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800">Fora das regras do imóvel: {aviso}</p>}
           <div className="space-y-1.5">
             <Label>Observações</Label>
             <Textarea rows={2} value={f.notes ?? ""} onChange={(e) => set({ notes: e.target.value })} />
@@ -187,7 +244,14 @@ export function BookingDialog({ draft, listings, rates, onClose, onSaved }: Prop
               {confirmCancel ? "Confirmar cancelamento" : "Cancelar reserva"}
             </Button>
           ) : <span />}
-          <Button onClick={() => save()} disabled={busy}>{busy ? "Salvando…" : "Salvar"}</Button>
+          <div className="flex gap-2">
+            {f.id && (
+              <Button variant="outline" className="gap-1.5" asChild>
+                <a href={`/reservas/contrato/${f.id}`} target="_blank" rel="noreferrer"><FileText className="h-4 w-4" /> Contrato</a>
+              </Button>
+            )}
+            <Button onClick={() => save()} disabled={busy}>{busy ? "Salvando…" : "Salvar"}</Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>

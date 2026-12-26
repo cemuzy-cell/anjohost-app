@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Download, Loader2, MessageCircle, Search, Wallet } from "lucide-react";
+import { Download, FileText, Loader2, MessageCircle, Search, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,6 +27,7 @@ function HospedesPage() {
   const [ims, setIms] = useState<(Imovel & { politica_id: string | null })[]>([]);
   const [pols, setPols] = useState<Politica[]>([]);
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
+  const [acomp, setAcomp] = useState<{ booking_id: string; nome: string; telefone: string | null; email: string | null }[]>([]);
   const [soDiretas, setSoDiretas] = useState(true);
   const [soAbertas, setSoAbertas] = useState(true);
   const [busca, setBusca] = useState("");
@@ -43,6 +44,8 @@ function HospedesPage() {
         db.from("politicas_cancelamento").select("*"),
         db.from("hosp_pedidos").select("*").order("created_at", { ascending: false }).limit(100),
       ]);
+      const ac = await db.from("ch_reserva_hospedes").select("booking_id,nome,telefone,email").limit(2000);
+      setAcomp((ac.data ?? []) as { booking_id: string; nome: string; telefone: string | null; email: string | null }[]);
       falhou(p.error);
       falhou(pd.error);
       setRs(r);
@@ -92,9 +95,20 @@ function HospedesPage() {
       c.email = c.email || r.email;
       m.set(k, c);
     }
+    // acompanhantes com telefone ou e-mail também viram contato
+    const porReserva = new Map((rs ?? []).map((r) => [r.id, r]));
+    for (const a of acomp) {
+      const r = porReserva.get(a.booking_id);
+      if (!r || r.status !== "confirmada" || (!a.telefone && !a.email)) continue;
+      const k = (a.telefone ?? "").replace(/\D/g, "") || a.email?.toLowerCase() || a.nome.toLowerCase();
+      const c = m.get(k) ?? { nome: a.nome, phone: a.telefone, email: a.email, estadias: 0, ultima: r.check_in, total: 0 };
+      c.estadias++;
+      if (r.check_in > c.ultima) c.ultima = r.check_in;
+      m.set(k, c);
+    }
     const q = busca.trim().toLowerCase();
     return [...m.values()].filter((c) => !q || [c.nome, c.phone, c.email].some((v) => v?.toLowerCase().includes(q))).sort((a, b) => b.ultima.localeCompare(a.ultima));
-  }, [rs, busca]);
+  }, [rs, busca, acomp]);
 
   function baixarContatos() {
     const linhas = ["Nome;Telefone;E-mail;Estadias;Última entrada;Total gasto", ...contatos.map((c) => [c.nome, c.phone ?? "", c.email ?? "", c.estadias, dataBR(c.ultima), c.total.toFixed(2).replace(".", ",")].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";"))];
@@ -148,6 +162,7 @@ function HospedesPage() {
                             <div className="flex justify-end gap-1">
                               {saldo > 0 && <Button size="sm" className="gap-1" onClick={() => { setPagar(r); setValor(saldo.toFixed(2).replace(".", ",")); setData(hoje); }}><Wallet className="h-3.5 w-3.5" /> Recebi</Button>}
                               {saldo > 0 && wa && <Button size="icon" variant="ghost" asChild title="Cobrar no WhatsApp"><a href={wa} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" /></a></Button>}
+                              <Button size="icon" variant="ghost" asChild title="Contrato de locação"><a href={`/reservas/contrato/${r.id}`} target="_blank" rel="noreferrer"><FileText className="h-4 w-4" /></a></Button>
                             </div>
                           </td>
                         </tr>

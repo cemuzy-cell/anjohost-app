@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase as typedClient } from "@/integrations/supabase/client";
 import { addDays, range, weekday } from "./dates";
 import { channexEnqueue } from "./channex.functions";
+import { diariaPorHospedes } from "./regras-reserva";
 
 export type AriChange = { listingId: string; from: string; to: string; fields: ("rate" | "min_stay" | "stop_sell" | "availability")[] };
 
@@ -41,6 +42,11 @@ export type Listing = {
   sort_order: number;
   channex_room_type_id: string | null;
   channex_rate_plan_id: string | null;
+  hospedes_incluidos?: number | null;
+  valor_hospede_extra?: number;
+  max_noites?: number | null;
+  sem_checkin?: number[];
+  sem_checkout?: number[];
 };
 
 export type Rate = {
@@ -67,6 +73,8 @@ export type Booking = {
   hora_entrada?: string | null;
   hora_saida?: string | null;
   valor_pago?: number;
+  documento?: string | null;
+  contato_emergencia?: string | null;
 };
 
 export const CHANNELS: Record<string, { label: string; className: string }> = {
@@ -97,7 +105,7 @@ export function translate(msg: string): string {
 export async function loadListings(): Promise<Listing[]> {
   const { data, error } = await db
     .from("ch_listings")
-    .select("id,name,short_name,base_price,min_stay,max_guests,active,sort_order,channex_room_type_id,channex_rate_plan_id")
+    .select("id,name,short_name,base_price,min_stay,max_guests,active,sort_order,channex_room_type_id,channex_rate_plan_id,hospedes_incluidos,valor_hospede_extra,max_noites,sem_checkin,sem_checkout")
     .eq("active", true)
     .order("sort_order")
     .order("name");
@@ -111,7 +119,7 @@ export async function loadWindow(start: string, days: number) {
     db.from("ch_rates").select("listing_id,date,price,min_stay,closed").gte("date", start).lt("date", end),
     db
       .from("ch_bookings")
-      .select("id,listing_id,guest_name,guests,phone,channel,check_in,check_out,total,status,notes,email,hora_entrada,hora_saida,valor_pago")
+      .select("id,listing_id,guest_name,guests,phone,channel,check_in,check_out,total,status,notes,email,hora_entrada,hora_saida,valor_pago,documento,contato_emergencia")
       .neq("status", "cancelada")
       .lt("check_in", end)
       .gt("check_out", start)
@@ -236,21 +244,55 @@ export async function saveBooking(b: Partial<Booking> & Pick<Booking, "listing_i
     email: b.email || null,
     hora_entrada: b.hora_entrada || null,
     hora_saida: b.hora_saida || null,
+    documento: b.documento || null,
+    contato_emergencia: b.contato_emergencia || null,
   };
-  const q = b.id ? db.from("ch_bookings").update(payload).eq("id", b.id) : db.from("ch_bookings").insert(payload);
-  const { error } = await q;
+  const q = b.id ? db.from("ch_bookings").update(payload).eq("id", b.id).select("id").single() : db.from("ch_bookings").insert(payload).select("id").single();
+  const { data, error } = await q;
   fail(error);
+  return (data as { id: string } | null)?.id ?? b.id ?? null;
+}
+
+export type HospedeReserva = { id?: string; nome: string; documento: string | null; nascimento: string | null; telefone: string | null; email: string | null; principal: boolean };
+
+export async function loadHospedes(bookingId: string): Promise<HospedeReserva[]> {
+  const { data, error } = await db.from("ch_reserva_hospedes").select("id,nome,documento,nascimento,telefone,email,principal").eq("booking_id", bookingId).order("created_at");
+  fail(error);
+  return (data ?? []) as HospedeReserva[];
+}
+
+/** Regrava a lista de acompanhantes da reserva. */
+export async function saveHospedes(bookingId: string, lista: HospedeReserva[]) {
+  const limpos = lista.filter((h) => h.nome.trim()).map((h) => ({
+    booking_id: bookingId,
+    nome: h.nome.trim(),
+    documento: h.documento?.trim() || null,
+    nascimento: h.nascimento || null,
+    telefone: h.telefone?.trim() || null,
+    email: h.email?.trim() || null,
+    principal: false,
+  }));
+  const { error: e1 } = await db.from("ch_reserva_hospedes").delete().eq("booking_id", bookingId).eq("principal", false);
+  fail(e1);
+  if (limpos.length) {
+    const { error: e2 } = await db.from("ch_reserva_hospedes").insert(limpos);
+    fail(e2);
+  }
 }
 
 /** Soma das diarias do periodo (check-out nao conta). */
-export function quote(listing: Listing, checkIn: string, checkOut: string, rates: Map<string, Rate>) {
+export function quote(listing: Listing, checkIn: string, checkOut: string, rates: Map<string, Rate>, hospedes?: number | null) {
   let total = 0;
   let nights = 0;
+  let extra = 0;
   for (let d = checkIn; d < checkOut; d = addDays(d, 1)) {
-    total += rates.get(`${listing.id}|${d}`)?.price ?? listing.base_price;
+    const diaria = rates.get(`${listing.id}|${d}`)?.price ?? listing.base_price;
+    const comHospedes = hospedes ? diariaPorHospedes({ hospedes_incluidos: listing.hospedes_incluidos ?? null, max_guests: listing.max_guests, valor_hospede_extra: listing.valor_hospede_extra ?? 0 }, diaria, hospedes) : diaria;
+    extra += comHospedes - diaria;
+    total += comHospedes;
     nights++;
   }
-  return { total, nights };
+  return { total, nights, extra };
 }
 
 /** Grava precos e estadias minimas sugeridos (mantem o fechamento) e avisa a Channex so do que mudou. */
