@@ -78,3 +78,22 @@ export async function carregarAnalitica(de: string, ate: string) {
     comissao,
   };
 }
+
+/** Imoveis, reservas, lancamentos e comissoes de um intervalo de meses (para o simulador de impostos). */
+export async function carregarPeriodo(inicio: string, fim: string) {
+  const [im, rs, lc, cn] = await Promise.all([
+    sb.from("ch_listings").select("id,name,proprietario,taxa_limpeza,custo_limpeza,taxa_adm_pct,active").order("sort_order").order("name"),
+    sb.from("ch_bookings").select("id,listing_id,channel,check_in,check_out,total,status").lt("check_in", fim).gte("check_out", inicio),
+    sb.from("fin_lancamentos").select("*").gte("data", inicio).lt("data", fim),
+    sb.from("fin_canais").select("canal,comissao_pct"),
+  ]);
+  for (const r of [im, rs, lc, cn]) falhou(r.error);
+  const comissao = Object.fromEntries(((cn.data ?? []) as { canal: string; comissao_pct: number }[]).map((c) => [c.canal, Number(c.comissao_pct)]));
+  for (const [c, v] of Object.entries(CANAIS_PADRAO)) if (!(c in comissao)) comissao[c] = v;
+  return {
+    imoveis: ((im.data ?? []) as ImovelCfg[]).map((i) => ({ ...i, taxa_limpeza: Number(i.taxa_limpeza), custo_limpeza: Number(i.custo_limpeza), taxa_adm_pct: Number(i.taxa_adm_pct) })),
+    reservas: (rs.data ?? []) as Reserva[],
+    lancamentos: ((lc.data ?? []) as Lancamento[]).map((l) => ({ ...l, valor: Number(l.valor) })),
+    comissao,
+  };
+}

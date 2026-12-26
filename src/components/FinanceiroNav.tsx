@@ -1,9 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BarChart3, Wallet } from "lucide-react";
+import { BarChart3, Calculator, Wallet } from "lucide-react";
 
 const ABAS = [
   { to: "/financeiro", label: "Resultado do mês", icon: Wallet, exato: true },
   { to: "/financeiro/analitica", label: "Analítica", icon: BarChart3 },
+  { to: "/financeiro/impostos", label: "Simulador de impostos", icon: Calculator },
 ] as const;
 
 export function FinanceiroNav() {

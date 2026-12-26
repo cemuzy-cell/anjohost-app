@@ -40,6 +40,7 @@ import { Route as CrmAuthRouteImport } from './routes/crm/auth'
 import { Route as CrmImoveisRouteImport } from './routes/crm/imoveis'
 import { Route as FinanceiroIndexRouteImport } from './routes/financeiro/index'
 import { Route as FinanceiroAnaliticaRouteImport } from './routes/financeiro/analitica'
+import { Route as FinanceiroImpostosRouteImport } from './routes/financeiro/impostos'
 import { Route as HTokenRouteImport } from './routes/h/$token'
 import { Route as InventarioIndexRouteImport } from './routes/inventario/index'
 import { Route as InventarioAuthRouteImport } from './routes/inventario/auth'
@@ -313,6 +314,11 @@ const FinanceiroIndexRoute = FinanceiroIndexRouteImport.update({
 const FinanceiroAnaliticaRoute = FinanceiroAnaliticaRouteImport.update({
   id: '/analitica',
   path: '/analitica',
+  getParentRoute: () => FinanceiroRouteRoute,
+} as any)
+const FinanceiroImpostosRoute = FinanceiroImpostosRouteImport.update({
+  id: '/impostos',
+  path: '/impostos',
   getParentRoute: () => FinanceiroRouteRoute,
 } as any)
 const HTokenRoute = HTokenRouteImport.update({
@@ -1002,6 +1008,7 @@ export interface FileRoutesByFullPath {
   '/crm/auth': typeof CrmAuthRoute
   '/crm/imoveis': typeof CrmImoveisRoute
   '/financeiro/analitica': typeof FinanceiroAnaliticaRoute
+  '/financeiro/impostos': typeof FinanceiroImpostosRoute
   '/h/$token': typeof HTokenRoute
   '/inventario/auth': typeof InventarioAuthRoute
   '/inventario/distrato': typeof InventarioDistratoRoute
@@ -1144,6 +1151,7 @@ export interface FileRoutesByTo {
   '/crm/auth': typeof CrmAuthRoute
   '/crm/imoveis': typeof CrmImoveisRoute
   '/financeiro/analitica': typeof FinanceiroAnaliticaRoute
+  '/financeiro/impostos': typeof FinanceiroImpostosRoute
   '/h/$token': typeof HTokenRoute
   '/inventario/auth': typeof InventarioAuthRoute
   '/inventario/distrato': typeof InventarioDistratoRoute
@@ -1288,6 +1296,7 @@ export interface FileRoutesById {
   '/crm/auth': typeof CrmAuthRoute
   '/crm/imoveis': typeof CrmImoveisRoute
   '/financeiro/analitica': typeof FinanceiroAnaliticaRoute
+  '/financeiro/impostos': typeof FinanceiroImpostosRoute
   '/h/$token': typeof HTokenRoute
   '/inventario/auth': typeof InventarioAuthRoute
   '/inventario/distrato': typeof InventarioDistratoRoute
@@ -1434,6 +1443,7 @@ export interface FileRouteTypes {
     | '/crm/auth'
     | '/crm/imoveis'
     | '/financeiro/analitica'
+    | '/financeiro/impostos'
     | '/h/$token'
     | '/inventario/auth'
     | '/inventario/distrato'
@@ -1576,6 +1586,7 @@ export interface FileRouteTypes {
     | '/crm/auth'
     | '/crm/imoveis'
     | '/financeiro/analitica'
+    | '/financeiro/impostos'
     | '/h/$token'
     | '/inventario/auth'
     | '/inventario/distrato'
@@ -1719,6 +1730,7 @@ export interface FileRouteTypes {
     | '/crm/auth'
     | '/crm/imoveis'
     | '/financeiro/analitica'
+    | '/financeiro/impostos'
     | '/h/$token'
     | '/inventario/auth'
     | '/inventario/distrato'
@@ -2092,6 +2104,13 @@ declare module '@tanstack/react-router' {
       path: '/analitica'
       fullPath: '/financeiro/analitica'
       preLoaderRoute: typeof FinanceiroAnaliticaRouteImport
+      parentRoute: typeof FinanceiroRouteRoute
+    }
+    '/financeiro/impostos': {
+      id: '/financeiro/impostos'
+      path: '/impostos'
+      fullPath: '/financeiro/impostos'
+      preLoaderRoute: typeof FinanceiroImpostosRouteImport
       parentRoute: typeof FinanceiroRouteRoute
     }
     '/h/$token': {
@@ -3079,11 +3098,13 @@ const CrmRouteRouteWithChildren = CrmRouteRoute._addFileChildren(
 
 interface FinanceiroRouteRouteChildren {
   FinanceiroAnaliticaRoute: typeof FinanceiroAnaliticaRoute
+  FinanceiroImpostosRoute: typeof FinanceiroImpostosRoute
   FinanceiroIndexRoute: typeof FinanceiroIndexRoute
 }
 
 const FinanceiroRouteRouteChildren: FinanceiroRouteRouteChildren = {
   FinanceiroAnaliticaRoute: FinanceiroAnaliticaRoute,
+  FinanceiroImpostosRoute: FinanceiroImpostosRoute,
   FinanceiroIndexRoute: FinanceiroIndexRoute,
 }
 
