@@ -105,6 +105,7 @@ export function instrucoesWhatsapp(cfg: WaConfig): string {
     "PLANOS (anuidade + manutenção mensal; anuidade no Hotmart, 7 dias de garantia)",
     `- Essencial, de 1 a 4 imóveis: R$ 648,40 por ano (ou 12x de R$ 54,04). Inclui 10 ocorrências por ano. Link: ${link(cfg.link_essencial)}`,
     `- Operação, de 5 a 40 imóveis: R$ 1.621 por ano (ou 12x de R$ 135,09). Inclui ocorrências ilimitadas. Link: ${link(cfg.link_operacao)}`,
+    "- Contagem de imóveis: cada unidade anunciada conta como 1. Quarto alugado separado conta como 1 unidade (ex.: 1 casa com 7 quartos alugados por quarto = 7 unidades = plano Operação). Se não souber se aluga inteiro ou por quarto, pergunte.",
     "",
     "MANUTENÇÃO MENSAL",
     "- Padrão (co-host por IA; atendimento humano só nas ocorrências do plano): R$ 100 por mês no Essencial e R$ 200 por mês no Operação.",
