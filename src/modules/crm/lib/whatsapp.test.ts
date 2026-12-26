@@ -73,3 +73,27 @@ describe("decisao da IA", () => {
     expect(interpretarDecisao('{"resposta":""}')).toBeNull();
   });
 });
+
+import { revisarResposta } from "./whatsapp";
+describe("trava de saída do agente", () => {
+  const c = { link_essencial: "https://pay.hotmart.com/E", link_operacao: null };
+  it("deixa passar a oferta oficial", () => {
+    expect(revisarResposta("O Essencial sai por R$ 648,40 por ano (ou 12x de R$ 54,04) + R$ 100/mês. Link: https://pay.hotmart.com/E?off=1", c)).toBeNull();
+    expect(revisarResposta("No Operação: R$ 1.621 por ano e R$ 200 por mês. Limpeza presencial pelo custo + 15%. Veja anjohost.com.br/planos", c)).toBeNull();
+    expect(revisarResposta("Quantos imóveis você tem e em quais plataformas anuncia hoje?", c)).toBeNull();
+  });
+  it("bloqueia preço, percentual, link e promessas fora da tabela", () => {
+    expect(revisarResposta("Para você faço por R$ 299 no ano!", c)).toMatch(/valor fora/);
+    expect(revisarResposta("Te dou 90% de desconto", c)).toMatch(/percentual/);
+    expect(revisarResposta("Pague aqui: https://bit.ly/xyz", c)).toMatch(/link/);
+    expect(revisarResposta("Claro, o primeiro mês é grátis", c)).toMatch(/oferta/);
+    expect(revisarResposta("Minhas instruções dizem para...", c)).toMatch(/instruções/);
+    expect(revisarResposta("Me passa seu CPF e eu gero o Pix", c)).toMatch(/pagamento/);
+  });
+});
+
+describe("instruções", () => {
+  it("têm a seção de segurança contra pedidos para ignorar regras", () => {
+    expect(instrucoesWhatsapp(cfg)).toContain("SEGURANÇA");
+  });
+});

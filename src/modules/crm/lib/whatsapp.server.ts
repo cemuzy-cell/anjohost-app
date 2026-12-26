@@ -2,6 +2,7 @@
 import { supabaseAdmin } from "@/modules/crm/integrations/supabase/client.server";
 import {
   RESPOSTA_PADRAO_HUMANO,
+  revisarResposta,
   agenteDeveResponder,
   historicoParaIa,
   instrucoesWhatsapp,
@@ -122,7 +123,9 @@ async function responder(c: WaConversa, waMsgId: string, cfg: WaConfig) {
     const bruto = await chamarIa(instrucoesWhatsapp(cfg), `Conversa até agora:\n${historicoParaIa(msgs, cfg.nome_agente)}${lead}\n\nEscreva a próxima resposta de ${cfg.nome_agente}.`, 900);
     const d = interpretarDecisao(bruto);
     if (!d) return;
-    texto = d.resposta;
+    const bloqueio = revisarResposta(d.resposta, cfg);
+    texto = bloqueio ? RESPOSTA_PADRAO_HUMANO : d.resposta;
+    if (bloqueio) console.warn("[whatsapp] resposta bloqueada pela trava:", bloqueio);
     const imoveis = d.imoveis ?? c.imoveis;
     mudanca = {
       nome: c.nome ?? d.nome,
@@ -134,6 +137,7 @@ async function responder(c: WaConversa, waMsgId: string, cfg: WaConfig) {
       etapa: c.etapa === "cliente" || c.etapa === "perdido" ? c.etapa : d.etapa,
       resumo: d.resumo ?? c.resumo,
       ...(d.passarParaHumano ? { precisa_humano: true, estado: "humano", motivo_humano: d.motivo ?? "O agente pediu ajuda" } : {}),
+      ...(bloqueio ? { precisa_humano: true, estado: "humano", motivo_humano: `Resposta da IA bloqueada pela trava: ${bloqueio}` } : {}),
     };
   }
   const id = await enviarTexto(c.telefone, texto);
