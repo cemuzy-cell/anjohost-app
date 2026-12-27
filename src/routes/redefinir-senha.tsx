@@ -39,7 +39,7 @@ function ResetPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F7F3EC] px-5">
+    <div className="flex min-h-screen items-center justify-center bg-background px-5">
       <div className="w-full max-w-[400px]">
         <div className="mb-10 flex items-center gap-2.5">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#152E2B]"><BrandMark className="h-7 w-7 text-[#D3A85B]" /></span>

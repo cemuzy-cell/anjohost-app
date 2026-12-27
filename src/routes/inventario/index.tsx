@@ -127,7 +127,7 @@ function Lista() {
                 key={a.id}
                 to="/inventario/acomodacao/$id"
                 params={{ id: a.id }}
-                className="group overflow-hidden rounded-xl border bg-card transition hover:-translate-y-0.5 hover:border-brand hover:shadow-lg"
+                className="group overflow-hidden rounded-xl border bg-card transition hover:border-brand hover:shadow-lg"
               >
                 <div className="relative">
                   <Foto src={a.fotos[0]} className="aspect-[16/9] w-full" />

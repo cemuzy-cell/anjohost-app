@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MODULES, moduleById } from "@/lib/modules";
+import { moduleById, modulosVisiveis } from "@/lib/modules";
 import { initials, signOutEverywhere, useSessionUser } from "@/lib/session";
 import { listarClientes, trocarCliente, useAcesso, type Cliente } from "@/lib/access";
 import { escolherIdioma, idioma, IDIOMAS, type Idioma } from "@/lib/i18n";
@@ -32,7 +32,7 @@ export function ModuleBar({ current }: { current: string }) {
   const acesso = useAcesso();
   const mod = moduleById(current);
   const Icon = mod?.icon ?? LayoutGrid;
-  const visiveis = acesso ? MODULES.filter((m) => acesso.blocos.includes(m.bloco)) : MODULES;
+  const visiveis = modulosVisiveis(acesso);
   const [clientes, setClientes] = useState<Cliente[]>([]);
   useEffect(() => {
     if (acesso?.cliente_id) void listarClientes().then(setClientes).catch(() => setClientes([]));
@@ -40,26 +40,26 @@ export function ModuleBar({ current }: { current: string }) {
   const podeTrocar = clientes.length > 1;
 
   return (
-    <header className="app-topbar sticky top-0 z-50 bg-[#152E2B] shadow-[inset_0_-1px_0_rgb(255_255_255/0.08)] text-[#F4EFE7] print:hidden">
+    <header className="app-topbar sticky top-0 z-50 border-b border-border bg-card/95 text-foreground backdrop-blur print:hidden">
       <div className="flex h-14 items-center gap-2 px-3 sm:px-4">
-        <Link to="/" className="flex shrink-0 items-center gap-2 rounded-lg px-1.5 py-1 transition hover:bg-white/5">
-          <BrandMark className="h-7 w-7 text-[#D3A85B]" />
-          <span className="font-display text-[17px] font-semibold tracking-tight">
-            Anjo <span className="text-[#D3A85B]">Host</span>
+        <Link to="/" className="flex shrink-0 items-center gap-2 rounded-lg px-1.5 py-1 transition hover:bg-secondary">
+          <BrandMark className="h-7 w-7 text-[#B8893B]" />
+          <span className="font-display text-[17px] font-medium tracking-tight text-[#1E3D3A]">
+            Anjo <span className="text-[#B8893B]">Host</span>
           </span>
         </Link>
 
         {acesso?.cliente_nome && (acesso.master || clientes.length > 1) && (
-          <span className="hidden max-w-[160px] truncate rounded-md bg-white/[0.08] px-2 py-1 text-[11px] font-medium text-[#F4EFE7]/80 xl:inline" title="Cliente atual">
+          <span className="hidden max-w-[160px] truncate rounded-md bg-secondary px-2 py-1 text-[11px] font-medium text-muted-foreground xl:inline" title="Cliente atual">
             {acesso.cliente_nome}
           </span>
         )}
-        <span className="mx-1 hidden h-6 w-px bg-white/15 sm:block" />
+        <span className="mx-1 hidden h-6 w-px bg-border sm:block" />
 
         {/* Celular: seletor de modulo */}
         <DropdownMenu>
-          <DropdownMenuTrigger className="flex min-w-0 items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm font-medium outline-none transition hover:bg-white/10 lg:hidden">
-            <Icon className="h-4 w-4 shrink-0 text-[#D3A85B]" />
+          <DropdownMenuTrigger className="flex min-w-0 items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm font-medium outline-none transition hover:bg-secondary lg:hidden">
+            <Icon className="h-4 w-4 shrink-0 text-[#B8893B]" />
             <span className="truncate">{mod?.title ?? "Início"}</span>
             <ChevronDown className="h-4 w-4 shrink-0 opacity-60" />
           </DropdownMenuTrigger>
@@ -89,12 +89,12 @@ export function ModuleBar({ current }: { current: string }) {
                 title={m.title}
                 className={
                   "group relative flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition " +
-                  (active ? "bg-white/[0.12] text-white" : "text-[#F4EFE7]/70 hover:bg-white/[0.06] hover:text-white")
+                  (active ? "text-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground")
                 }
               >
-                <m.icon className={"h-4 w-4 " + (active ? "text-[#D3A85B]" : "opacity-70 group-hover:opacity-100")} />
+                <m.icon className={"h-4 w-4 " + (active ? "text-[#B8893B]" : "opacity-60 group-hover:opacity-100")} />
                 {m.short}
-                {active && <span className="absolute inset-x-2.5 -bottom-[11px] h-0.5 rounded-full bg-[#D3A85B]" />}
+                {active && <span className="absolute inset-x-2.5 -bottom-[11px] h-0.5 rounded-full bg-[#B8893B]" />}
               </a>
             );
           })}
@@ -102,8 +102,8 @@ export function ModuleBar({ current }: { current: string }) {
 
         <div className="ml-auto flex items-center">
           <DropdownMenu>
-            <DropdownMenuTrigger className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 outline-none transition hover:bg-white/10">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-[#D3A85B] text-xs font-semibold text-[#152E2B]">
+            <DropdownMenuTrigger className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 outline-none transition hover:bg-secondary">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-[#1E3D3A] text-xs font-semibold text-[#F4EFE7]">
                 {user ? initials(user.name) : "·"}
               </span>
               <span className="hidden max-w-[140px] truncate text-sm font-medium xl:block">{user?.name ?? ""}</span>

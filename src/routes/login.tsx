@@ -75,32 +75,30 @@ function LoginPage() {
   };
 
   return (
-    <div className="grid min-h-screen bg-[#F7F3EC] lg:grid-cols-[1.05fr_1fr]">
+    <div className="grid min-h-screen bg-background lg:grid-cols-[1.05fr_1fr]">
       {/* Painel da marca */}
       <aside className="relative hidden overflow-hidden bg-[#152E2B] text-[#F4EFE7] lg:flex lg:flex-col">
-        <div className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-[#D3A85B]/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-48 -left-24 h-[460px] w-[460px] rounded-full bg-[#4F7A73]/30 blur-3xl" />
         <div className="relative flex flex-1 flex-col px-14 py-12">
           <div className="flex items-center gap-2.5">
             <BrandMark className="h-9 w-9 text-[#D3A85B]" />
-            <span className="font-display text-2xl font-semibold tracking-tight">Anjo <span className="text-[#D3A85B]">Host</span></span>
+            <span className="font-display text-2xl font-medium tracking-tight">Anjo <span className="text-[#D3A85B]">Host</span></span>
           </div>
           <div className="my-auto max-w-lg py-16">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D3A85B]">Gestão de temporada</p>
-            <h1 className="mt-4 font-display text-[44px] font-semibold leading-[1.08] tracking-tight">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D3A85B]">Temporada, pousadas e hostels</p>
+            <h1 className="mt-4 font-display text-[46px] font-normal leading-[1.06] tracking-tight">
               Toda a operação do seu imóvel em um só lugar.
             </h1>
             <p className="mt-5 text-[15px] leading-relaxed text-[#F4EFE7]/70">
               Reservas, limpezas, atendimento, equipe e proprietários. Um login, todos os módulos.
             </p>
-            <div className="mt-10 grid grid-cols-3 gap-2.5">
+            <ul className="mt-10 grid grid-cols-2 gap-x-8 border-t border-white/10 pt-6 text-[13px] text-[#F4EFE7]/75">
               {MODULES.map((m) => (
-                <div key={m.id} className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-[13px] text-[#F4EFE7]/85">
-                  <m.icon className="h-4 w-4 shrink-0 text-[#D3A85B]" />
-                  <span className="truncate">{m.short}</span>
-                </div>
+                <li key={m.id} className="flex items-center gap-2 border-b border-white/[0.06] py-2">
+                  <m.icon className="h-4 w-4 shrink-0 text-[#D3A85B]" strokeWidth={1.75} />
+                  <span className="truncate">{m.title}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
           <p className="text-xs text-[#F4EFE7]/45">© {new Date().getFullYear()} Anjo Host · anjohost.com.br</p>
         </div>
@@ -114,11 +112,11 @@ function LoginPage() {
             <span className="font-display text-2xl font-semibold tracking-tight text-[#152E2B]">Anjo <span className="text-[#B8893B]">Host</span></span>
           </div>
 
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-[#1A201E]">{titles[mode][0]}</h2>
+          <h2 className="font-display text-3xl font-medium tracking-tight text-[#1A201E]">{titles[mode][0]}</h2>
           <p className="mt-2 text-sm text-[#6A6259]">{titles[mode][1]}</p>
 
           {sent ? (
-            <div className="mt-8 rounded-2xl border border-[#D8CFC2] bg-white p-5 text-sm leading-relaxed text-[#1A201E] shadow-[0_1px_2px_rgb(0_0_0/0.04)]">
+            <div className="mt-8 rounded-2xl border border-[#D8CFC2] bg-white p-5 text-sm leading-relaxed text-[#1A201E]">
               {sent}
               <button type="button" onClick={() => { setSent(null); setMode("entrar"); }} className="mt-4 block font-semibold text-[#1E3D3A] hover:underline">
                 Voltar para o login
@@ -153,7 +151,7 @@ function LoginPage() {
                 </Field>
               )}
               <button type="submit" disabled={busy}
-                className="group mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1E3D3A] text-sm font-semibold text-[#F4EFE7] shadow-[0_10px_24px_-12px_rgb(30_61_58/0.7)] transition hover:bg-[#173230] disabled:opacity-60">
+                className="group mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#1E3D3A] text-sm font-semibold text-[#F4EFE7] transition hover:bg-[#173230] disabled:opacity-60">
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 {mode === "entrar" ? "Entrar" : mode === "criar" ? "Criar conta" : "Enviar link"}
                 {!busy && <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />}

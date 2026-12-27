@@ -137,8 +137,8 @@ function VendasPage() {
       )}
 
       <div className="grid gap-5 lg:grid-cols-[340px_1fr]">
-        <section className="rounded-2xl border border-[#E4DCCF] bg-white">
-          <div className="flex items-center justify-between border-b border-[#E4DCCF] px-4 py-3">
+        <section className="rounded-2xl border border-border bg-white">
+          <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <h2 className="font-display text-lg font-semibold">Conversas</h2>
             <select className="h-8 rounded-md border border-input bg-background px-2 text-xs" value={filtro} onChange={(e) => setFiltro(e.target.value as "todas" | "humano")}>
               <option value="todas">Todas ({lista.length})</option>
@@ -171,12 +171,12 @@ function VendasPage() {
         </section>
 
         {!sel ? (
-          <section className="rounded-2xl border border-[#E4DCCF] bg-white">
+          <section className="rounded-2xl border border-border bg-white">
             <Vazio>Escolha uma conversa.</Vazio>
           </section>
         ) : (
-          <section className="flex flex-col rounded-2xl border border-[#E4DCCF] bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4DCCF] px-5 py-3">
+          <section className="flex flex-col rounded-2xl border border-border bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3">
               <div>
                 <h2 className="font-display text-lg font-semibold">{sel.nome || `+${sel.telefone}`}</h2>
                 <p className="text-xs text-[#6A6259]">
@@ -211,12 +211,12 @@ function VendasPage() {
               </div>
             </div>
             {(sel.resumo || sel.motivo_humano) && (
-              <div className="border-b border-[#E4DCCF] bg-[#FAF7F2] px-5 py-2 text-xs text-[#6A6259]">
+              <div className="border-b border-border bg-[#FAF7F2] px-5 py-2 text-xs text-[#6A6259]">
                 {sel.resumo}
                 {sel.precisa_humano && sel.motivo_humano ? <span className="block font-medium text-red-800">Por que precisa de você: {sel.motivo_humano}</span> : null}
               </div>
             )}
-            <div className="max-h-[480px] flex-1 space-y-2 overflow-y-auto bg-[#F7F3EC] p-4">
+            <div className="max-h-[480px] flex-1 space-y-2 overflow-y-auto bg-background p-4">
               {msgs.map((m) => (
                 <div key={m.id} className={"flex " + (m.autor === "cliente" ? "justify-start" : "justify-end")}>
                   <div className={"max-w-[80%] rounded-2xl px-3 py-2 text-sm shadow-sm " + (m.autor === "cliente" ? "bg-white" : m.autor === "agente" ? "bg-[#DCEBE4]" : "bg-[#E8DFF5]")}>
@@ -230,7 +230,7 @@ function VendasPage() {
               ))}
               <div ref={fim} />
             </div>
-            <div className="flex gap-2 border-t border-[#E4DCCF] p-3">
+            <div className="flex gap-2 border-t border-border p-3">
               <Textarea
                 rows={2}
                 value={texto}

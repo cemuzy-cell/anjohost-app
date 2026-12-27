@@ -25,8 +25,8 @@ function GuiaHospede() {
     void obterGuia({ data: { token } }).then(setD).catch(() => setD({ ok: false }));
   }, [token]);
 
-  if (!d) return <div className="flex min-h-screen items-center justify-center bg-[#F7F3EC]"><Loader2 className="h-6 w-6 animate-spin text-[#1E3D3A]" /></div>;
-  if (!d.ok) return <div className="flex min-h-screen items-center justify-center bg-[#F7F3EC] p-6 text-center text-[#6A6259]">Este link não está mais ativo. Fale com o seu anfitrião.</div>;
+  if (!d) return <div className="flex min-h-screen items-center justify-center bg-background"><Loader2 className="h-6 w-6 animate-spin text-[#1E3D3A]" /></div>;
+  if (!d.ok) return <div className="flex min-h-screen items-center justify-center bg-background p-6 text-center text-[#6A6259]">Este link não está mais ativo. Fale com o seu anfitrião.</div>;
 
   const g = d.guia as Record<string, string>;
   const recs = (Array.isArray(d.guia["recomendacoes"]) ? d.guia["recomendacoes"] : []) as Rec[];
@@ -41,7 +41,7 @@ function GuiaHospede() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F3EC] pb-16 text-[#1A201E]">
+    <div className="min-h-screen bg-background pb-16 text-[#1A201E]">
       <header className="bg-[#152E2B] px-5 pb-10 pt-8 text-[#F4EFE7]">
         <div className="mx-auto max-w-xl">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D3A85B]">{d.anfitriao || "Sua estadia"}</p>
@@ -65,7 +65,7 @@ function GuiaHospede() {
           <Bloco icon={ShoppingBag} titulo="Extras para a sua estadia">
             <ul className="space-y-3">
               {d.extras.map((e) => (
-                <li key={e.id} className="flex items-center gap-3 rounded-xl border border-[#E4DCCF] p-3">
+                <li key={e.id} className="flex items-center gap-3 rounded-xl border border-border p-3">
                   <div className="flex-1"><p className="font-semibold">{e.nome}</p>{e.descricao && <p className="text-sm text-[#6A6259]">{e.descricao}</p>}<p className="mt-0.5 text-sm font-medium text-[#1E3D3A]">{e.preco ? brl(e.preco) : "sob consulta"}</p></div>
                   {pedido[e.id] === "ok" ? <span className="text-sm font-medium text-[#2F8F5B]">Pedido enviado</span> : (
                     <button onClick={() => void pedir(e.id, e.nome)} disabled={pedido[e.id] === "enviando"} className="rounded-xl bg-[#1E3D3A] px-4 py-2 text-sm font-semibold text-[#F4EFE7] disabled:opacity-60">{pedido[e.id] === "enviando" ? "…" : "Quero"}</button>
@@ -99,7 +99,7 @@ function GuiaHospede() {
 
 function Bloco({ icon: Icon, titulo, children }: { icon: typeof MapPin; titulo: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-[#E4DCCF] bg-white p-5 text-[15px] leading-relaxed shadow-[0_8px_24px_-20px_rgb(30_61_58/0.4)]">
+    <section className="rounded-2xl border border-border bg-white p-5 text-[15px] leading-relaxed">
       <h2 className="mb-2 flex items-center gap-2 font-display text-lg font-semibold"><Icon className="h-4 w-4 text-[#B8893B]" /> {titulo}</h2>
       {children}
     </section>

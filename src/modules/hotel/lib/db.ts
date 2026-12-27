@@ -1,0 +1,125 @@
+// Acesso ao banco do modulo Hotel (RLS isola por cliente atual).
+import { sb } from "@/lib/access";
+import { CONFIG_PADRAO, type CafeRegistro, type ConfigHotel, type Consumo, type Governanca, type Hospedagem, type Item, type Leito, type Quarto } from "./hotel";
+
+function ok<T>(r: { data: T | null; error: { message: string } | null }): T {
+  if (r.error) throw new Error(traduzir(r.error.message));
+  return (r.data ?? ([] as unknown)) as T;
+}
+
+export function traduzir(msg: string): string {
+  if (msg.includes("htl_hospedagens_sem_sobreposicao")) return "Essa cama ou quarto já está ocupado nessas datas.";
+  if (msg.includes("htl_hospedagens_datas")) return "A saída precisa ser depois da entrada.";
+  if (msg.includes("violates foreign key") && msg.includes("htl_hospedagens")) return "Há hospedagens ligadas a este quarto ou cama. Desative em vez de apagar.";
+  return msg;
+}
+
+const num = <T extends Record<string, unknown>>(o: T, ks: (keyof T)[]): T => {
+  const c = { ...o };
+  for (const k of ks) (c as Record<string, unknown>)[k as string] = Number(o[k] ?? 0);
+  return c;
+};
+
+export async function carregarEstrutura() {
+  const [q, l, c, i] = await Promise.all([
+    sb.from("htl_quartos").select("*").order("ordem").order("nome"),
+    sb.from("htl_leitos").select("*").order("ordem"),
+    sb.from("htl_config").select("*").maybeSingle(),
+    sb.from("htl_itens").select("*").order("categoria").order("nome"),
+  ]);
+  return {
+    quartos: ok<Quarto[]>(q).map((x) => num(x, ["diaria", "capacidade"])),
+    leitos: ok<Leito[]>(l),
+    config: { ...CONFIG_PADRAO, ...((c.data ?? {}) as Partial<ConfigHotel>), cafe_preco_avulso: Number(c.data?.cafe_preco_avulso ?? 0) } as ConfigHotel,
+    itens: ok<Item[]>(i).map((x) => num(x, ["preco"])),
+  };
+}
+
+/** Hospedagens que tocam o periodo [de, ate]. */
+export async function carregarHospedagens(de: string, ate: string): Promise<Hospedagem[]> {
+  const r = await sb.from("htl_hospedagens").select("*").lte("entrada", ate).gte("saida", de).order("entrada");
+  return ok<Hospedagem[]>(r).map((x) => num(x, ["diaria", "pessoas"]));
+}
+
+export async function salvarHospedagem(h: Partial<Hospedagem>) {
+  const payload = {
+    quarto_id: h.quarto_id, leito_id: h.leito_id || null, hospede: h.hospede?.trim(), documento: h.documento || null,
+    telefone: h.telefone || null, email: h.email || null, pessoas: h.pessoas ?? 1, entrada: h.entrada, saida: h.saida,
+    canal: h.canal ?? "balcao", status: h.status ?? "reservada", cafe_incluso: h.cafe_incluso ?? true, diaria: h.diaria ?? 0,
+    observacoes: h.observacoes || null,
+  };
+  const r = h.id ? await sb.from("htl_hospedagens").update(payload).eq("id", h.id).select("id").single() : await sb.from("htl_hospedagens").insert(payload).select("id").single();
+  return ok<{ id: string }>(r).id;
+}
+
+export async function mudarStatus(id: string, status: Hospedagem["status"], extra: Partial<Hospedagem> = {}) {
+  const agora = new Date().toISOString();
+  const patch: Record<string, unknown> = { status, ...extra };
+  if (status === "hospedado") patch["checkin_em"] = agora;
+  if (status === "finalizada") patch["checkout_em"] = agora;
+  ok(await sb.from("htl_hospedagens").update(patch).eq("id", id));
+}
+
+export async function carregarConsumos(ids: string[]): Promise<Consumo[]> {
+  if (!ids.length) return [];
+  const r = await sb.from("htl_consumos").select("*").in("hospedagem_id", ids).order("created_at");
+  return ok<Consumo[]>(r).map((x) => num(x, ["quantidade", "valor_unit"]));
+}
+
+export async function lancarConsumo(c: Omit<Consumo, "id" | "created_at" | "lancado_por">) {
+  ok(await sb.from("htl_consumos").insert(c));
+}
+
+export async function apagarConsumo(id: string) {
+  ok(await sb.from("htl_consumos").delete().eq("id", id));
+}
+
+export async function carregarCafe(data: string): Promise<CafeRegistro[]> {
+  return ok<CafeRegistro[]>(await sb.from("htl_cafe").select("*").eq("data", data));
+}
+
+export async function marcarCafe(hospedagemId: string, data: string, pessoas: number, avulso: boolean) {
+  ok(await sb.from("htl_cafe").upsert({ hospedagem_id: hospedagemId, data, pessoas, avulso }, { onConflict: "hospedagem_id,data" }));
+}
+
+export async function desmarcarCafe(hospedagemId: string, data: string) {
+  ok(await sb.from("htl_cafe").delete().eq("hospedagem_id", hospedagemId).eq("data", data));
+}
+
+export async function carregarGovernanca(data: string): Promise<Governanca[]> {
+  return ok<Governanca[]>(await sb.from("htl_governanca").select("*").eq("data", data));
+}
+
+export async function salvarGovernanca(g: Pick<Governanca, "quarto_id" | "data" | "tipo" | "status"> & Partial<Governanca>) {
+  ok(await sb.from("htl_governanca").upsert({ quarto_id: g.quarto_id, data: g.data, tipo: g.tipo, status: g.status, responsavel: g.responsavel ?? null, observacao: g.observacao ?? null, atualizado_em: new Date().toISOString() }, { onConflict: "quarto_id,data" }));
+}
+
+export async function salvarQuarto(q: Partial<Quarto>) {
+  const payload = { nome: q.nome?.trim(), tipo: q.tipo ?? "privativo", andar: q.andar || null, capacidade: q.capacidade ?? 2, diaria: q.diaria ?? 0, cafe_incluso: q.cafe_incluso ?? true, descricao: q.descricao || null, ativo: q.ativo ?? true, ordem: q.ordem ?? 0 };
+  const r = q.id ? await sb.from("htl_quartos").update(payload).eq("id", q.id).select("id").single() : await sb.from("htl_quartos").insert(payload).select("id").single();
+  return ok<{ id: string }>(r).id;
+}
+
+/** Ajusta a quantidade de leitos de um dormitorio (cria "Cama N" ou desativa as ultimas). */
+export async function ajustarLeitos(quartoId: string, qtd: number, atuais: Leito[]) {
+  const doQuarto = atuais.filter((l) => l.quarto_id === quartoId).sort((a, b) => a.ordem - b.ordem);
+  const ativos = doQuarto.filter((l) => l.ativo);
+  if (qtd > ativos.length) {
+    const reativar = doQuarto.filter((l) => !l.ativo).slice(0, qtd - ativos.length);
+    for (const l of reativar) ok(await sb.from("htl_leitos").update({ ativo: true }).eq("id", l.id));
+    const faltam = qtd - ativos.length - reativar.length;
+    const base = doQuarto.length;
+    if (faltam > 0) ok(await sb.from("htl_leitos").insert(Array.from({ length: faltam }, (_, i) => ({ quarto_id: quartoId, nome: `Cama ${base + i + 1}`, ordem: base + i + 1 }))));
+  } else if (qtd < ativos.length) {
+    for (const l of ativos.slice(qtd)) ok(await sb.from("htl_leitos").update({ ativo: false }).eq("id", l.id));
+  }
+}
+
+export async function salvarItem(i: Partial<Item>) {
+  const payload = { nome: i.nome?.trim(), categoria: i.categoria ?? "outros", preco: i.preco ?? 0, ativo: i.ativo ?? true };
+  ok(i.id ? await sb.from("htl_itens").update(payload).eq("id", i.id) : await sb.from("htl_itens").insert(payload));
+}
+
+export async function salvarConfig(c: ConfigHotel) {
+  ok(await sb.from("htl_config").upsert({ ...c, atualizado_em: new Date().toISOString() }));
+}

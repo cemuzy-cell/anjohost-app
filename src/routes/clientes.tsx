@@ -31,7 +31,7 @@ export const Route = createFileRoute("/clientes")({
 const MENSAL_PADRAO: Partial<Record<Cliente["plano"], number>> = { basico: 100, completo: 200 };
 
 type Form = Omit<Cliente, "id" | "created_at"> & { id?: string; adminNome: string; adminEmail: string };
-const NOVO: Form = { nome: "", documento: "", email: "", telefone: "", cidade: "", plano: "completo", blocos: TODOS_BLOCOS, ativo: true, observacoes: "", mensalidade: 200, dia_vencimento: 10, pais: "BR", idioma: "pt", moeda: "BRL", fuso: "America/Sao_Paulo", adminNome: "", adminEmail: "" };
+const NOVO: Form = { tipo: "temporada", nome: "", documento: "", email: "", telefone: "", cidade: "", plano: "completo", blocos: TODOS_BLOCOS, ativo: true, observacoes: "", mensalidade: 200, dia_vencimento: 10, pais: "BR", idioma: "pt", moeda: "BRL", fuso: "America/Sao_Paulo", adminNome: "", adminEmail: "" };
 
 function ClientesPage() {
   const [clientes, setClientes] = useState<Cliente[] | null>(null);
@@ -123,7 +123,7 @@ function ClientesPage() {
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {filtrados.map((c) => (
-            <div key={c.id} className={"rounded-2xl border bg-white p-5 shadow-[0_1px_2px_rgb(26_32_30/0.04)] " + (c.ativo ? "border-[#E4DCCF]" : "border-dashed border-[#D8CFC2] opacity-70")}>
+            <div key={c.id} className={"rounded-2xl border bg-white p-5 shadow-[0_1px_2px_rgb(26_32_30/0.04)] " + (c.ativo ? "border-border" : "border-dashed border-[#D8CFC2] opacity-70")}>
               <div className="flex items-start gap-3">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#1E3D3A]/[0.07] text-[#1E3D3A]"><Building2 className="h-5 w-5" /></span>
                 <div className="min-w-0 flex-1">
@@ -184,6 +184,14 @@ function ClientesPage() {
                   <Selecao valor={form.fuso} opcoes={FUSOS} onChange={(v) => setForm({ ...form, fuso: v })} />
                 </Campo>
               </div>
+              <Campo label="Tipo de negócio">
+                <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#EEE8DE] p-1 text-sm">
+                  {([["temporada", "Aluguel por temporada"], ["hotel", "Hotel / Hostel / Pousada"]] as const).map(([t, l]) => (
+                    <button key={t} type="button" onClick={() => setForm({ ...form, tipo: t })} className={"rounded-lg px-2 py-1.5 font-medium " + ((form.tipo ?? "temporada") === t ? "bg-white shadow-sm" : "text-[#6A6259]")}>{l}</button>
+                  ))}
+                </div>
+                <p className="mt-1.5 text-xs text-[#6A6259]">{(form.tipo ?? "temporada") === "hotel" ? "Mostra o módulo Hotel (quartos, camas, café, contas e governança) e esconde o portal do proprietário." : "Mostra o portal do proprietário e os repasses."}</p>
+              </Campo>
               <Campo label="Plano">
                 <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#EEE8DE] p-1 text-sm">
                   {(["basico", "completo", "personalizado"] as const).map((p) => (
@@ -201,7 +209,7 @@ function ClientesPage() {
                 <p className="mt-1.5 text-xs text-[#6A6259]">{BLOCOS.filter((b) => form.blocos.includes(b.id)).map((b) => b.descricao).join(" · ") || "Nenhum bloco"}</p>
               </Campo>
               <Campo label="Observações"><Textarea rows={2} value={form.observacoes ?? ""} onChange={(e) => setForm({ ...form, observacoes: e.target.value })} /></Campo>
-              <div className="rounded-xl border border-[#E4DCCF] bg-[#F7F3EC] p-4">
+              <div className="rounded-xl border border-border bg-background p-4">
                 <p className="text-sm font-semibold text-[#1A201E]">{form.id ? "Adicionar um administrador (opcional)" : "Administrador do cliente"}</p>
                 <p className="mb-3 text-xs text-[#6A6259]">Recebe um convite por e-mail para criar a senha e depois libera os acessos da própria equipe.</p>
                 <div className="grid gap-3 sm:grid-cols-2">

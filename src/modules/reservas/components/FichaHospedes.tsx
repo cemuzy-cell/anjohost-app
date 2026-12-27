@@ -28,7 +28,7 @@ const TIPOS: { v: Pessoa["docTipo"]; l: string }[] = [
   { v: "rne", l: "RNE / CRNM" },
   { v: "outro", l: "Outro" },
 ];
-const input = "w-full rounded-xl border border-[#E4DCCF] bg-white px-3 py-2.5 text-[15px] outline-none focus:border-[#1E3D3A]";
+const input = "w-full rounded-xl border border-border bg-white px-3 py-2.5 text-[15px] outline-none focus:border-[#1E3D3A]";
 
 /** Reduz a foto para no maximo 1600 px em JPEG (fotos de celular chegam com 5 a 10 MB). */
 async function comprimir(file: File): Promise<{ blob: Blob; ext: "jpg" | "png" | "webp" | "heic" | "heif" | "jpeg" }> {
@@ -139,13 +139,13 @@ export function FichaHospedes({ token }: { token: string }) {
   }
 
   return (
-    <section id="ficha" className="rounded-2xl border border-[#D3A85B]/60 bg-white p-5 text-[15px] leading-relaxed shadow-[0_8px_24px_-20px_rgb(30_61_58/0.4)]">
+    <section id="ficha" className="rounded-2xl border border-[#D3A85B]/60 bg-white p-5 text-[15px] leading-relaxed">
       {cabecalho}
       <p className="text-sm text-[#6A6259]">Antes da chegada, precisamos dos dados de cada pessoa que vai se hospedar, com a foto do documento e uma selfie. É rápido e pode ser feito pelo celular.</p>
 
       <div className="mt-4 space-y-4">
         {pessoas.map((p, i) => (
-          <div key={i} className="rounded-xl border border-[#E4DCCF] bg-[#FBF8F3] p-4">
+          <div key={i} className="rounded-xl border border-border bg-[#FBF8F3] p-4">
             <div className="mb-3 flex items-center justify-between">
               <p className="flex items-center gap-2 font-semibold text-[#1E3D3A]"><UserRound className="h-4 w-4" /> {i === 0 ? "Hóspede principal" : `Hóspede ${i + 1}`}</p>
               {i > 0 && <button onClick={() => setPessoas(pessoas.filter((_, j) => j !== i))} className="text-[#B42318]" aria-label="Remover"><Trash2 className="h-4 w-4" /></button>}

@@ -97,7 +97,7 @@ export function Cobranca({ clientes }: { clientes: Cliente[] }) {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center rounded-xl border border-[#E4DCCF] bg-white">
+        <div className="flex items-center rounded-xl border border-border bg-white">
           <Button variant="ghost" size="icon" onClick={() => setMes(somarMes(mes, -1))} aria-label="Mês anterior"><ChevronLeft className="h-4 w-4" /></Button>
           <span className="min-w-[150px] text-center text-sm font-semibold">{MESES[+mes.slice(5, 7) - 1]} de {mes.slice(0, 4)}</span>
           <Button variant="ghost" size="icon" onClick={() => setMes(somarMes(mes, 1))} aria-label="Próximo mês"><ChevronRight className="h-4 w-4" /></Button>
@@ -119,7 +119,7 @@ export function Cobranca({ clientes }: { clientes: Cliente[] }) {
       ) : !faturas.length ? (
         <Vazio>Nenhuma fatura neste mês. Use “Gerar faturas do mês” para criar a mensalidade de cada cliente ativo.</Vazio>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-[#E4DCCF] bg-white">
+        <div className="overflow-x-auto rounded-2xl border border-border bg-white">
           <table className="w-full min-w-[860px] text-sm">
             <thead>
               <tr className="border-b border-[#EEE8DE] text-left">
@@ -235,7 +235,7 @@ function Selo({ s }: { s: string }) {
 
 function Kpi({ titulo, valor, nota, destaque, alerta }: { titulo: string; valor: string; nota: string; destaque?: boolean; alerta?: boolean }) {
   return (
-    <div className={"rounded-2xl border p-4 " + (destaque ? "border-[#1E3D3A] bg-[#1E3D3A] text-[#F4EFE7]" : "border-[#E4DCCF] bg-white")}>
+    <div className={"rounded-2xl border p-4 " + (destaque ? "border-[#1E3D3A] bg-[#1E3D3A] text-[#F4EFE7]" : "border-border bg-white")}>
       <p className={"text-xs font-medium " + (destaque ? "text-[#F4EFE7]/70" : "text-[#6A6259]")}>{titulo}</p>
       <p className={"mt-1 font-display text-2xl font-semibold tabular-nums " + (destaque ? "text-[#D3A85B]" : alerta ? "text-[#B42318]" : "text-[#1A201E]")}>{valor}</p>
       <p className={"mt-0.5 text-[11px] " + (destaque ? "text-[#F4EFE7]/60" : "text-[#6A6259]")}>{nota}</p>

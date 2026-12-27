@@ -33,7 +33,7 @@ export function LeadsSite() {
   return (
     <div>
       <p className="mb-3 text-sm text-[#6A6259]">{leads.length} contato(s) · {novos} novo(s)</p>
-      <div className="overflow-x-auto rounded-2xl border border-[#E4DCCF] bg-white">
+      <div className="overflow-x-auto rounded-2xl border border-border bg-white">
         <table className="w-full text-sm">
           <thead className="bg-[#F6F1E8] text-left text-xs uppercase tracking-wide text-[#6A6259]">
             <tr><th className="px-4 py-3">Quando</th><th className="px-4 py-3">Nome</th><th className="px-4 py-3">País</th><th className="px-4 py-3">Idioma</th><th className="px-4 py-3">Imóveis</th><th className="px-4 py-3">Contato</th><th className="px-4 py-3">Status</th></tr>
@@ -54,7 +54,7 @@ export function LeadsSite() {
                     </a>
                   </td>
                   <td className="px-4 py-3">
-                    <select value={l.status} onChange={(e) => mudar(l.id, e.target.value)} className="rounded-lg border border-[#E4DCCF] bg-white px-2 py-1 text-xs">
+                    <select value={l.status} onChange={(e) => mudar(l.id, e.target.value)} className="rounded-lg border border-border bg-white px-2 py-1 text-xs">
                       {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                     </select>
                   </td>

@@ -18,6 +18,7 @@ export type Acesso = {
   master: boolean;
   papel: "admin" | "membro" | null;
   plano?: Cliente["plano"] | null;
+  tipo?: Cliente["tipo"];
   idioma?: Idioma;
   moeda?: Moeda;
   fuso?: string;
@@ -33,6 +34,7 @@ export type Cliente = {
   telefone: string | null;
   cidade: string | null;
   plano: "basico" | "completo" | "personalizado" | "interno";
+  tipo: "temporada" | "hotel";
   blocos: Bloco[];
   ativo: boolean;
   observacoes: string | null;

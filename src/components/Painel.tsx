@@ -5,7 +5,7 @@ import { BLOCOS, type Bloco } from "@/lib/access";
 /** Moldura das telas de administracao (clientes, acessos). */
 export function Painel({ titulo, subtitulo, acoes, children }: { titulo: string; subtitulo?: ReactNode; acoes?: ReactNode; children: ReactNode }) {
   return (
-    <div className="mod-painel min-h-screen bg-[#F7F3EC]">
+    <div className="mod-painel min-h-screen bg-background">
       <ModuleBar current="" />
       <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">

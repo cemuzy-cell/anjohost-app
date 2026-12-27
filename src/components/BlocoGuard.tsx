@@ -11,6 +11,9 @@ export function BlocoGuard({ modulo, children }: { modulo: string; children: Rea
   if (!acesso.cliente_id && !acesso.master) {
     return <Aviso titulo="Seu acesso ainda não foi liberado" texto="Peça ao administrador da sua empresa para incluir você na equipe do app." />;
   }
+  if (mod.tipo && (acesso.tipo ?? "temporada") !== mod.tipo) {
+    return <Aviso titulo={`${mod.title} não faz parte deste cliente`} texto={mod.tipo === "hotel" ? "Este módulo é para hotéis, pousadas e hostels. Marque o cliente como Hotel / Hostel no painel de clientes para usar." : "Este módulo é para gestão de aluguel por temporada com proprietários."} />;
+  }
   if (!acesso.blocos.includes(mod.bloco)) {
     return (
       <Aviso
@@ -36,8 +39,8 @@ export function BlocoRequerido({ bloco, titulo, children }: { bloco: Bloco; titu
 
 function Aviso({ titulo, texto }: { titulo: string; texto: string }) {
   return (
-    <div className="flex min-h-[calc(100dvh-3.5rem)] items-center justify-center bg-[#F7F3EC] px-5">
-      <div className="max-w-md rounded-2xl border border-[#E4DCCF] bg-white p-8 text-center shadow-[0_8px_24px_-20px_rgb(30_61_58/0.35)]">
+    <div className="flex min-h-[calc(100dvh-3.5rem)] items-center justify-center bg-background px-5">
+      <div className="max-w-md rounded-2xl border border-border bg-white p-8 text-center">
         <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#1E3D3A]/[0.07] text-[#1E3D3A]">
           <Lock className="h-5 w-5" />
         </span>

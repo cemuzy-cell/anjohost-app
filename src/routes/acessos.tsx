@@ -91,7 +91,7 @@ function AcessosPage() {
       titulo="Acessos da equipe"
       subtitulo={cliente ? <>Quem da equipe de <span className="font-medium text-[#1A201E]">{cliente.nome}</span> pode abrir cada bloco do app.</> : "Carregando…"}
     >
-      <form onSubmit={convidar} className="mb-6 rounded-2xl border border-[#E4DCCF] bg-white p-5 shadow-[0_1px_2px_rgb(26_32_30/0.04)]">
+      <form onSubmit={convidar} className="mb-6 rounded-2xl border border-border bg-white p-5 shadow-[0_1px_2px_rgb(26_32_30/0.04)]">
         <div className="mb-4 flex items-center gap-2">
           <UserPlus className="h-4 w-4 text-[#1E3D3A]" />
           <h2 className="font-display text-lg font-semibold">Convidar pessoa</h2>
@@ -128,7 +128,7 @@ function AcessosPage() {
       ) : !membros.length ? (
         <Vazio>Ninguém na equipe ainda. Convide a primeira pessoa acima.</Vazio>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-[#E4DCCF] bg-white">
+        <div className="overflow-hidden rounded-2xl border border-border bg-white">
           {membros.map((m, i) => {
             const voce = m.user_id === eu;
             return (
