@@ -45,8 +45,10 @@ import { Route as FinanceiroImpostosRouteImport } from './routes/financeiro/impo
 import { Route as HTokenRouteImport } from './routes/h/$token'
 import { Route as HotelIndexRouteImport } from './routes/hotel/index'
 import { Route as HotelCafeRouteImport } from './routes/hotel/cafe'
+import { Route as HotelCanaisRouteImport } from './routes/hotel/canais'
 import { Route as HotelConfigurarRouteImport } from './routes/hotel/configurar'
 import { Route as HotelContasRouteImport } from './routes/hotel/contas'
+import { Route as HotelFinanceiroRouteImport } from './routes/hotel/financeiro'
 import { Route as HotelGovernancaRouteImport } from './routes/hotel/governanca'
 import { Route as InventarioIndexRouteImport } from './routes/inventario/index'
 import { Route as InventarioAuthRouteImport } from './routes/inventario/auth'
@@ -347,6 +349,11 @@ const HotelCafeRoute = HotelCafeRouteImport.update({
   path: '/cafe',
   getParentRoute: () => HotelRouteRoute,
 } as any)
+const HotelCanaisRoute = HotelCanaisRouteImport.update({
+  id: '/canais',
+  path: '/canais',
+  getParentRoute: () => HotelRouteRoute,
+} as any)
 const HotelConfigurarRoute = HotelConfigurarRouteImport.update({
   id: '/configurar',
   path: '/configurar',
@@ -355,6 +362,11 @@ const HotelConfigurarRoute = HotelConfigurarRouteImport.update({
 const HotelContasRoute = HotelContasRouteImport.update({
   id: '/contas',
   path: '/contas',
+  getParentRoute: () => HotelRouteRoute,
+} as any)
+const HotelFinanceiroRoute = HotelFinanceiroRouteImport.update({
+  id: '/financeiro',
+  path: '/financeiro',
   getParentRoute: () => HotelRouteRoute,
 } as any)
 const HotelGovernancaRoute = HotelGovernancaRouteImport.update({
@@ -1048,8 +1060,10 @@ export interface FileRoutesByFullPath {
   '/financeiro/impostos': typeof FinanceiroImpostosRoute
   '/h/$token': typeof HTokenRoute
   '/hotel/cafe': typeof HotelCafeRoute
+  '/hotel/canais': typeof HotelCanaisRoute
   '/hotel/configurar': typeof HotelConfigurarRoute
   '/hotel/contas': typeof HotelContasRoute
+  '/hotel/financeiro': typeof HotelFinanceiroRoute
   '/hotel/governanca': typeof HotelGovernancaRoute
   '/inventario/auth': typeof InventarioAuthRoute
   '/inventario/distrato': typeof InventarioDistratoRoute
@@ -1196,8 +1210,10 @@ export interface FileRoutesByTo {
   '/financeiro/impostos': typeof FinanceiroImpostosRoute
   '/h/$token': typeof HTokenRoute
   '/hotel/cafe': typeof HotelCafeRoute
+  '/hotel/canais': typeof HotelCanaisRoute
   '/hotel/configurar': typeof HotelConfigurarRoute
   '/hotel/contas': typeof HotelContasRoute
+  '/hotel/financeiro': typeof HotelFinanceiroRoute
   '/hotel/governanca': typeof HotelGovernancaRoute
   '/inventario/auth': typeof InventarioAuthRoute
   '/inventario/distrato': typeof InventarioDistratoRoute
@@ -1347,8 +1363,10 @@ export interface FileRoutesById {
   '/financeiro/impostos': typeof FinanceiroImpostosRoute
   '/h/$token': typeof HTokenRoute
   '/hotel/cafe': typeof HotelCafeRoute
+  '/hotel/canais': typeof HotelCanaisRoute
   '/hotel/configurar': typeof HotelConfigurarRoute
   '/hotel/contas': typeof HotelContasRoute
+  '/hotel/financeiro': typeof HotelFinanceiroRoute
   '/hotel/governanca': typeof HotelGovernancaRoute
   '/inventario/auth': typeof InventarioAuthRoute
   '/inventario/distrato': typeof InventarioDistratoRoute
@@ -1500,8 +1518,10 @@ export interface FileRouteTypes {
     | '/financeiro/impostos'
     | '/h/$token'
     | '/hotel/cafe'
+    | '/hotel/canais'
     | '/hotel/configurar'
     | '/hotel/contas'
+    | '/hotel/financeiro'
     | '/hotel/governanca'
     | '/inventario/auth'
     | '/inventario/distrato'
@@ -1648,8 +1668,10 @@ export interface FileRouteTypes {
     | '/financeiro/impostos'
     | '/h/$token'
     | '/hotel/cafe'
+    | '/hotel/canais'
     | '/hotel/configurar'
     | '/hotel/contas'
+    | '/hotel/financeiro'
     | '/hotel/governanca'
     | '/inventario/auth'
     | '/inventario/distrato'
@@ -1798,8 +1820,10 @@ export interface FileRouteTypes {
     | '/financeiro/impostos'
     | '/h/$token'
     | '/hotel/cafe'
+    | '/hotel/canais'
     | '/hotel/configurar'
     | '/hotel/contas'
+    | '/hotel/financeiro'
     | '/hotel/governanca'
     | '/inventario/auth'
     | '/inventario/distrato'
@@ -2212,6 +2236,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HotelCafeRouteImport
       parentRoute: typeof HotelRouteRoute
     }
+    '/hotel/canais': {
+      id: '/hotel/canais'
+      path: '/canais'
+      fullPath: '/hotel/canais'
+      preLoaderRoute: typeof HotelCanaisRouteImport
+      parentRoute: typeof HotelRouteRoute
+    }
     '/hotel/configurar': {
       id: '/hotel/configurar'
       path: '/configurar'
@@ -2224,6 +2255,13 @@ declare module '@tanstack/react-router' {
       path: '/contas'
       fullPath: '/hotel/contas'
       preLoaderRoute: typeof HotelContasRouteImport
+      parentRoute: typeof HotelRouteRoute
+    }
+    '/hotel/financeiro': {
+      id: '/hotel/financeiro'
+      path: '/financeiro'
+      fullPath: '/hotel/financeiro'
+      preLoaderRoute: typeof HotelFinanceiroRouteImport
       parentRoute: typeof HotelRouteRoute
     }
     '/hotel/governanca': {
@@ -3227,16 +3265,20 @@ const FinanceiroRouteRouteWithChildren = FinanceiroRouteRoute._addFileChildren(
 
 interface HotelRouteRouteChildren {
   HotelCafeRoute: typeof HotelCafeRoute
+  HotelCanaisRoute: typeof HotelCanaisRoute
   HotelConfigurarRoute: typeof HotelConfigurarRoute
   HotelContasRoute: typeof HotelContasRoute
+  HotelFinanceiroRoute: typeof HotelFinanceiroRoute
   HotelGovernancaRoute: typeof HotelGovernancaRoute
   HotelIndexRoute: typeof HotelIndexRoute
 }
 
 const HotelRouteRouteChildren: HotelRouteRouteChildren = {
   HotelCafeRoute: HotelCafeRoute,
+  HotelCanaisRoute: HotelCanaisRoute,
   HotelConfigurarRoute: HotelConfigurarRoute,
   HotelContasRoute: HotelContasRoute,
+  HotelFinanceiroRoute: HotelFinanceiroRoute,
   HotelGovernancaRoute: HotelGovernancaRoute,
   HotelIndexRoute: HotelIndexRoute,
 }

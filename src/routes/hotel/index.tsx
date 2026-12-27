@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { LogIn, LogOut, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { addDays, range, todayKey, weekday, WEEKDAYS_SHORT } from "@/modules/reservas/lib/dates";
-import { carregarEstrutura, carregarHospedagens, mudarStatus } from "@/modules/hotel/lib/db";
+import { carregarEstrutura, carregarHospedagens, importarReservasCanais, mudarStatus } from "@/modules/hotel/lib/db";
 import { chegadas, ocupacao, ocupandoNoite, saidas, unidades, type Hospedagem } from "@/modules/hotel/lib/hotel";
 import { CANAIS, dataCurta, dataLonga, Numero, Pagina, Painel, SeletorDia, Vazio } from "@/modules/hotel/components/base";
 import { HospedagemDialog, type Rascunho } from "@/modules/hotel/components/HospedagemDialog";
@@ -16,6 +16,7 @@ export const Route = createFileRoute("/hotel/")({
 
 type Estrutura = Awaited<ReturnType<typeof carregarEstrutura>>;
 const DIAS = 14;
+let importouNaSessao = false; // importa as reservas dos canais uma vez por sessao, ao abrir o mapa
 
 function MapaPage() {
   const [dia, setDia] = useState(todayKey());
@@ -36,6 +37,16 @@ function MapaPage() {
     }
   }, [inicio, dia]);
   useEffect(() => void recarregar(), [recarregar]);
+  useEffect(() => {
+    if (importouNaSessao) return;
+    importouNaSessao = true;
+    importarReservasCanais(todayKey())
+      .then((r) => {
+        if (r.criadas + r.atualizadas > 0) { toast.success(`${r.criadas + r.atualizadas} reserva(s) dos canais atualizada(s) no mapa.`); void recarregar(); }
+        if (r.conflitos.length) toast.warning(`${r.conflitos.length} reserva(s) dos canais não couberam. Veja em Canais.`);
+      })
+      .catch(() => { /* sem canais ligados ou sem permissao: o mapa segue normal */ });
+  }, [recarregar]);
 
   const dias = useMemo(() => range(inicio, DIAS), [inicio]);
   const us = useMemo(() => (est ? unidades(est.quartos, est.leitos) : []), [est]);

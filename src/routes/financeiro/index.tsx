@@ -10,6 +10,8 @@ import { carregarMes } from "@/modules/financeiro/lib/data";
 import { Resultado } from "@/modules/financeiro/components/Resultado";
 import { Lancamentos } from "@/modules/financeiro/components/Lancamentos";
 import { Taxas } from "@/modules/financeiro/components/Taxas";
+import { FinanceiroHotel } from "@/modules/hotel/components/FinanceiroHotel";
+import { useAcesso } from "@/lib/access";
 
 export const Route = createFileRoute("/financeiro/")({
   head: () => ({ meta: [{ title: "Financeiro · Anjo Host" }] }),
@@ -26,6 +28,12 @@ function somarMes(m: string, n: number) {
 type Dados = Awaited<ReturnType<typeof carregarMes>>;
 
 function FinanceiroPage() {
+  const acesso = useAcesso();
+  // hotel / hostel nao tem proprietario nem repasse: mostra o resultado do hotel
+  return acesso?.tipo === "hotel" ? <FinanceiroHotel /> : <FinanceiroTemporada />;
+}
+
+function FinanceiroTemporada() {
   const [mes, setMes] = useState(todayKey().slice(0, 7));
   const [imovel, setImovel] = useState<string>("todos");
   const [dados, setDados] = useState<Dados | null>(null);

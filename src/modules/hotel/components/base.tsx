@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BedDouble, ChevronLeft, ChevronRight, Coffee, ReceiptText, Settings2, Sparkles } from "lucide-react";
+import { BedDouble, ChevronLeft, ChevronRight, Coffee, PlugZap, ReceiptText, Settings2, Sparkles, Wallet } from "lucide-react";
 import { addDays, todayKey } from "@/modules/reservas/lib/dates";
 import { locale } from "@/lib/i18n";
 
@@ -9,6 +9,8 @@ const ABAS = [
   { to: "/hotel/cafe", label: "Café da manhã", icon: Coffee },
   { to: "/hotel/contas", label: "Contas", icon: ReceiptText },
   { to: "/hotel/governanca", label: "Governança", icon: Sparkles },
+  { to: "/hotel/financeiro", label: "Financeiro", icon: Wallet },
+  { to: "/hotel/canais", label: "Canais", icon: PlugZap },
   { to: "/hotel/configurar", label: "Quartos e ajustes", icon: Settings2 },
 ] as const;
 

@@ -1,6 +1,6 @@
 // Acesso ao banco do modulo Hotel (RLS isola por cliente atual).
 import { sb } from "@/lib/access";
-import { CONFIG_PADRAO, type CafeRegistro, type ConfigHotel, type Consumo, type Governanca, type Hospedagem, type Item, type Leito, type Quarto } from "./hotel";
+import { CONFIG_PADRAO, planejarImportacao, type ReservaCanal, type Vinculo, type CafeRegistro, type ConfigHotel, type Consumo, type Governanca, type Hospedagem, type Item, type Leito, type Quarto } from "./hotel";
 
 function ok<T>(r: { data: T | null; error: { message: string } | null }): T {
   if (r.error) throw new Error(traduzir(r.error.message));
@@ -122,4 +122,70 @@ export async function salvarItem(i: Partial<Item>) {
 
 export async function salvarConfig(c: ConfigHotel) {
   ok(await sb.from("htl_config").upsert({ ...c, atualizado_em: new Date().toISOString() }));
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Canais: anuncios do channel manager ligados a quartos/camas e importacao das reservas
+// ---------------------------------------------------------------------------------------------------
+
+export type Anuncio = { id: string; name: string; short_name: string | null; active: boolean; channex_room_type_id: string | null };
+
+export async function carregarAnuncios(): Promise<Anuncio[]> {
+  const r = await sb.from("ch_listings").select("id, name, short_name, active, channex_room_type_id").order("sort_order").order("name");
+  return ok<Anuncio[]>(r);
+}
+
+/** Liga (ou desliga, com null) um anuncio a um quarto privativo ou a uma cama de dormitorio. */
+export async function vincularAnuncio(alvo: "quarto" | "leito", id: string, listingId: string | null) {
+  const tabela = alvo === "quarto" ? "htl_quartos" : "htl_leitos";
+  if (listingId) {
+    // um anuncio vale para uma unica unidade: solta de onde estiver antes
+    ok(await sb.from("htl_quartos").update({ listing_id: null }).eq("listing_id", listingId));
+    ok(await sb.from("htl_leitos").update({ listing_id: null }).eq("listing_id", listingId));
+  }
+  ok(await sb.from(tabela).update({ listing_id: listingId }).eq("id", id));
+}
+
+export type ResultadoImportacao = { criadas: number; atualizadas: number; conflitos: string[]; semVinculo: number; vinculos: number };
+
+/**
+ * Traz para o hotel as reservas dos canais dos anuncios vinculados (de 30 dias atras em diante).
+ * Reservas novas viram hospedagens; mudancas de data e cancelamentos sao aplicados enquanto
+ * a hospedagem ainda estiver so reservada.
+ */
+export async function importarReservasCanais(hoje: string): Promise<ResultadoImportacao> {
+  const [q, l] = await Promise.all([
+    sb.from("htl_quartos").select("*").not("listing_id", "is", null),
+    sb.from("htl_leitos").select("id, quarto_id, listing_id").not("listing_id", "is", null),
+  ]);
+  const quartos = ok<Quarto[]>(q).map((x) => num(x, ["diaria", "capacidade"]));
+  const vinculos = new Map<string, Vinculo>();
+  for (const x of quartos) if (x.listing_id && x.tipo === "privativo") vinculos.set(x.listing_id, { quarto_id: x.id, leito_id: null });
+  for (const x of ok<{ id: string; quarto_id: string; listing_id: string }[]>(l)) vinculos.set(x.listing_id, { quarto_id: x.quarto_id, leito_id: x.id });
+  if (!vinculos.size) return { criadas: 0, atualizadas: 0, conflitos: [], semVinculo: 0, vinculos: 0 };
+
+  const desde = new Date(Date.parse(hoje + "T12:00:00Z") - 30 * 864e5).toISOString().slice(0, 10);
+  const rb = await sb.from("ch_bookings")
+    .select("id, listing_id, guest_name, guests, phone, channel, check_in, check_out, total, status, notes")
+    .in("listing_id", [...vinculos.keys()]).gte("check_out", desde);
+  const reservas = ok<ReservaCanal[]>(rb).map((x) => ({ ...x, total: x.total == null ? null : Number(x.total) }));
+  if (!reservas.length) return { criadas: 0, atualizadas: 0, conflitos: [], semVinculo: 0, vinculos: vinculos.size };
+
+  const re = await sb.from("htl_hospedagens").select("*").in("booking_id", reservas.map((x) => x.id));
+  const existentes = ok<Hospedagem[]>(re).map((x) => num(x, ["diaria", "pessoas"]));
+  const todosQuartos = ok<Quarto[]>(await sb.from("htl_quartos").select("*")).map((x) => num(x, ["diaria", "capacidade"]));
+  const plano = planejarImportacao(reservas, vinculos, existentes, todosQuartos, hoje);
+
+  const res: ResultadoImportacao = { criadas: 0, atualizadas: 0, conflitos: [], semVinculo: plano.semVinculo, vinculos: vinculos.size };
+  for (const h of plano.criar) {
+    const r = await sb.from("htl_hospedagens").insert(h);
+    if (r.error) res.conflitos.push(`${h.hospede} (${h.entrada.slice(8, 10)}/${h.entrada.slice(5, 7)}): ${traduzir(r.error.message)}`);
+    else res.criadas++;
+  }
+  for (const u of plano.atualizar) {
+    const r = await sb.from("htl_hospedagens").update(u.mudancas).eq("id", u.id);
+    if (r.error) res.conflitos.push(traduzir(r.error.message));
+    else res.atualizadas++;
+  }
+  return res;
 }
