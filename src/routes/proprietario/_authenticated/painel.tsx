@@ -19,6 +19,7 @@ import { profitability } from "@/modules/proprietario/lib/profitability";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/modules/proprietario/components/ui/dialog";
 import { OwnerAppointments } from "@/modules/proprietario/components/Appointments";
 import { FutureRates } from "@/modules/proprietario/components/FutureRates";
+import { OwnerTaxSim } from "@/modules/proprietario/components/OwnerTaxSim";
 
 export const Route = createFileRoute("/proprietario/_authenticated/painel")({
   head: () => ({
@@ -285,6 +286,7 @@ function Painel() {
         </div>
       </div>
       {detail.data && <YearView year={month.getFullYear()} res={detail.data.res} costs={detail.data.costs} pct={Number(property.admin_fee_pct)} retain={property.retain_cleaning_fee} onPick={(y, m) => setMonth(new Date(y, m, 1))} />}
+      {detail.data && <OwnerTaxSim res={detail.data.res} costs={detail.data.costs} pct={Number(property.admin_fee_pct)} retain={property.retain_cleaning_fee} imoveis={props.data?.length ?? 1} />}
       <Precificador propertyId={property.id} neighborhood={property.neighborhood} month={month} occ={occ} />
       <CleaningReports propertyId={property.id} />
       <ResDialog r={openRes} pct={Number(property.admin_fee_pct)} retain={property.retain_cleaning_fee} onClose={() => setOpenRes(null)} />
