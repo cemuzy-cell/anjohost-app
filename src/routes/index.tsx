@@ -90,6 +90,18 @@ function Hub() {
                   <ArrowUpRight className="h-4 w-4 shrink-0 text-[#B8893B] opacity-0 transition group-hover:opacity-100" />
                 </a>
               ))}
+              {/* completa a ultima linha da grade para nao aparecer o fundo das divisorias */}
+              {(() => {
+                const n = liberados.filter((m) => m.group === g).length;
+                const lg = (3 - (n % 3)) % 3;
+                const sm = n % 2;
+                return (
+                  <>
+                    {Array.from({ length: lg }, (_, i) => <div key={`lg${i}`} aria-hidden className="hidden bg-card lg:block" />)}
+                    {sm > 0 && <div aria-hidden className="hidden bg-card sm:block lg:hidden" />}
+                  </>
+                );
+              })()}
             </div>
           </section>
         ))}
