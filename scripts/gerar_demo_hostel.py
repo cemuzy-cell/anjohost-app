@@ -409,6 +409,16 @@ CONVERSAS = [
     ("airbnb", bookings[135], "resolvida", 0, [("in", "Chegamos! O quarto família é lindo, obrigado pela recepção."),
                                                ("out", "Que bom que gostaram! Qualquer coisa é só chamar. O café é das 7h às 10h30 no térreo.")]),
 ]
+CANAL_CONV = {"booking": "booking", "airbnb": "airbnb", "pms_outros": "hostelworld", "whatsapp_hospede": "direto"}
+usadas = set()
+def reserva_para(canal, aberta):
+    """Reserva coerente com a conversa: mesmo canal e datas proximas de hoje."""
+    ok = lambda b: b["canal"] == CANAL_CONV[canal] and b["status"] != "cancelada" and b["id"] not in usadas and (
+        HOJE - timedelta(days=1) <= b["ci"] <= HOJE + timedelta(days=4) if aberta else HOJE - timedelta(days=6) <= b["co"] <= HOJE)
+    b = next((x for x in bookings if ok(x)), None) or next(x for x in bookings if x["id"] not in usadas and x["status"] != "cancelada")
+    usadas.add(b["id"])
+    return b
+CONVERSAS = [(c, reserva_para(c, st == "aberta"), st, un, th) for c, _b, st, un, th in CONVERSAS]
 for i, (canal, b, status, unread, thread) in enumerate(CONVERSAS):
     cid = uid("conv", i)
     inicio = dt(HOJE - timedelta(days=(0 if status == "aberta" else i % 4 + 1)), 9 + i)

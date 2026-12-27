@@ -1459,4 +1459,3 @@ insert into public.ch_bookings (id,cliente_id,listing_id,guest_name,guests,phone
 on conflict do nothing;
 
 commit;
-select count(*) hospedagens from public.htl_hospedagens where cliente_id='dddddddd-0000-4000-8000-0000000a05e1';
