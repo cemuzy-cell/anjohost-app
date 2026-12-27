@@ -16,6 +16,7 @@ import { profitability } from "@/modules/proprietario/lib/profitability";
 import { downloadMonthlyReport } from "@/modules/proprietario/lib/report";
 import { toast } from "sonner";
 import { DemoPrecificador } from "@/modules/proprietario/components/DemoPrecificador";
+import { OwnerTaxSim } from "@/modules/proprietario/components/OwnerTaxSim";
 
 const months = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 const initialMonth = new Date(2026, 10, 1);
@@ -30,6 +31,7 @@ export function DemoPanel({ guestName }: { guestName?: string }) {
   const [canceled, setCanceled] = useState(false);
   const property = demoProperties.find(p => p.id === pid) ?? demoProperties[0];
   const data = useMemo(() => property ? demoData(property, month.getFullYear()) : { reservations: [], costs: [] }, [property, month.getFullYear()]);
+  const taxData = useMemo(() => { const y = new Date().getFullYear(); if (!property) return { reservations: [], costs: [] }; const a = demoData(property, y - 1), b = demoData(property, y); return { reservations: [...a.reservations, ...b.reservations], costs: [...a.costs, ...b.costs] }; }, [property]);
   if (!property) return null;
   const summary = monthSummary(month, data.reservations, data.costs, property.adminPct);
   const prev = monthSummary(new Date(month.getFullYear(), month.getMonth() - 1, 1), data.reservations, data.costs, property.adminPct);
@@ -66,7 +68,7 @@ export function DemoPanel({ guestName }: { guestName?: string }) {
         <div><h2 className="text-2xl font-semibold">{property.name}</h2><p className="mt-1 text-muted-foreground">{property.neighborhood} · Rio de Janeiro · {property.area} m²</p><div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm"><span>★ {property.rating} · {property.reviews} avaliações simuladas</span><span>Administração: {property.adminPct}%</span><span>Contrato desde {property.contract}</span></div></div>
       </div>
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="mb-6 flex h-auto w-fit max-w-full flex-wrap"><TabsTrigger value="month">Resultado mensal</TabsTrigger><TabsTrigger value="year">Visão anual</TabsTrigger><TabsTrigger value="account">Minha conta</TabsTrigger></TabsList>
+        <TabsList className="mb-6 flex h-auto w-fit max-w-full flex-wrap"><TabsTrigger value="month">Resultado mensal</TabsTrigger><TabsTrigger value="year">Visão anual</TabsTrigger><TabsTrigger value="impostos">Impostos</TabsTrigger><TabsTrigger value="account">Minha conta</TabsTrigger></TabsList>
         <TabsContent value="month">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2"><Button variant="outline" size="icon" aria-label="Mês anterior" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft /></Button><h2 className="w-44 text-center text-lg font-semibold">{months[month.getMonth()]} {month.getFullYear()}</h2><Button variant="outline" size="icon" aria-label="Próximo mês" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight /></Button></div><Button variant="outline" onClick={pdf}><Download />Relatório PDF</Button></div>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -84,6 +86,7 @@ export function DemoPanel({ guestName }: { guestName?: string }) {
           <DemoPrecificador key={`${property.id}-${key}`} property={property} month={month} occupied={occupied} />
         </TabsContent>
         <TabsContent value="year"><h2 className="mb-5 text-xl font-semibold">Resultado anual · {month.getFullYear()}</h2><div className="mb-6 grid grid-cols-2 gap-3"><Metric label="Receita anual" value={brl(annual.reduce((s, a) => s + a.gross, 0))} /><Metric label="Resultado líquido anual" value={brl(annual.reduce((s, a) => s + a.net, 0))} highlight /></div><div className="overflow-x-auto"><table className="w-full min-w-[640px] text-sm"><thead className="border-b text-left text-muted-foreground"><tr>{["Mês", "Receita", "Administração", "Custos", "Líquido", "Ocupação", ""].map((h, i) => <th key={i} className="px-2 py-3">{h}</th>)}</tr></thead><tbody>{annual.map((a, i) => <tr key={a.name} className="border-b"><td className="px-2 py-3 font-medium">{a.name}</td><td>{brl(a.gross)}</td><td>{brl(a.adminFee)}</td><td>{brl(a.fixed + a.variable + a.exceptional)}</td><td className="font-semibold text-success">{brl(a.net)}</td><td>{pct(a.occupancy)}</td><td><Button variant="ghost" size="icon" aria-label={`Abrir ${a.name}`} onClick={() => { setMonth(new Date(month.getFullYear(), i, 1)); setTab("month"); }}><ArrowUpRight /></Button></td></tr>)}</tbody></table></div></TabsContent>
+        <TabsContent value="impostos"><OwnerTaxSim res={taxData.reservations} costs={taxData.costs} pct={property.adminPct} retain imoveis={demoProperties.length} /></TabsContent>
         <TabsContent value="account"><h2 className="mb-6 flex items-center gap-2 text-xl font-semibold"><UserRound />Minha conta demonstrativa</h2><div className="grid gap-8 md:grid-cols-2"><section className="space-y-5"><Detail label="Proprietária" value={demoAccount.name} /><Detail label="E-mail fictício" value={demoAccount.email} /><Detail label="Conta desde" value={demoAccount.since} /><Detail label="Apartamentos vinculados" value="3" /><Detail label="Perfil" value="Proprietário · Demonstração" /></section><section><h3 className="mb-3 font-semibold">Meus apartamentos</h3>{demoProperties.map(p => <Button key={p.id} variant="ghost" className="h-auto w-full justify-between whitespace-normal rounded-none border-b py-4 text-left" onClick={() => { setPid(p.id); setTab("month"); }}><span>{p.name}<span className="mt-1 block text-xs text-muted-foreground">{p.area} m² · Administração {p.adminPct}%</span></span><ArrowUpRight /></Button>)}</section></div></TabsContent>
       </Tabs>
     </main>
