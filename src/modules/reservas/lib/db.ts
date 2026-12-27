@@ -75,6 +75,8 @@ export type Booking = {
   valor_pago?: number;
   documento?: string | null;
   contato_emergencia?: string | null;
+  guia_token?: string;
+  ficha_enviada_em?: string | null;
 };
 
 export const CHANNELS: Record<string, { label: string; className: string }> = {
@@ -119,7 +121,7 @@ export async function loadWindow(start: string, days: number) {
     db.from("ch_rates").select("listing_id,date,price,min_stay,closed").gte("date", start).lt("date", end),
     db
       .from("ch_bookings")
-      .select("id,listing_id,guest_name,guests,phone,channel,check_in,check_out,total,status,notes,email,hora_entrada,hora_saida,valor_pago,documento,contato_emergencia")
+      .select("id,listing_id,guest_name,guests,phone,channel,check_in,check_out,total,status,notes,email,hora_entrada,hora_saida,valor_pago,documento,contato_emergencia,guia_token,ficha_enviada_em")
       .neq("status", "cancelada")
       .lt("check_in", end)
       .gt("check_out", start)
@@ -253,10 +255,13 @@ export async function saveBooking(b: Partial<Booking> & Pick<Booking, "listing_i
   return (data as { id: string } | null)?.id ?? b.id ?? null;
 }
 
-export type HospedeReserva = { id?: string; nome: string; documento: string | null; nascimento: string | null; telefone: string | null; email: string | null; principal: boolean };
+export type HospedeReserva = {
+  id?: string; nome: string; documento: string | null; nascimento: string | null; telefone: string | null; email: string | null; principal: boolean;
+  doc_tipo?: string | null; nacionalidade?: string | null; doc_frente?: string | null; doc_verso?: string | null; selfie?: string | null; enviado_pelo_hospede?: boolean;
+};
 
 export async function loadHospedes(bookingId: string): Promise<HospedeReserva[]> {
-  const { data, error } = await db.from("ch_reserva_hospedes").select("id,nome,documento,nascimento,telefone,email,principal").eq("booking_id", bookingId).order("created_at");
+  const { data, error } = await db.from("ch_reserva_hospedes").select("id,nome,documento,nascimento,telefone,email,principal,doc_tipo,nacionalidade,doc_frente,doc_verso,selfie,enviado_pelo_hospede").eq("booking_id", bookingId).order("created_at");
   fail(error);
   return (data ?? []) as HospedeReserva[];
 }
@@ -271,6 +276,13 @@ export async function saveHospedes(bookingId: string, lista: HospedeReserva[]) {
     telefone: h.telefone?.trim() || null,
     email: h.email?.trim() || null,
     principal: false,
+    // fotos e dados enviados pelo hospede na ficha continuam ligados a pessoa
+    doc_tipo: h.doc_tipo ?? null,
+    nacionalidade: h.nacionalidade ?? null,
+    doc_frente: h.doc_frente ?? null,
+    doc_verso: h.doc_verso ?? null,
+    selfie: h.selfie ?? null,
+    enviado_pelo_hospede: h.enviado_pelo_hospede ?? false,
   }));
   const { error: e1 } = await db.from("ch_reserva_hospedes").delete().eq("booking_id", bookingId).eq("principal", false);
   fail(e1);
@@ -339,4 +351,15 @@ export async function aplicarSugestoes(
   });
   void notifyChannex(listings, changes, "preco-ia");
   return rows.length;
+}
+
+/** Links temporarios (1 h) para ver as fotos da ficha dos hospedes. */
+export async function linksFotosFicha(paths: string[]): Promise<Record<string, string>> {
+  const validos = paths.filter(Boolean);
+  if (!validos.length) return {};
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data } = await (db as any).storage.from("hospedes-docs").createSignedUrls(validos, 3600);
+  const out: Record<string, string> = {};
+  for (const d of (data ?? []) as { path: string | null; signedUrl: string | null }[]) if (d.path && d.signedUrl) out[d.path] = d.signedUrl;
+  return out;
 }

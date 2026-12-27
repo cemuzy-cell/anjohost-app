@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { FileText, Plus, Trash2 } from "lucide-react";
+import { Copy, FileText, IdCard, Plus, Trash2 } from "lucide-react";
 import type { Booking, HospedeReserva, Listing, Rate } from "../lib/db";
-import { CHANNELS, db, loadHospedes, notifyChannex, quote, saveBooking, saveHospedes } from "../lib/db";
+import { CHANNELS, db, linksFotosFicha, loadHospedes, notifyChannex, quote, saveBooking, saveHospedes } from "../lib/db";
 import { addDays, brl } from "../lib/dates";
 import { validarEstadia, type RegraEstadia } from "../lib/regras-reserva";
 
@@ -29,13 +29,22 @@ export function BookingDialog({ draft, listings, rates, onClose, onSaved }: Prop
   const [busy, setBusy] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [acomp, setAcomp] = useState<HospedeReserva[]>([]);
+  const [ficha, setFicha] = useState<HospedeReserva[]>([]);
+  const [fotos, setFotos] = useState<Record<string, string>>({});
   const [regras, setRegras] = useState<RegraEstadia[]>([]);
   useEffect(() => {
     setConfirmCancel(false);
     setF(draft);
     setTotalTouched(Boolean(draft?.id));
     setAcomp([]);
-    if (draft?.id) void loadHospedes(draft.id).then((h) => setAcomp(h.filter((x) => !x.principal))).catch(() => {});
+    setFicha([]);
+    setFotos({});
+    if (draft?.id) void loadHospedes(draft.id).then((h) => {
+      setAcomp(h.filter((x) => !x.principal));
+      const comFoto = h.filter((x) => x.doc_frente || x.selfie);
+      setFicha(comFoto);
+      void linksFotosFicha(comFoto.flatMap((x) => [x.doc_frente ?? "", x.doc_verso ?? "", x.selfie ?? ""])).then(setFotos).catch(() => {});
+    }).catch(() => {});
   }, [draft]);
   useEffect(() => {
     void db.from("ch_regras_estadia").select("id,nome,imoveis,de,ate,dias_semana,min_noites,ativo").eq("ativo", true).then(({ data }) => setRegras((data ?? []) as RegraEstadia[]));
@@ -168,6 +177,32 @@ export function BookingDialog({ draft, listings, rates, onClose, onSaved }: Prop
               <Input value={f.contato_emergencia ?? ""} onChange={(e) => set({ contato_emergencia: e.target.value })} placeholder="nome e telefone" />
             </div>
           </div>
+          {f.id && f.guia_token && (
+            <div className="space-y-2 rounded-lg border border-border p-3">
+              <div className="flex items-center justify-between gap-2">
+                <Label className="flex items-center gap-1.5"><IdCard className="h-4 w-4" /> Ficha dos hóspedes</Label>
+                <Button type="button" size="sm" variant="outline" className="h-7 gap-1 text-xs" onClick={() => { void navigator.clipboard.writeText(`${window.location.origin}/h/${f.guia_token}#ficha`); toast.success("Link da ficha copiado. Envie ao hóspede."); }}>
+                  <Copy className="h-3.5 w-3.5" /> Copiar link da ficha
+                </Button>
+              </div>
+              {f.ficha_enviada_em
+                ? <p className="text-xs text-emerald-700">Enviada pelo hóspede em {new Date(f.ficha_enviada_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}.</p>
+                : <p className="text-xs text-amber-700">Ainda não enviada. O hóspede preenche no guia da estadia: dados, documento (frente e verso) e selfie de cada pessoa.</p>}
+              {ficha.map((h) => (
+                <div key={h.id ?? h.nome} className="flex items-center gap-2 rounded-md bg-muted/40 p-2">
+                  <div className="min-w-0 flex-1 text-xs">
+                    <p className="truncate font-medium">{h.nome}{h.principal ? " · principal" : ""}</p>
+                    <p className="text-muted-foreground">{(h.doc_tipo ?? "doc").toUpperCase()} {h.documento ?? ""}{h.nascimento ? ` · nasc. ${h.nascimento.split("-").reverse().join("/")}` : ""}</p>
+                  </div>
+                  {[h.doc_frente, h.doc_verso, h.selfie].map((p, k) => p && fotos[p] ? (
+                    <a key={k} href={fotos[p]} target="_blank" rel="noreferrer" title={["Documento (frente)", "Documento (verso)", "Selfie"][k]}>
+                      <img src={fotos[p]} alt="" className="h-12 w-12 rounded object-cover" />
+                    </a>
+                  ) : null)}
+                </div>
+              ))}
+            </div>
+          )}
           <div className="space-y-2 rounded-lg border border-border p-3">
             <div className="flex items-center justify-between">
               <Label>Acompanhantes</Label>

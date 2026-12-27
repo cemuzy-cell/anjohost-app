@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { CalendarDays, Clock, KeyRound, Loader2, MapPin, MessageCircle, ScrollText, ShoppingBag, Wifi } from "lucide-react";
 import { obterGuia, pedirExtra } from "@/modules/reservas/lib/guia.functions";
+import { FichaHospedes } from "@/modules/reservas/components/FichaHospedes";
 
 export const Route = createFileRoute("/h/$token")({
   ssr: false,
@@ -53,6 +54,7 @@ function GuiaHospede() {
       </header>
 
       <main className="mx-auto -mt-5 max-w-xl space-y-4 px-4">
+        <FichaHospedes token={token} />
         {g["endereco"] && <Bloco icon={MapPin} titulo="Endereço"><p>{g["endereco"]}</p>{g["como_chegar"] && <p className="mt-2 text-[#6A6259]">{g["como_chegar"]}</p>}<a className="mt-2 inline-block font-medium text-[#1E3D3A] underline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(g["endereco"])}`} target="_blank" rel="noreferrer">Abrir no mapa</a></Bloco>}
         {g["acesso"] && <Bloco icon={KeyRound} titulo="Como entrar"><p className="whitespace-pre-wrap">{g["acesso"]}</p></Bloco>}
         {(g["wifi_rede"] || g["wifi_senha"]) && <Bloco icon={Wifi} titulo="Wi-Fi"><p>Rede: <b>{g["wifi_rede"]}</b></p><p>Senha: <b className="select-all">{g["wifi_senha"]}</b></p></Bloco>}

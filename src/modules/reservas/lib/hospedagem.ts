@@ -85,7 +85,7 @@ export const GATILHOS: Record<Modelo["gatilho"], string> = {
   apos_saida: "Dias após a saída",
 };
 
-export const VARIAVEIS = ["{primeiro_nome}", "{hospede}", "{imovel}", "{entrada}", "{saida}", "{hora_entrada}", "{hora_saida}", "{noites}", "{endereco}", "{wifi_rede}", "{wifi_senha}", "{link_guia}"];
+export const VARIAVEIS = ["{primeiro_nome}", "{hospede}", "{imovel}", "{entrada}", "{saida}", "{hora_entrada}", "{hora_saida}", "{noites}", "{endereco}", "{wifi_rede}", "{wifi_senha}", "{link_guia}", "{link_ficha}"];
 
 const dataBR = (k: string) => k.split("-").reverse().join("/");
 
@@ -104,6 +104,7 @@ export function renderizar(texto: string, r: Reserva, im: Imovel | undefined, ap
     "{wifi_rede}": g.wifi_rede || "",
     "{wifi_senha}": g.wifi_senha || "",
     "{link_guia}": `${appUrl}/h/${r.guia_token}`,
+    "{link_ficha}": `${appUrl}/h/${r.guia_token}#ficha`,
   };
   return texto.replace(/\{[a-z_]+\}/g, (k) => v[k] ?? k);
 }
@@ -254,7 +255,7 @@ export function reembolso(pol: Politica | undefined, checkIn: string, hoje: stri
 
 export const MODELOS_PADRAO: Omit<Modelo, "id">[] = [
   { nome: "Boas-vindas", gatilho: "confirmacao", dias: 0, hora: "10:00", canais: [], imoveis: [], ativo: true, ordem: 1,
-    texto: "Olá, {primeiro_nome}! Sua reserva no {imovel} de {entrada} a {saida} está confirmada. Tudo o que você precisa para a estadia fica neste guia: {link_guia}. Qualquer dúvida, é só responder por aqui." },
+    texto: "Olá, {primeiro_nome}! Sua reserva no {imovel} de {entrada} a {saida} está confirmada. Tudo o que você precisa para a estadia fica neste guia: {link_guia}. Antes da chegada, preencha por lá a ficha dos hóspedes, com documento e selfie de cada pessoa: {link_ficha}. Qualquer dúvida, é só responder por aqui." },
   { nome: "Instruções de chegada", gatilho: "antes_entrada", dias: 1, hora: "10:00", canais: [], imoveis: [], ativo: true, ordem: 2,
     texto: "Oi, {primeiro_nome}! Amanhã é dia de chegar. A entrada é a partir das {hora_entrada}. Endereço: {endereco}. Instruções de acesso, Wi-Fi e dicas do bairro: {link_guia}. Boa viagem!" },
   { nome: "Chegou bem?", gatilho: "dia_entrada", dias: 0, hora: "18:00", canais: [], imoveis: [], ativo: true, ordem: 3,
