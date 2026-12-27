@@ -85,6 +85,7 @@ export const CHANNELS: Record<string, { label: string; className: string }> = {
   booking: { label: "Booking", className: "bg-[#1F4F9E] text-white" },
   expedia: { label: "Expedia", className: "bg-[#F2C14E] text-[#1A201E]" },
   decolar: { label: "Decolar", className: "bg-[#7A3E9D] text-white" },
+  hostelworld: { label: "Hostelworld", className: "bg-[#F15A22] text-white" },
   outro: { label: "Outro", className: "bg-[#6A6259] text-white" },
 };
 

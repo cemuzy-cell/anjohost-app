@@ -534,7 +534,7 @@ export function ChatThread({ channel, conversationId }: { channel: Channel; conv
                 <div
                   className={cn(
                     "rounded-2xl px-3.5 py-2 text-sm shadow-sm",
-                    inbound && "rounded-bl-md bg-bubble-in text-bubble-in-foreground",
+                    inbound && "rounded-bl-md border border-border bg-bubble-in text-bubble-in-foreground",
                     !inbound && byMe && "rounded-br-md bg-bubble-mine text-bubble-mine-foreground",
                     !inbound && !byMe && "rounded-br-md bg-bubble-team text-bubble-team-foreground",
                     m.status === "failed" && "opacity-70 ring-1 ring-destructive",
