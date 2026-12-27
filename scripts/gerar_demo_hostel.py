@@ -87,7 +87,8 @@ for (qid, lid, cap, diaria) in unidades:
         if s > fim + timedelta(days=5): break
         k += 1
         nome = random.choice(NOMES)
-        if s <= HOJE: st = "finalizada"
+        if s < HOJE: st = "finalizada"
+        elif s == HOJE: st = random.choice(["hospedado", "hospedado", "finalizada"])  # saidas pendentes hoje
         elif e < HOJE: st = "hospedado"
         elif e == HOJE: st = random.choice(["hospedado", "reservada", "reservada"])
         else: st = "reservada"
@@ -102,7 +103,10 @@ for (qid, lid, cap, diaria) in unidades:
             for _ in range(random.choice([0, 0, 1, 2, 3])):
                 it = random.choice(itens)
                 qtd = random.choice([1, 1, 2]) if it["categoria"] in ("frigobar", "bar") else 1
-                cons.append(dict(id=uid("c", k, len(cons)), cliente_id=CLI, hospedagem_id=hid, item_id=it["id"], descricao=it["nome"], categoria=it["categoria"], quantidade=qtd, valor_unit=it["preco"]))
+                ult = min(s, HOJE) - timedelta(days=1) if min(s, HOJE) > e else e
+                dia = e + timedelta(days=random.randint(0, max(0, (ult - e).days)))
+                quando = f"{dia.isoformat()} {random.randint(10, 23):02d}:{random.randint(0, 59):02d}:00-03"
+                cons.append(dict(id=uid("c", k, len(cons)), cliente_id=CLI, hospedagem_id=hid, item_id=it["id"], descricao=it["nome"], categoria=it["categoria"], quantidade=qtd, valor_unit=it["preco"], created_at=quando))
             if e < HOJE <= s and random.random() < 0.55:
                 cafe.append(dict(id=uid("cf", k), cliente_id=CLI, hospedagem_id=hid, data=HOJE, pessoas=pessoas, avulso=not cafe_inc))
         d = s + timedelta(days=random.choice([0, 0, 1]))

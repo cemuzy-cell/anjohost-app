@@ -62,8 +62,11 @@ export async function mudarStatus(id: string, status: Hospedagem["status"], extr
 
 export async function carregarConsumos(ids: string[]): Promise<Consumo[]> {
   if (!ids.length) return [];
-  const r = await sb.from("htl_consumos").select("*").in("hospedagem_id", ids).order("created_at");
-  return ok<Consumo[]>(r).map((x) => num(x, ["quantidade", "valor_unit"]));
+  // em lotes: muitos ids numa so URL passam do limite do servidor
+  const lotes: string[][] = [];
+  for (let i = 0; i < ids.length; i += 80) lotes.push(ids.slice(i, i + 80));
+  const rs = await Promise.all(lotes.map((l) => sb.from("htl_consumos").select("*").in("hospedagem_id", l)));
+  return rs.flatMap((r) => ok<Consumo[]>(r)).map((x) => num(x, ["quantidade", "valor_unit"])).sort((a, b) => a.created_at.localeCompare(b.created_at));
 }
 
 export async function lancarConsumo(c: Omit<Consumo, "id" | "created_at" | "lancado_por">) {
