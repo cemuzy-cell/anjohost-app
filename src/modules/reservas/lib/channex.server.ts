@@ -468,23 +468,29 @@ export async function fullSync() {
   return { listings: listings.length, ...r };
 }
 
-type Revision = {
-  id: string;
-  attributes: {
-    booking_id: string;
-    property_id: string;
-    status: "new" | "modified" | "cancelled";
-    ota_name?: string | null;
-    ota_reservation_code?: string | null;
-    arrival_date: string;
-    departure_date: string;
-    amount?: string | number | null;
-    customer?: { name?: string | null; surname?: string | null; phone?: string | null; mail?: string | null } | null;
-    occupancy?: { adults?: number; children?: number } | null;
-    rooms?: { room_type_id?: string | null; occupancy?: { adults?: number; children?: number } | null }[];
-    notes?: string | null;
-  };
+type ChRoom = {
+  room_type_id?: string | null;
+  checkin_date?: string | null;
+  checkout_date?: string | null;
+  amount?: string | number | null;
+  occupancy?: { adults?: number; children?: number } | null;
 };
+type BookingAttrs = {
+  booking_id?: string;
+  id?: string;
+  property_id: string;
+  status: "new" | "modified" | "cancelled";
+  ota_name?: string | null;
+  ota_reservation_code?: string | null;
+  arrival_date: string;
+  departure_date: string;
+  amount?: string | number | null;
+  customer?: { name?: string | null; surname?: string | null; phone?: string | null; mail?: string | null } | null;
+  occupancy?: { adults?: number; children?: number } | null;
+  rooms?: ChRoom[];
+  notes?: string | null;
+};
+type Revision = { id: string; attributes: BookingAttrs };
 
 function channelFromOta(ota?: string | null): string {
   const o = (ota ?? "").toLowerCase();
@@ -495,60 +501,117 @@ function channelFromOta(ota?: string | null): string {
   return o ? "outro" : "direto";
 }
 
+type Mapa = { byRoom: Map<string, string>; byProperty: Map<string, string[]> };
+
+async function mapaAnuncios(): Promise<Mapa> {
+  const { data } = await db().from("ch_listings").select("id,channex_property_id,channex_room_type_id").not("channex_property_id", "is", null);
+  const byRoom = new Map<string, string>();
+  const byProperty = new Map<string, string[]>();
+  for (const l of (data ?? []) as { id: string; channex_property_id: string; channex_room_type_id: string | null }[]) {
+    if (l.channex_room_type_id) byRoom.set(l.channex_room_type_id, l.id);
+    byProperty.set(l.channex_property_id, [...(byProperty.get(l.channex_property_id) ?? []), l.id]);
+  }
+  return { byRoom, byProperty };
+}
+
+/**
+ * Grava uma reserva da Channex no calendario: uma linha por quarto/cama da reserva, no anuncio do tipo de quarto.
+ * Imovel com um anuncio so (apartamento) continua caindo nele mesmo sem tipo de quarto.
+ */
+async function gravarReserva(
+  bookingId: string,
+  revisionId: string | null,
+  a: BookingAttrs,
+  mapa: Mapa,
+  touched: { listingId: string; from: string; to: string }[],
+): Promise<{ saved: number; conflicts: number }> {
+  const doImovel = mapa.byProperty.get(a.property_id) ?? [];
+  if (!doImovel.length) return { saved: 0, conflicts: 0 };
+  const { data: antigas } = await db().from("ch_bookings").select("id,listing_id,check_in,check_out,channex_room_idx").eq("channex_booking_id", bookingId);
+  const existentes = (antigas ?? []) as { id: string; listing_id: string; check_in: string; check_out: string; channex_room_idx: number }[];
+  for (const e of existentes) touched.push({ listingId: e.listing_id, from: e.check_in, to: addDays(e.check_out, -1) });
+  if (a.status === "cancelled") {
+    if (existentes.length) await db().from("ch_bookings").update({ status: "cancelada", channex_revision_id: revisionId }).eq("channex_booking_id", bookingId);
+    return { saved: existentes.length ? 1 : 0, conflicts: 0 };
+  }
+  const rooms: ChRoom[] = a.rooms?.length ? a.rooms : [{ room_type_id: null }];
+  let conflicts = 0;
+  const usados = new Set<number>();
+  for (let i = 0; i < rooms.length; i++) {
+    const r = rooms[i]!;
+    const listingId = (r.room_type_id && mapa.byRoom.get(r.room_type_id)) || (doImovel.length === 1 ? doImovel[0]! : null);
+    if (!listingId) continue;
+    const checkIn = r.checkin_date || a.arrival_date;
+    const checkOut = r.checkout_date || a.departure_date;
+    const guests = (r.occupancy?.adults ?? (rooms.length === 1 ? a.occupancy?.adults : 0) ?? 0) + (r.occupancy?.children ?? 0);
+    const total = r.amount != null ? Number(r.amount) : rooms.length === 1 && a.amount != null ? Number(a.amount) : null;
+    const row = {
+      listing_id: listingId,
+      guest_name: [a.customer?.name, a.customer?.surname].filter(Boolean).join(" ") || "Hóspede",
+      phone: a.customer?.phone ?? null,
+      guests: guests || null,
+      channel: channelFromOta(a.ota_name),
+      check_in: checkIn,
+      check_out: checkOut,
+      total,
+      status: "confirmada",
+      ota_code: a.ota_reservation_code ?? null,
+      channex_booking_id: bookingId,
+      channex_room_idx: i,
+      channex_revision_id: revisionId,
+      notes: (rooms.length > 1 ? `Reserva com ${rooms.length} quartos/camas (${i + 1}/${rooms.length}). ` : "") + (a.notes ?? ""),
+    };
+    const ex = existentes.find((e) => e.channex_room_idx === i);
+    usados.add(i);
+    const q = ex ? db().from("ch_bookings").update(row).eq("id", ex.id) : db().from("ch_bookings").insert(row);
+    const { error } = await q;
+    if (error?.message.includes("ch_bookings_sem_sobreposicao")) {
+      // conflito com outra reserva confirmada: entra como pendente para a equipe decidir
+      const pend = { ...row, status: "pendente", notes: `CONFLITO de datas com outra reserva. ${row.notes}`.trim() };
+      const q2 = ex ? db().from("ch_bookings").update(pend).eq("id", ex.id) : db().from("ch_bookings").insert(pend);
+      const { error: e2 } = await q2;
+      if (e2) throw new ChannexError(e2.message);
+      conflicts++;
+    } else if (error) throw new ChannexError(error.message);
+    touched.push({ listingId, from: checkIn, to: addDays(checkOut, -1) });
+  }
+  // quartos que sairam da reserva (modificacao)
+  for (const e of existentes) if (!usados.has(e.channex_room_idx)) await db().from("ch_bookings").update({ status: "cancelada" }).eq("id", e.id);
+  return { saved: 1, conflicts };
+}
+
 /** Le o feed de revisoes nao confirmadas, grava no calendario e confirma (ack) cada uma. */
-export async function pullBookings() {
-  const { data: listings } = await db().from("ch_listings").select("id,channex_property_id").not("channex_property_id", "is", null);
-  const byProperty = new Map((listings ?? []).map((l: { id: string; channex_property_id: string }) => [l.channex_property_id, l.id]));
+export async function pullBookings(opts: { reimportar?: boolean } = {}) {
+  const mapa = await mapaAnuncios();
   const feed = await channex<{ data: Revision[] }>("GET", "/booking_revisions/feed");
   let saved = 0;
   let conflicts = 0;
   const touched: { listingId: string; from: string; to: string }[] = [];
   for (const rev of feed.data ?? []) {
     const a = rev.attributes;
-    const listingId = byProperty.get(a.property_id);
-    if (listingId) {
-      const { data: existing } = await db()
-        .from("ch_bookings")
-        .select("id,check_in,check_out")
-        .eq("channex_booking_id", a.booking_id)
-        .maybeSingle<{ id: string; check_in: string; check_out: string }>();
-      if (existing) touched.push({ listingId, from: existing.check_in, to: addDays(existing.check_out, -1) });
-      if (a.status === "cancelled") {
-        if (existing) await db().from("ch_bookings").update({ status: "cancelada", channex_revision_id: rev.id }).eq("id", existing.id);
-      } else {
-        const guests = (a.occupancy?.adults ?? a.rooms?.[0]?.occupancy?.adults ?? 0) + (a.occupancy?.children ?? 0);
-        const row = {
-          listing_id: listingId,
-          guest_name: [a.customer?.name, a.customer?.surname].filter(Boolean).join(" ") || "Hóspede",
-          phone: a.customer?.phone ?? null,
-          guests: guests || null,
-          channel: channelFromOta(a.ota_name),
-          check_in: a.arrival_date,
-          check_out: a.departure_date,
-          total: a.amount != null ? Number(a.amount) : null,
-          status: "confirmada",
-          ota_code: a.ota_reservation_code ?? null,
-          channex_booking_id: a.booking_id,
-          channex_revision_id: rev.id,
-          notes: a.notes ?? null,
-        };
-        const q = existing
-          ? db().from("ch_bookings").update(row).eq("id", existing.id)
-          : db().from("ch_bookings").insert(row);
-        const { error } = await q;
-        if (error?.message.includes("ch_bookings_sem_sobreposicao")) {
-          // conflito com outra reserva confirmada: entra como pendente para a equipe decidir
-          const pend = { ...row, status: "pendente", notes: `CONFLITO de datas com outra reserva. ${row.notes ?? ""}`.trim() };
-          const q2 = existing ? db().from("ch_bookings").update(pend).eq("id", existing.id) : db().from("ch_bookings").insert(pend);
-          const { error: e2 } = await q2;
-          if (e2) throw new ChannexError(e2.message);
-          conflicts++;
-        } else if (error) throw new ChannexError(error.message);
-        touched.push({ listingId, from: a.arrival_date, to: addDays(a.departure_date, -1) });
-      }
-      saved++;
-    }
+    const r = await gravarReserva(a.booking_id ?? "", rev.id, a, mapa, touched);
+    saved += r.saved;
+    conflicts += r.conflicts;
     await channex("POST", `/booking_revisions/${rev.id}/ack`);
+  }
+  // reimporta as reservas futuras dos imoveis com varios quartos (hostel/pousada), para corrigir o quarto de cada uma
+  if (opts.reimportar) {
+    const hoje = todayKey();
+    for (const [prop, ids] of mapa.byProperty) {
+      if (ids.length < 2) continue;
+      for (let page = 1; page <= 10; page++) {
+        const res = await channex<{ data: { id: string; attributes: BookingAttrs }[] }>(
+          "GET",
+          `/bookings?filter[property_id]=${prop}&filter[departure_date][gte]=${hoje}&pagination[page]=${page}&pagination[limit]=100`,
+        );
+        for (const b of res.data ?? []) {
+          const r = await gravarReserva(b.id, null, b.attributes, mapa, touched);
+          saved += r.saved;
+          conflicts += r.conflicts;
+        }
+        if ((res.data ?? []).length < 100) break;
+      }
+    }
   }
   for (const t of touched) await enqueue([t.listingId], t.from, t.to, "reserva", ["availability"]);
   if (touched.length) await processQueue().catch((e) => console.warn("[channex] envio apos reserva falhou:", e));

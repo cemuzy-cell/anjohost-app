@@ -62,10 +62,11 @@ export const channexFullSync = createServerFn({ method: "POST" })
 
 export const channexPullBookings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async () => {
+  .inputValidator((d?: { reimportar?: boolean }) => ({ reimportar: !!d?.reimportar }))
+  .handler(async ({ data }) => {
     try {
       const { pullBookings } = await import("./channex.server");
-      return { ok: true as const, result: JSON.parse(JSON.stringify(await pullBookings())) as SyncResult };
+      return { ok: true as const, result: JSON.parse(JSON.stringify(await pullBookings({ reimportar: data.reimportar }))) as SyncResult };
     } catch (e) {
       return fail(e);
     }

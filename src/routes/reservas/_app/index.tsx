@@ -53,8 +53,8 @@ function ReservasPage() {
   async function runSync(kind: "push" | "full" | "pull", silent = false) {
     setSync((s) => ({ ...s, busy: kind }));
     try {
-      const fn = kind === "push" ? channexProcessQueue : kind === "full" ? channexFullSync : channexPullBookings;
-      const r = await fn();
+      const r =
+        kind === "push" ? await channexProcessQueue() : kind === "full" ? await channexFullSync() : await channexPullBookings({ data: { reimportar: true } });
       if (!r.ok) throw new Error(r.error);
       const res = r.result as Record<string, number | string | null>;
       if (!silent) {
