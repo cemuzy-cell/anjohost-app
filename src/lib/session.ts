@@ -39,6 +39,8 @@ export function initials(name: string) {
 }
 
 export async function signOutEverywhere() {
+  const { registrarUso } = await import("./historico");
+  await registrarUso("saida");
   await supabase.auth.signOut();
   window.location.assign("/login");
 }

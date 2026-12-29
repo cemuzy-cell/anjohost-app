@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -15,6 +16,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
+import { caminhoLivre, registrarTela, situacaoDoisFatores } from "@/lib/historico";
 
 function NotFoundComponent() {
   return (
@@ -143,6 +145,24 @@ function RootComponent() {
     });
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
+
+  // Verificacao em duas etapas obrigatoria para quem esta logado, e historico das telas abertas
+  const caminho = useRouterState({ select: (s) => s.location.pathname });
+  useEffect(() => {
+    if (caminhoLivre(caminho)) return;
+    let vivo = true;
+    void situacaoDoisFatores().then((s) => {
+      if (!vivo) return;
+      if (s === "verificar" || s === "cadastrar") {
+        window.location.replace("/dois-fatores?next=" + encodeURIComponent(caminho + window.location.search));
+        return;
+      }
+      if (s === "ok") registrarTela(caminho);
+    });
+    return () => {
+      vivo = false;
+    };
+  }, [caminho]);
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -15,7 +15,9 @@ import { Route as AtendimentoRouteRouteImport } from './routes/atendimento/route
 import { Route as ClientesRouteImport } from './routes/clientes'
 import { Route as ComissoesRouteRouteImport } from './routes/comissoes/route'
 import { Route as CrmRouteRouteImport } from './routes/crm/route'
+import { Route as DoisFatoresRouteImport } from './routes/dois-fatores'
 import { Route as FinanceiroRouteRouteImport } from './routes/financeiro/route'
+import { Route as HistoricoRouteImport } from './routes/historico'
 import { Route as HotelRouteRouteImport } from './routes/hotel/route'
 import { Route as InventarioRouteRouteImport } from './routes/inventario/route'
 import { Route as LimpezasRouteRouteImport } from './routes/limpezas/route'
@@ -199,9 +201,19 @@ const CrmRouteRoute = CrmRouteRouteImport.update({
   path: '/crm',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DoisFatoresRoute = DoisFatoresRouteImport.update({
+  id: '/dois-fatores',
+  path: '/dois-fatores',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FinanceiroRouteRoute = FinanceiroRouteRouteImport.update({
   id: '/financeiro',
   path: '/financeiro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HistoricoRoute = HistoricoRouteImport.update({
+  id: '/historico',
+  path: '/historico',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HotelRouteRoute = HotelRouteRouteImport.update({
@@ -1046,6 +1058,8 @@ export interface FileRoutesByFullPath {
   '/rh': typeof RhRouteRouteWithChildren
   '/acessos': typeof AcessosRoute
   '/clientes': typeof ClientesRoute
+  '/dois-fatores': typeof DoisFatoresRoute
+  '/historico': typeof HistoricoRoute
   '/login': typeof LoginRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/vendas': typeof VendasRoute
@@ -1189,6 +1203,8 @@ export interface FileRoutesByTo {
   '/reservas': typeof ReservasAppIndexRoute
   '/acessos': typeof AcessosRoute
   '/clientes': typeof ClientesRoute
+  '/dois-fatores': typeof DoisFatoresRoute
+  '/historico': typeof HistoricoRoute
   '/login': typeof LoginRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/vendas': typeof VendasRoute
@@ -1341,6 +1357,8 @@ export interface FileRoutesById {
   '/rh': typeof RhRouteRouteWithChildren
   '/acessos': typeof AcessosRoute
   '/clientes': typeof ClientesRoute
+  '/dois-fatores': typeof DoisFatoresRoute
+  '/historico': typeof HistoricoRoute
   '/login': typeof LoginRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/vendas': typeof VendasRoute
@@ -1504,6 +1522,8 @@ export interface FileRouteTypes {
     | '/rh'
     | '/acessos'
     | '/clientes'
+    | '/dois-fatores'
+    | '/historico'
     | '/login'
     | '/redefinir-senha'
     | '/vendas'
@@ -1647,6 +1667,8 @@ export interface FileRouteTypes {
     | '/reservas'
     | '/acessos'
     | '/clientes'
+    | '/dois-fatores'
+    | '/historico'
     | '/login'
     | '/redefinir-senha'
     | '/vendas'
@@ -1798,6 +1820,8 @@ export interface FileRouteTypes {
     | '/rh'
     | '/acessos'
     | '/clientes'
+    | '/dois-fatores'
+    | '/historico'
     | '/login'
     | '/redefinir-senha'
     | '/vendas'
@@ -1960,6 +1984,8 @@ export interface RootRouteChildren {
   RhRouteRoute: typeof RhRouteRouteWithChildren
   AcessosRoute: typeof AcessosRoute
   ClientesRoute: typeof ClientesRoute
+  DoisFatoresRoute: typeof DoisFatoresRoute
+  HistoricoRoute: typeof HistoricoRoute
   LoginRoute: typeof LoginRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   VendasRoute: typeof VendasRoute
@@ -2026,11 +2052,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CrmRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dois-fatores': {
+      id: '/dois-fatores'
+      path: '/dois-fatores'
+      fullPath: '/dois-fatores'
+      preLoaderRoute: typeof DoisFatoresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/financeiro': {
       id: '/financeiro'
       path: '/financeiro'
       fullPath: '/financeiro'
       preLoaderRoute: typeof FinanceiroRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/historico': {
+      id: '/historico'
+      path: '/historico'
+      fullPath: '/historico'
+      preLoaderRoute: typeof HistoricoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hotel': {
@@ -3603,6 +3643,8 @@ const rootRouteChildren: RootRouteChildren = {
   RhRouteRoute: RhRouteRouteWithChildren,
   AcessosRoute: AcessosRoute,
   ClientesRoute: ClientesRoute,
+  DoisFatoresRoute: DoisFatoresRoute,
+  HistoricoRoute: HistoricoRoute,
   LoginRoute: LoginRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   VendasRoute: VendasRoute,

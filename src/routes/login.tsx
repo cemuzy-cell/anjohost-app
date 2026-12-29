@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { BrandMark } from "@/components/ModuleBar";
 import { MODULES } from "@/lib/modules";
 import { safeNext } from "@/lib/session";
+import { registrarUso } from "@/lib/historico";
 
 type Mode = "entrar" | "criar" | "esqueci";
 
@@ -46,6 +47,7 @@ function LoginPage() {
           toast.error(error.message.includes("confirm") ? "Confirme seu e-mail antes de entrar." : "E-mail ou senha incorretos.");
           return;
         }
+        await registrarUso("login");
         window.location.replace(dest);
       } else if (mode === "criar") {
         const { data, error } = await supabase.auth.signUp({
