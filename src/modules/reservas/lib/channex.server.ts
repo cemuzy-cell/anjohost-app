@@ -613,9 +613,15 @@ export async function pullBookings(opts: { reimportar?: boolean } = {}) {
       }
     }
   }
-  for (const t of touched) await enqueue([t.listingId], t.from, t.to, "reserva", ["availability"]);
-  if (touched.length) await processQueue().catch((e) => console.warn("[channex] envio apos reserva falhou:", e));
-  return { revisions: feed.data?.length ?? 0, saved, conflicts };
+  // uma entrada na fila por anuncio (o Worker tem limite de chamadas por execucao)
+  if (touched.length) {
+    const ids = [...new Set(touched.map((t) => t.listingId))];
+    const from = touched.reduce((m, t) => (t.from < m ? t.from : m), touched[0]!.from);
+    const to = touched.reduce((m, t) => (t.to > m ? t.to : m), touched[0]!.to);
+    await enqueue(ids, from, to, "reserva", ["availability"]);
+    if (!opts.reimportar) await processQueue().catch((e) => console.warn("[channex] envio apos reserva falhou:", e));
+  }
+  return { revisions: feed.data?.length ?? 0, saved, conflicts, pendentes: opts.reimportar && touched.length ? "fila" : null };
 }
 
 // ---------- tarifas: hospede extra e margem por canal ----------

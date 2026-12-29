@@ -64,6 +64,7 @@ function ReservasPage() {
         if (res["warnings"]) toast.warning(`A Channex devolveu avisos: ${String(res["warnings"]).slice(0, 180)}`);
       }
       if (kind === "pull" && res["saved"]) await reload();
+      if (kind === "pull" && res["pendentes"]) setTimeout(() => void runSync("push", true), 500);
     } catch (e) {
       if (!silent) toast.error(e instanceof Error ? e.message : "Falha na sincronização.");
     } finally {
