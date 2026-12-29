@@ -72,6 +72,7 @@ type ListingRow = {
   min_stay: number;
   max_guests: number | null;
   unidades: number | null;
+  pai_id: string | null;
   channex_property_id: string | null;
   channex_room_type_id: string | null;
   channex_rate_plan_id: string | null;
@@ -84,7 +85,7 @@ type ListingRow = {
 };
 
 const LISTING_COLS =
-  "id,name,base_price,min_stay,max_guests,unidades,channex_property_id,channex_room_type_id,channex_rate_plan_id,cliente_id,hospedes_incluidos,valor_hospede_extra,max_noites,sem_checkin,sem_checkout";
+  "id,name,base_price,min_stay,max_guests,unidades,pai_id,channex_property_id,channex_room_type_id,channex_rate_plan_id,cliente_id,hospedes_incluidos,valor_hospede_extra,max_noites,sem_checkin,sem_checkout";
 
 /** Regras de estadia minima do cliente do imovel. */
 async function regrasDoCliente(clienteId: string | null): Promise<RegraEstadia[]> {
@@ -195,10 +196,27 @@ export async function connectListing(listingId: string, appUrl: string) {
   return { ...l, channex_property_id: propertyId, channex_room_type_id: roomTypeId, channex_rate_plan_id: rp.data.id };
 }
 
+/** Anuncios ligados (pai e filhos) que dividem o mesmo espaco fisico. */
+async function relacionados(ids: string[]): Promise<string[]> {
+  if (!ids.length) return [];
+  const [{ data: proprios }, { data: filhos }] = await Promise.all([
+    db().from("ch_listings").select("id,pai_id").in("id", ids),
+    db().from("ch_listings").select("id").in("pai_id", ids),
+  ]);
+  const pais = ((proprios ?? []) as { pai_id: string | null }[]).map((x) => x.pai_id).filter((x): x is string => !!x);
+  const irmaos = pais.length ? ((await db().from("ch_listings").select("id").in("pai_id", pais)).data ?? []) : [];
+  const out = new Set<string>([...pais, ...((filhos ?? []) as { id: string }[]).map((x) => x.id), ...(irmaos as { id: string }[]).map((x) => x.id)]);
+  for (const id of ids) out.delete(id);
+  return [...out];
+}
+
 export async function enqueue(listingIds: string[], from: string, to: string, reason: string, fields?: AriField[]) {
   if (!listingIds.length) return;
   const f = (fields?.length ? fields : legacyFields(reason)).filter((x) => ALL_FIELDS.includes(x));
   const rows = listingIds.map((listing_id) => ({ listing_id, date_from: from, date_to: to, reason, fields: f }));
+  if (f.includes("availability"))
+    for (const listing_id of await relacionados(listingIds))
+      rows.push({ listing_id, date_from: from, date_to: to, reason: "vinculado", fields: ["availability"] });
   const { error } = await db().from("ch_sync_queue").insert(rows);
   if (error) throw new ChannexError(error.message);
 }
@@ -236,6 +254,23 @@ async function buildAri(l: ListingRow, from: string, to: string, fields: AriFiel
   const booked = new Map<string, number>();
   for (const b of (bookings ?? []) as { check_in: string; check_out: string }[])
     for (let d = b.check_in; d < b.check_out; d = addDays(d, 1)) booked.set(d, (booked.get(d) ?? 0) + 1);
+  // espaco compartilhado: reserva no pai fecha os filhos; reserva em qualquer filho fecha o pai
+  const fechado = new Set<string>();
+  const vinc = [
+    ...(l.pai_id ? [l.pai_id] : []),
+    ...(((await db().from("ch_listings").select("id").eq("pai_id", l.id)).data ?? []) as { id: string }[]).map((x) => x.id),
+  ];
+  if (vinc.length) {
+    const { data: outras } = await db()
+      .from("ch_bookings")
+      .select("check_in,check_out")
+      .in("listing_id", vinc)
+      .neq("status", "cancelada")
+      .lte("check_in", to)
+      .gt("check_out", from);
+    for (const b of (outras ?? []) as { check_in: string; check_out: string }[])
+      for (let d = b.check_in; d < b.check_out; d = addDays(d, 1)) fechado.add(d);
+  }
 
   type Day = { date: string; rate: string; minStay: number; stopSell: boolean; avail: number; cta: boolean; ctd: boolean };
   const days: Day[] = [];
@@ -248,7 +283,7 @@ async function buildAri(l: ListingRow, from: string, to: string, fields: AriFiel
       cta: semEntrada(l, d),
       ctd: semSaida(l, d),
       stopSell: Boolean(r?.closed),
-      avail: Math.max(0, unidades - (booked.get(d) ?? 0)),
+      avail: fechado.has(d) ? 0 : Math.max(0, unidades - (booked.get(d) ?? 0)),
     });
   }
   const restrictions: Json[] = [];
