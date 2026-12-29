@@ -38,6 +38,7 @@ export type Listing = {
   base_price: number;
   min_stay: number;
   max_guests: number | null;
+  unidades?: number | null;
   active: boolean;
   sort_order: number;
   channex_room_type_id: string | null;
@@ -108,7 +109,7 @@ export function translate(msg: string): string {
 export async function loadListings(): Promise<Listing[]> {
   const { data, error } = await db
     .from("ch_listings")
-    .select("id,name,short_name,base_price,min_stay,max_guests,active,sort_order,channex_room_type_id,channex_rate_plan_id,hospedes_incluidos,valor_hospede_extra,max_noites,sem_checkin,sem_checkout")
+    .select("id,name,short_name,base_price,min_stay,max_guests,unidades,active,sort_order,channex_room_type_id,channex_rate_plan_id,hospedes_incluidos,valor_hospede_extra,max_noites,sem_checkin,sem_checkout")
     .eq("active", true)
     .order("sort_order")
     .order("name");
@@ -140,6 +141,7 @@ export async function saveListing(l: Partial<Listing> & { name: string }) {
     base_price: l.base_price ?? 0,
     min_stay: l.min_stay ?? 1,
     max_guests: l.max_guests ?? null,
+    unidades: Math.max(1, Number(l.unidades) || 1),
   };
   const q = l.id ? db.from("ch_listings").update(payload).eq("id", l.id) : db.from("ch_listings").insert(payload);
   const { error } = await q;

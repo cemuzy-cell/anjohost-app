@@ -100,6 +100,11 @@ export function ListingDialog({ listing, onClose, onSaved }: Props) {
               <Label>Hóspedes</Label>
               <Input type="number" min={1} value={f.max_guests ?? ""} onChange={(e) => setF({ ...f, max_guests: e.target.value ? Number(e.target.value) : null })} />
             </div>
+            <div className="space-y-1.5">
+              <Label>Unidades à venda</Label>
+              <Input type="number" min={1} value={f.unidades ?? 1} onChange={(e) => setF({ ...f, unidades: Math.max(1, Number(e.target.value) || 1) })} />
+              <p className="text-[11px] text-muted-foreground">Ex.: quarto compartilhado com 12 camas = 12</p>
+            </div>
           </div>
           {f.id && (
             <div className="rounded-xl border border-border bg-secondary/50 p-3 text-sm">

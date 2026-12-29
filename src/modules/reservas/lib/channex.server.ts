@@ -71,6 +71,7 @@ type ListingRow = {
   base_price: number;
   min_stay: number;
   max_guests: number | null;
+  unidades: number | null;
   channex_property_id: string | null;
   channex_room_type_id: string | null;
   channex_rate_plan_id: string | null;
@@ -83,7 +84,7 @@ type ListingRow = {
 };
 
 const LISTING_COLS =
-  "id,name,base_price,min_stay,max_guests,channex_property_id,channex_room_type_id,channex_rate_plan_id,cliente_id,hospedes_incluidos,valor_hospede_extra,max_noites,sem_checkin,sem_checkout";
+  "id,name,base_price,min_stay,max_guests,unidades,channex_property_id,channex_room_type_id,channex_rate_plan_id,cliente_id,hospedes_incluidos,valor_hospede_extra,max_noites,sem_checkin,sem_checkout";
 
 /** Regras de estadia minima do cliente do imovel. */
 async function regrasDoCliente(clienteId: string | null): Promise<RegraEstadia[]> {
@@ -92,7 +93,7 @@ async function regrasDoCliente(clienteId: string | null): Promise<RegraEstadia[]
   return (data ?? []) as RegraEstadia[];
 }
 
-/** Cria imovel, tipo de quarto e tarifa na Channex (um imovel Channex por apartamento). */
+/** Cria imovel, tipo de quarto e tarifa na Channex (um imovel Channex por apartamento; hotel/hostel: um imovel para todos os quartos). */
 export async function connectListing(listingId: string, appUrl: string) {
   const { data: l, error } = await db().from("ch_listings").select(LISTING_COLS).eq("id", listingId).single<ListingRow>();
   if (error || !l) throw new ChannexError("Imóvel não encontrado.");
@@ -100,7 +101,31 @@ export async function connectListing(listingId: string, appUrl: string) {
   const guests = Math.max(1, l.max_guests ?? 2);
 
   let propertyId = l.channex_property_id;
+  let novoImovelChannex = false;
+  // Hotel / hostel / pousada: todos os quartos ficam num unico imovel da Channex.
+  // Reaproveita o imovel de outro quarto do mesmo cliente, ou um imovel ja criado na Channex com o nome do cliente.
+  if (!propertyId && l.cliente_id) {
+    const { data: cli } = await db().from("ah_clientes").select("nome,tipo").eq("id", l.cliente_id).maybeSingle<{ nome: string; tipo: string | null }>();
+    if (cli?.tipo === "hotel") {
+      const { data: irmao } = await db()
+        .from("ch_listings")
+        .select("channex_property_id")
+        .eq("cliente_id", l.cliente_id)
+        .not("channex_property_id", "is", null)
+        .limit(1)
+        .maybeSingle<{ channex_property_id: string }>();
+      propertyId = irmao?.channex_property_id ?? null;
+      if (!propertyId) {
+        const lista = await channex<{ data: { id: string; attributes: { title: string } }[] }>("GET", "/properties?pagination[limit]=100");
+        const alvo = cli.nome.trim().toLowerCase();
+        propertyId = lista.data.find((x) => x.attributes.title.trim().toLowerCase() === alvo)?.id ?? null;
+        novoImovelChannex = !!propertyId;
+      }
+      if (propertyId) await db().from("ch_listings").update({ channex_property_id: propertyId }).eq("id", l.id);
+    }
+  }
   if (!propertyId) {
+    novoImovelChannex = true;
     const p = await channex<{ data: { id: string } }>("POST", "/properties", {
       property: {
         title: l.name,
@@ -119,7 +144,7 @@ export async function connectListing(listingId: string, appUrl: string) {
       room_type: {
         property_id: propertyId,
         title: l.name,
-        count_of_rooms: 1,
+        count_of_rooms: Math.max(1, l.unidades ?? 1),
         occ_adults: guests,
         occ_children: 0,
         occ_infants: 0,
@@ -142,12 +167,18 @@ export async function connectListing(listingId: string, appUrl: string) {
   });
   await db().from("ch_listings").update({ channex_rate_plan_id: rp.data.id }).eq("id", l.id);
 
-  // aviso de reserva por webhook (se falhar, o botao "Buscar reservas" continua funcionando)
+  // aviso de reserva por webhook (se falhar, o botao "Buscar reservas" continua funcionando); um por imovel da Channex
   try {
+    const existentes = await channex<{ data: { attributes: { callback_url: string } }[] }>(
+      "GET",
+      `/webhooks?filter[property_id]=${propertyId}`,
+    ).catch(() => ({ data: [] as { attributes: { callback_url: string } }[] }));
+    const url = `${appUrl}/api/reservas/channex/webhook`;
+    if (!existentes.data.some((w) => w.attributes?.callback_url === url))
     await channex("POST", "/webhooks", {
       webhook: {
         property_id: propertyId,
-        callback_url: `${appUrl}/api/reservas/channex/webhook`,
+        callback_url: url,
         event_mask: "booking",
         is_active: true,
         send_data: false,
@@ -201,9 +232,10 @@ async function buildAri(l: ListingRow, from: string, to: string, fields: AriFiel
     regrasDoCliente(l.cliente_id),
   ]);
   const rateByDay = new Map((rates ?? []).map((r: { date: string; price: number | null; min_stay: number | null; closed: boolean }) => [r.date, r]));
-  const booked = new Set<string>();
+  const unidades = Math.max(1, l.unidades ?? 1);
+  const booked = new Map<string, number>();
   for (const b of (bookings ?? []) as { check_in: string; check_out: string }[])
-    for (let d = b.check_in; d < b.check_out; d = addDays(d, 1)) booked.add(d);
+    for (let d = b.check_in; d < b.check_out; d = addDays(d, 1)) booked.set(d, (booked.get(d) ?? 0) + 1);
 
   type Day = { date: string; rate: string; minStay: number; stopSell: boolean; avail: number; cta: boolean; ctd: boolean };
   const days: Day[] = [];
@@ -216,7 +248,7 @@ async function buildAri(l: ListingRow, from: string, to: string, fields: AriFiel
       cta: semEntrada(l, d),
       ctd: semSaida(l, d),
       stopSell: Boolean(r?.closed),
-      avail: booked.has(d) ? 0 : 1,
+      avail: Math.max(0, unidades - (booked.get(d) ?? 0)),
     });
   }
   const restrictions: Json[] = [];
