@@ -429,10 +429,18 @@ export async function processQueue() {
   let failed = 0;
   const tasks: string[] = [];
   const warnings: string[] = [];
-  for (const [id, g] of groups) {
-    const listing = byId.get(id)!;
-    const items: AriItem[] = [...g].map(([key, ranges]) => ({ listing, ranges: mergeRanges(ranges), fields: key.split(",") as AriField[] }));
-    const rows = usable.filter((p) => p.listing_id === id);
+  // um envio por imovel da Channex (todos os anuncios dele juntos): 1 chamada de disponibilidade + 1 de restricoes
+  const porProp = new Map<string, string[]>();
+  for (const id of groups.keys()) {
+    const prop = String(byId.get(id)!.channex_property_id);
+    porProp.set(prop, [...(porProp.get(prop) ?? []), id]);
+  }
+  for (const ids of porProp.values()) {
+    const items: AriItem[] = ids.flatMap((id) => {
+      const listing = byId.get(id)!;
+      return [...groups.get(id)!].map(([key, ranges]) => ({ listing, ranges: mergeRanges(ranges), fields: key.split(",") as AriField[] }));
+    });
+    const rows = usable.filter((p) => ids.includes(p.listing_id as string));
     try {
       const r = await pushAri(items, "delta");
       const t = [r.availabilityTask, r.restrictionsTask].filter(Boolean).join(",");
