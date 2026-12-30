@@ -15,6 +15,7 @@ import { Route as AtendimentoRouteRouteImport } from './routes/atendimento/route
 import { Route as ClientesRouteImport } from './routes/clientes'
 import { Route as ComissoesRouteRouteImport } from './routes/comissoes/route'
 import { Route as CrmRouteRouteImport } from './routes/crm/route'
+import { Route as CrmVendasRouteImport } from './routes/crm-vendas'
 import { Route as DoisFatoresRouteImport } from './routes/dois-fatores'
 import { Route as FinanceiroRouteRouteImport } from './routes/financeiro/route'
 import { Route as HistoricoRouteImport } from './routes/historico'
@@ -200,6 +201,11 @@ const ComissoesRouteRoute = ComissoesRouteRouteImport.update({
 const CrmRouteRoute = CrmRouteRouteImport.update({
   id: '/crm',
   path: '/crm',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CrmVendasRoute = CrmVendasRouteImport.update({
+  id: '/crm-vendas',
+  path: '/crm-vendas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DoisFatoresRoute = DoisFatoresRouteImport.update({
@@ -1064,6 +1070,7 @@ export interface FileRoutesByFullPath {
   '/rh': typeof RhRouteRouteWithChildren
   '/acessos': typeof AcessosRoute
   '/clientes': typeof ClientesRoute
+  '/crm-vendas': typeof CrmVendasRoute
   '/dois-fatores': typeof DoisFatoresRoute
   '/historico': typeof HistoricoRoute
   '/login': typeof LoginRoute
@@ -1210,6 +1217,7 @@ export interface FileRoutesByTo {
   '/reservas': typeof ReservasAppIndexRoute
   '/acessos': typeof AcessosRoute
   '/clientes': typeof ClientesRoute
+  '/crm-vendas': typeof CrmVendasRoute
   '/dois-fatores': typeof DoisFatoresRoute
   '/historico': typeof HistoricoRoute
   '/login': typeof LoginRoute
@@ -1365,6 +1373,7 @@ export interface FileRoutesById {
   '/rh': typeof RhRouteRouteWithChildren
   '/acessos': typeof AcessosRoute
   '/clientes': typeof ClientesRoute
+  '/crm-vendas': typeof CrmVendasRoute
   '/dois-fatores': typeof DoisFatoresRoute
   '/historico': typeof HistoricoRoute
   '/login': typeof LoginRoute
@@ -1531,6 +1540,7 @@ export interface FileRouteTypes {
     | '/rh'
     | '/acessos'
     | '/clientes'
+    | '/crm-vendas'
     | '/dois-fatores'
     | '/historico'
     | '/login'
@@ -1677,6 +1687,7 @@ export interface FileRouteTypes {
     | '/reservas'
     | '/acessos'
     | '/clientes'
+    | '/crm-vendas'
     | '/dois-fatores'
     | '/historico'
     | '/login'
@@ -1831,6 +1842,7 @@ export interface FileRouteTypes {
     | '/rh'
     | '/acessos'
     | '/clientes'
+    | '/crm-vendas'
     | '/dois-fatores'
     | '/historico'
     | '/login'
@@ -1996,6 +2008,7 @@ export interface RootRouteChildren {
   RhRouteRoute: typeof RhRouteRouteWithChildren
   AcessosRoute: typeof AcessosRoute
   ClientesRoute: typeof ClientesRoute
+  CrmVendasRoute: typeof CrmVendasRoute
   DoisFatoresRoute: typeof DoisFatoresRoute
   HistoricoRoute: typeof HistoricoRoute
   LoginRoute: typeof LoginRoute
@@ -2063,6 +2076,13 @@ declare module '@tanstack/react-router' {
       path: '/crm'
       fullPath: '/crm'
       preLoaderRoute: typeof CrmRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/crm-vendas': {
+      id: '/crm-vendas'
+      path: '/crm-vendas'
+      fullPath: '/crm-vendas'
+      preLoaderRoute: typeof CrmVendasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dois-fatores': {
@@ -3663,6 +3683,7 @@ const rootRouteChildren: RootRouteChildren = {
   RhRouteRoute: RhRouteRouteWithChildren,
   AcessosRoute: AcessosRoute,
   ClientesRoute: ClientesRoute,
+  CrmVendasRoute: CrmVendasRoute,
   DoisFatoresRoute: DoisFatoresRoute,
   HistoricoRoute: HistoricoRoute,
   LoginRoute: LoginRoute,
