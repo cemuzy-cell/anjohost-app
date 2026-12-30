@@ -53,7 +53,8 @@ function CanaisPage() {
   async function importar() {
     setRodando(true);
     try {
-      const r = await importarReservasCanais(todayKey());
+      const hoje = todayKey();
+      const r = await importarReservasCanais(hoje, `${hoje.slice(0, 4)}-01-01`); // o ano inteiro, inclusive o que ja passou
       setRes(r);
       if (!r.vinculos) toast.info("Ligue pelo menos um quarto ou cama a um anúncio para importar.");
       else toast.success(`${r.criadas} nova(s), ${r.atualizadas} atualizada(s).`);
