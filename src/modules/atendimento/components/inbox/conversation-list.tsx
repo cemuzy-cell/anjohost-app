@@ -59,10 +59,10 @@ export function ConversationList({ channel }: { channel: Channel }) {
     try {
       const res = await sync({ data: { force: true } });
       if (!res.ok) toast.error(res.error);
-      else toast.success(`PMS atualizado · ${res.updated} conversa(s) com novidades`);
+      else toast.success(`Mensagens atualizadas · ${res.updated} conversa(s) com novidades`);
       qc.invalidateQueries({ queryKey: ["conversations"] });
     } catch {
-      toast.error("Não foi possível atualizar o PMS. Tente novamente.");
+      toast.error("Não foi possível atualizar as mensagens. Tente novamente.");
     } finally {
       setSyncing(false);
     }

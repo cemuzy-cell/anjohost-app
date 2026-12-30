@@ -152,7 +152,14 @@ export type ReservaCanal = {
   id: string; listing_id: string; guest_name: string; guests: number | null; phone: string | null;
   channel: string; check_in: string; check_out: string; total: number | null; status: string; notes: string | null;
 };
-export type Vinculo = { quarto_id: string; leito_id: string | null };
+/** Onde uma reserva do canal entra no mapa. */
+export type Alvo = { quarto_id: string; leito_id: string | null };
+/**
+ * fixo: um quarto privativo ou uma cama certa; uma_cama: qualquer cama livre do dormitorio
+ * (anuncio "cama" com varias unidades); todas: o espaco inteiro (anuncio pai, ex. dormitorio
+ * inteiro no Airbnb), uma hospedagem em cada cama/quarto.
+ */
+export type Vinculo = { modo?: "fixo" | "uma_cama" | "todas"; quarto_id: string; leito_id: string | null; alvos?: Alvo[] };
 
 /** Canal do channel manager -> canal usado na recepcao do hotel. */
 export function canalHotel(channel: string): string {
@@ -172,53 +179,108 @@ export type PlanoImportacao = {
   criar: Omit<Hospedagem, "id">[];
   atualizar: { id: string; mudancas: Partial<Hospedagem> }[];
   semVinculo: number;
+  semVaga: string[];
 };
+
+const ATIVAS: StatusHospedagem[] = ["reservada", "hospedado"];
 
 /**
  * Compara as reservas dos canais com as hospedagens ja importadas (booking_id) e diz o que criar,
  * o que atualizar (datas, nome, hospedes) e o que cancelar. Hospedagens ja em check-in/finalizadas
  * so recebem cancelamento se ainda estiverem reservadas; nada que a recepcao ja mexeu e desfeito.
+ * `ocupadas` sao as hospedagens ativas do periodo, usadas para escolher cama livre.
  */
 export function planejarImportacao(
   reservas: ReservaCanal[], vinculos: Map<string, Vinculo>, existentes: Hospedagem[], quartos: Quarto[], hoje: string,
+  ocupadas: Hospedagem[] = [],
 ): PlanoImportacao {
-  const porBooking = new Map(existentes.filter((h) => h.booking_id).map((h) => [h.booking_id as string, h]));
-  const plano: PlanoImportacao = { criar: [], atualizar: [], semVinculo: 0 };
+  const porBooking = new Map<string, Hospedagem[]>();
+  for (const h of existentes) if (h.booking_id) porBooking.set(h.booking_id, [...(porBooking.get(h.booking_id) ?? []), h]);
+  const ocup: Pick<Hospedagem, "quarto_id" | "leito_id" | "entrada" | "saida" | "status">[] = ocupadas.filter((h) => ATIVAS.includes(h.status));
+  const livre = (a: Alvo, ent: string, sai: string) =>
+    !ocup.some((h) => ATIVAS.includes(h.status) && h.quarto_id === a.quarto_id && (a.leito_id ? h.leito_id === a.leito_id : true) && h.entrada < sai && ent < h.saida);
+  const plano: PlanoImportacao = { criar: [], atualizar: [], semVinculo: 0, semVaga: [] };
   for (const r of reservas) {
     const v = vinculos.get(r.listing_id);
-    const ja = porBooking.get(r.id);
+    const jas = porBooking.get(r.id) ?? [];
     const cancelada = r.status === "cancelada";
-    if (ja) {
-      if (cancelada) {
-        if (ja.status === "reservada") plano.atualizar.push({ id: ja.id, mudancas: { status: "cancelada" } });
-        continue;
+    if (jas.length) {
+      for (const ja of jas) {
+        if (cancelada) {
+          if (ja.status === "reservada") plano.atualizar.push({ id: ja.id, mudancas: { status: "cancelada" } });
+          continue;
+        }
+        if (ja.status !== "reservada") continue;
+        const m: Partial<Hospedagem> = {};
+        if (ja.entrada !== r.check_in) m.entrada = r.check_in;
+        if (ja.saida !== r.check_out) m.saida = r.check_out;
+        if (ja.hospede !== r.guest_name) m.hospede = r.guest_name;
+        if (!ja.leito_id && v?.modo !== "todas" && r.guests && ja.pessoas !== r.guests) m.pessoas = r.guests;
+        if (Object.keys(m).length) plano.atualizar.push({ id: ja.id, mudancas: m });
       }
-      if (ja.status !== "reservada") continue;
-      const m: Partial<Hospedagem> = {};
-      if (ja.entrada !== r.check_in) m.entrada = r.check_in;
-      if (ja.saida !== r.check_out) m.saida = r.check_out;
-      if (ja.hospede !== r.guest_name) m.hospede = r.guest_name;
-      if (!ja.leito_id && r.guests && ja.pessoas !== r.guests) m.pessoas = r.guests;
-      if (Object.keys(m).length) plano.atualizar.push({ id: ja.id, mudancas: m });
       continue;
     }
     if (cancelada) continue;
     if (!v) { plano.semVinculo++; continue; }
-    const q = quartos.find((x) => x.id === v.quarto_id);
+    const modo = v.modo ?? "fixo";
+    const candidatos = v.alvos?.length ? v.alvos : [{ quarto_id: v.quarto_id, leito_id: v.leito_id }];
+    let escolhidos: Alvo[];
+    if (modo === "todas") escolhidos = candidatos;
+    else if (modo === "uma_cama") {
+      const a = candidatos.find((c) => livre(c, r.check_in, r.check_out));
+      if (!a) { plano.semVaga.push(`${r.guest_name} (${r.check_in.slice(8, 10)}/${r.check_in.slice(5, 7)}): todas as camas ocupadas`); continue; }
+      escolhidos = [a];
+    } else escolhidos = [candidatos[0]!];
+
     const n = Math.max(1, diffDays(r.check_in, r.check_out));
-    const diaria = r.total && r.total > 0 ? Math.round((r.total / n) * 100) / 100 : q?.diaria ?? 0;
     const status = statusPelaData(r.check_in, r.check_out, hoje);
     const canal = canalHotel(r.channel);
-    plano.criar.push({
-      booking_id: r.id, quarto_id: v.quarto_id, leito_id: v.leito_id, hospede: r.guest_name, documento: null,
-      telefone: r.phone, email: null, pessoas: v.leito_id ? 1 : Math.max(1, r.guests ?? 1), entrada: r.check_in, saida: r.check_out,
-      canal, status, cafe_incluso: q?.cafe_incluso ?? true, diaria, observacoes: r.notes,
-      checkin_em: null, checkout_em: null,
-      pago: status === "finalizada" && canal !== "site" && canal !== "outro",
-      forma_pagamento: status === "finalizada" && canal !== "site" && canal !== "outro" ? "Pago no canal" : null,
+    const pagoNoCanal = status === "finalizada" && canal !== "site" && canal !== "outro";
+    escolhidos.forEach((a, i) => {
+      const q = quartos.find((x) => x.id === a.quarto_id);
+      const total = r.total && r.total > 0 ? (modo === "todas" ? (i === 0 ? r.total : 0) : r.total) : null;
+      const diaria = total != null ? Math.round((total / n) * 100) / 100 : modo === "todas" && i > 0 ? 0 : q?.diaria ?? 0;
+      const pessoas = a.leito_id ? 1 : modo === "todas" ? (q?.capacidade ?? 1) : Math.max(1, r.guests ?? 1);
+      plano.criar.push({
+        booking_id: r.id, quarto_id: a.quarto_id, leito_id: a.leito_id, hospede: r.guest_name, documento: null,
+        telefone: r.phone, email: null, pessoas, entrada: r.check_in, saida: r.check_out,
+        canal, status, cafe_incluso: q?.cafe_incluso ?? true, diaria,
+        observacoes: modo === "todas" ? [`Espaço inteiro (${r.guests ?? "?"} hóspede(s))`, r.notes].filter(Boolean).join(" · ") : r.notes,
+        checkin_em: null, checkout_em: null,
+        pago: pagoNoCanal, forma_pagamento: pagoNoCanal ? "Pago no canal" : null,
+      });
+      ocup.push({ quarto_id: a.quarto_id, leito_id: a.leito_id, entrada: r.check_in, saida: r.check_out, status: "reservada" });
     });
   }
   return plano;
+}
+
+/**
+ * Monta os vinculos anuncio -> mapa. Quarto privativo ou cama ligados direto viram "fixo";
+ * dormitorio ligado a um anuncio de cama vira "uma_cama"; o anuncio pai (espaco inteiro) cobre
+ * todas as unidades ligadas aos anuncios filhos.
+ */
+export function montarVinculos(
+  quartos: Quarto[], leitos: Leito[], anuncios: { id: string; pai_id: string | null }[],
+): Map<string, Vinculo> {
+  const vinc = new Map<string, Vinculo>();
+  const camasDe = (qid: string) => leitos.filter((l) => l.quarto_id === qid && l.ativo).sort((a, b) => a.ordem - b.ordem).map((l) => ({ quarto_id: qid, leito_id: l.id }));
+  for (const q of quartos) {
+    if (!q.listing_id || !q.ativo) continue;
+    if (q.tipo === "privativo") vinc.set(q.listing_id, { modo: "fixo", quarto_id: q.id, leito_id: null });
+    else {
+      const alvos = camasDe(q.id);
+      if (alvos.length) vinc.set(q.listing_id, { modo: "uma_cama", quarto_id: q.id, leito_id: null, alvos });
+    }
+  }
+  for (const l of leitos) if (l.listing_id && l.ativo) vinc.set(l.listing_id, { modo: "fixo", quarto_id: l.quarto_id, leito_id: l.id });
+  for (const pai of anuncios) {
+    if (vinc.has(pai.id)) continue;
+    const filhos = anuncios.filter((a) => a.pai_id === pai.id);
+    const alvos = filhos.flatMap((f) => { const v = vinc.get(f.id); return v ? (v.alvos ?? [{ quarto_id: v.quarto_id, leito_id: v.leito_id }]) : []; });
+    if (alvos.length) vinc.set(pai.id, { modo: "todas", quarto_id: alvos[0]!.quarto_id, leito_id: null, alvos });
+  }
+  return vinc;
 }
 
 // ---------------------------------------------------------------------------------------------------

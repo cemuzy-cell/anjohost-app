@@ -32,12 +32,24 @@ export const syncPmsInbox = createServerFn({ method: "POST" })
     await assertApproved(context);
     const { supabaseAdmin } = await import("@/modules/atendimento/integrations/supabase/client.server");
     const { syncPms } = await import("@/modules/atendimento/lib/pms.server");
+    const { syncChannexMensagens } = await import("@/modules/atendimento/lib/channex-mensagens.server");
+    // Airbnb e Booking pela Channex
+    let chx: Awaited<ReturnType<typeof syncChannexMensagens>> | null = null;
+    let erroChx = "";
+    try {
+      chx = await syncChannexMensagens();
+    } catch (e) {
+      console.error("syncChannexMensagens:", e);
+      erroChx = e instanceof Error ? e.message : "Falha ao ler mensagens da Channex";
+    }
+    // PMS antigo, quando configurado
     try {
       const result = await syncPms(supabaseAdmin, data.force ?? false);
-      return { ok: true as const, ...result };
+      return { ok: true as const, ...result, updated: result.updated + (chx?.atualizadas ?? 0), channex: chx };
     } catch (e) {
+      if (chx) return { ok: true as const, skipped: false, conversations: chx.conversas, updated: chx.atualizadas, channex: chx };
       console.error("syncPmsInbox:", e);
-      return { ok: false as const, error: e instanceof Error ? e.message : "Falha ao sincronizar" };
+      return { ok: false as const, error: erroChx || (e instanceof Error ? e.message : "Falha ao sincronizar") };
     }
   });
 
@@ -111,6 +123,19 @@ async function deliverReply(context: Ctx, conversationId: string, body: string, 
       : await supabaseAdmin.rpc("record_outbound_message", args);
     if (recErr) throw new Error(`Mensagem enviada, mas não foi registrada: ${recErr.message}`);
   };
+
+  if (conv.source === "channex") {
+    const { enviarMensagemChannex } = await import("@/modules/atendimento/lib/channex-mensagens.server");
+    try {
+      const id = await enviarMensagemChannex(conv.external_id, body);
+      await record(id ? `chx:${id}` : "", "sent", "");
+      return { ok: true as const };
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Falha ao enviar pela Channex";
+      await record("", "failed", msg);
+      return { ok: false as const, error: msg };
+    }
+  }
 
   if (conv.source === "pms") {
     const { sendPmsMessage } = await import("@/modules/atendimento/lib/pms.server");

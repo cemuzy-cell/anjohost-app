@@ -31,8 +31,17 @@ function CanaisPage() {
   useEffect(() => void recarregar(), [recarregar]);
 
   const us = useMemo(() => (est ? unidades(est.quartos, est.leitos) : []), [est]);
+  // linhas da tela: o dormitorio inteiro (anuncio de cama com varias vagas) e depois cada cama
+  const linhas = useMemo(() => {
+    const out: { quarto: (typeof us)[number]["quarto"]; leito: (typeof us)[number]["leito"]; dorm?: boolean }[] = [];
+    for (const u of us) {
+      if (u.leito && !out.some((x) => x.dorm && x.quarto.id === u.quarto.id)) out.push({ quarto: u.quarto, leito: null, dorm: true });
+      out.push(u);
+    }
+    return out;
+  }, [us]);
   const usados = new Map<string, string>();
-  for (const u of us) {
+  for (const u of linhas) {
     const lid = u.leito ? u.leito.listing_id : u.quarto.listing_id;
     if (lid) usados.set(lid, `${u.quarto.nome}${u.leito ? ` · ${u.leito.nome}` : ""}`);
   }
@@ -55,7 +64,7 @@ function CanaisPage() {
   return (
     <Pagina
       titulo="Canais"
-      sub="Ligue cada quarto privativo e cada cama de dormitório ao anúncio do channel manager. As reservas do Booking, Hostelworld, Airbnb e demais canais entram no mapa sozinhas."
+      sub="Ligue cada quarto privativo ao seu anúncio e cada dormitório ao anúncio de cama (ou cama por cama). O anúncio do espaço inteiro (ex.: dormitório inteiro no Airbnb) ocupa todas as camas sozinho. As reservas do Booking, Hostelworld, Airbnb e demais canais entram no mapa sozinhas."
       acoes={<Button className="gap-1.5" onClick={() => void importar()} disabled={rodando}>{rodando ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Importar reservas agora</Button>}
     >
       <div className="mb-8 grid grid-cols-2 gap-y-5 sm:grid-cols-4">
@@ -81,7 +90,7 @@ function CanaisPage() {
           <Vazio>Nenhum anúncio no channel manager deste cliente ainda. Crie os anúncios em Reservas e volte aqui para ligar.</Vazio>
         ) : (
           <ul className="divide-y divide-border">
-            {us.map((u) => {
+            {linhas.map((u) => {
               const alvo = u.leito ? "leito" : "quarto";
               const id = u.leito ? u.leito.id : u.quarto.id;
               const atual = (u.leito ? u.leito.listing_id : u.quarto.listing_id) ?? "";
@@ -90,7 +99,8 @@ function CanaisPage() {
                   <span className="text-sm">
                     <span className="font-medium">{u.quarto.nome}</span>
                     {u.leito && <span className="text-muted-foreground"> · {u.leito.nome}</span>}
-                    <span className="ml-2 text-xs text-muted-foreground">{u.leito ? "cama de dormitório" : "quarto privativo"}</span>
+                    {u.quarto.andar && <span className="text-muted-foreground"> · {u.quarto.andar}</span>}
+                    <span className="ml-2 text-xs text-muted-foreground">{u.dorm ? "dormitório: anúncio de cama, entra na primeira cama livre" : u.leito ? "cama de dormitório" : "quarto privativo"}</span>
                   </span>
                   <select className={campo} value={atual} onChange={(e) => void vincular(alvo, id, e.target.value)}>
                     <option value="">Sem anúncio (só balcão)</option>

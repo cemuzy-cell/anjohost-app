@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cafeDoDia, planejarImportacao, resumoFinanceiro, noitesNoPeriodo, type Consumo, type ReservaCanal, governancaDoDia, noites, ocupacao, totalConta, unidadeLivre, unidades, type Hospedagem, type Leito, type Quarto } from "./hotel";
+import { cafeDoDia, montarVinculos, planejarImportacao, resumoFinanceiro, noitesNoPeriodo, type Consumo, type ReservaCanal, governancaDoDia, noites, ocupacao, totalConta, unidadeLivre, unidades, type Hospedagem, type Leito, type Quarto } from "./hotel";
 
 const q = (o: Partial<Quarto>): Quarto => ({ id: "q", nome: "101", tipo: "privativo", andar: null, capacidade: 2, diaria: 200, cafe_incluso: true, descricao: null, ativo: true, ordem: 0, ...o });
 const h = (o: Partial<Hospedagem>): Hospedagem => ({
@@ -66,6 +66,22 @@ describe("hotel", () => {
     expect(p.criar[1]).toMatchObject({ leito_id: "l1", pessoas: 1, diaria: 70, canal: "site" });
     expect(p.atualizar).toEqual([{ id: "x", mudancas: { saida: "2027-01-14" } }, { id: "y", mudancas: { status: "cancelada" } }]);
     expect(p.semVinculo).toBe(1);
+  });
+
+  it("anuncio de cama escolhe cama livre e anuncio pai ocupa o dormitorio inteiro", () => {
+    const r = (o: Partial<ReservaCanal>): ReservaCanal => ({ id: "b1", listing_id: "CAMA", guest_name: "Ana", guests: 1, phone: null, channel: "booking", check_in: "2027-01-10", check_out: "2027-01-12", total: 100, status: "confirmada", notes: null, ...o });
+    const qs = [q({ id: "d1", nome: "Dorm", tipo: "dormitorio", capacidade: 3, diaria: 70, listing_id: "CAMA" })];
+    const vinc = montarVinculos(qs, leitos, [{ id: "CAMA", pai_id: "PAI" }, { id: "PAI", pai_id: null }]);
+    expect(vinc.get("CAMA")?.modo).toBe("uma_cama");
+    expect(vinc.get("PAI")?.alvos).toHaveLength(3);
+    const ocupada = [h({ id: "o", quarto_id: "d1", leito_id: "l1", entrada: "2027-01-09", saida: "2027-01-11" })];
+    const p = planejarImportacao([r({}), r({ id: "b2" })], vinc, [], qs, "2027-01-01", ocupada);
+    expect(p.criar.map((x) => x.leito_id)).toEqual(["l2", "l3"]);
+    const p2 = planejarImportacao([r({}), r({ id: "b2" }), r({ id: "b3" })], vinc, [], qs, "2027-01-01", ocupada);
+    expect(p2.semVaga).toHaveLength(1);
+    const p3 = planejarImportacao([r({ id: "x", listing_id: "PAI", guests: 3, total: 300 })], vinc, [], qs, "2027-01-01");
+    expect(p3.criar.map((x) => x.leito_id)).toEqual(["l1", "l2", "l3"]);
+    expect(p3.criar.map((x) => x.diaria)).toEqual([150, 0, 0]);
   });
 
   it("resume o financeiro do periodo por noite", () => {

@@ -1,6 +1,6 @@
 // Acesso ao banco do modulo Hotel (RLS isola por cliente atual).
 import { sb } from "@/lib/access";
-import { CONFIG_PADRAO, planejarImportacao, type ReservaCanal, type Vinculo, type CafeRegistro, type ConfigHotel, type Consumo, type Governanca, type Hospedagem, type Item, type Leito, type Quarto } from "./hotel";
+import { CONFIG_PADRAO, montarVinculos, planejarImportacao, type ReservaCanal, type CafeRegistro, type ConfigHotel, type Consumo, type Governanca, type Hospedagem, type Item, type Leito, type Quarto } from "./hotel";
 
 function ok<T>(r: { data: T | null; error: { message: string } | null }): T {
   if (r.error) throw new Error(traduzir(r.error.message));
@@ -152,34 +152,38 @@ export async function vincularAnuncio(alvo: "quarto" | "leito", id: string, list
 export type ResultadoImportacao = { criadas: number; atualizadas: number; conflitos: string[]; semVinculo: number; vinculos: number };
 
 /**
- * Traz para o hotel as reservas dos canais dos anuncios vinculados (de 30 dias atras em diante).
- * Reservas novas viram hospedagens; mudancas de data e cancelamentos sao aplicados enquanto
- * a hospedagem ainda estiver so reservada.
+ * Traz para o hotel as reservas dos canais dos anuncios vinculados (de `desde` em diante; padrao:
+ * 30 dias atras). Reservas novas viram hospedagens; mudancas de data e cancelamentos sao aplicados
+ * enquanto a hospedagem ainda estiver so reservada.
  */
-export async function importarReservasCanais(hoje: string): Promise<ResultadoImportacao> {
-  const [q, l] = await Promise.all([
-    sb.from("htl_quartos").select("*").not("listing_id", "is", null),
-    sb.from("htl_leitos").select("id, quarto_id, listing_id").not("listing_id", "is", null),
+export async function importarReservasCanais(hoje: string, desde?: string): Promise<ResultadoImportacao> {
+  const [q, l, a] = await Promise.all([
+    sb.from("htl_quartos").select("*"),
+    sb.from("htl_leitos").select("*"),
+    sb.from("ch_listings").select("id, pai_id"),
   ]);
-  const quartos = ok<Quarto[]>(q).map((x) => num(x, ["diaria", "capacidade"]));
-  const vinculos = new Map<string, Vinculo>();
-  for (const x of quartos) if (x.listing_id && x.tipo === "privativo") vinculos.set(x.listing_id, { quarto_id: x.id, leito_id: null });
-  for (const x of ok<{ id: string; quarto_id: string; listing_id: string }[]>(l)) vinculos.set(x.listing_id, { quarto_id: x.quarto_id, leito_id: x.id });
+  const todosQuartos = ok<Quarto[]>(q).map((x) => num(x, ["diaria", "capacidade"]));
+  const vinculos = montarVinculos(todosQuartos, ok<Leito[]>(l), ok<{ id: string; pai_id: string | null }[]>(a));
   if (!vinculos.size) return { criadas: 0, atualizadas: 0, conflitos: [], semVinculo: 0, vinculos: 0 };
 
-  const desde = new Date(Date.parse(hoje + "T12:00:00Z") - 30 * 864e5).toISOString().slice(0, 10);
+  const inicio = desde ?? new Date(Date.parse(hoje + "T12:00:00Z") - 30 * 864e5).toISOString().slice(0, 10);
   const rb = await sb.from("ch_bookings")
     .select("id, listing_id, guest_name, guests, phone, channel, check_in, check_out, total, status, notes")
-    .in("listing_id", [...vinculos.keys()]).gte("check_out", desde);
+    .in("listing_id", [...vinculos.keys()]).gte("check_out", inicio).order("check_in").limit(5000);
   const reservas = ok<ReservaCanal[]>(rb).map((x) => ({ ...x, total: x.total == null ? null : Number(x.total) }));
   if (!reservas.length) return { criadas: 0, atualizadas: 0, conflitos: [], semVinculo: 0, vinculos: vinculos.size };
 
-  const re = await sb.from("htl_hospedagens").select("*").in("booking_id", reservas.map((x) => x.id));
-  const existentes = ok<Hospedagem[]>(re).map((x) => num(x, ["diaria", "pessoas"]));
-  const todosQuartos = ok<Quarto[]>(await sb.from("htl_quartos").select("*")).map((x) => num(x, ["diaria", "capacidade"]));
-  const plano = planejarImportacao(reservas, vinculos, existentes, todosQuartos, hoje);
+  const existentes: Hospedagem[] = [];
+  const ids = reservas.map((x) => x.id);
+  for (let i = 0; i < ids.length; i += 150) {
+    const re = await sb.from("htl_hospedagens").select("*").in("booking_id", ids.slice(i, i + 150));
+    existentes.push(...ok<Hospedagem[]>(re).map((x) => num(x, ["diaria", "pessoas"])));
+  }
+  const ro = await sb.from("htl_hospedagens").select("*").in("status", ["reservada", "hospedado"]).gte("saida", inicio);
+  const ocupadas = ok<Hospedagem[]>(ro).map((x) => num(x, ["diaria", "pessoas"]));
+  const plano = planejarImportacao(reservas, vinculos, existentes, todosQuartos, hoje, ocupadas);
 
-  const res: ResultadoImportacao = { criadas: 0, atualizadas: 0, conflitos: [], semVinculo: plano.semVinculo, vinculos: vinculos.size };
+  const res: ResultadoImportacao = { criadas: 0, atualizadas: 0, conflitos: [...plano.semVaga], semVinculo: plano.semVinculo, vinculos: vinculos.size };
   for (const h of plano.criar) {
     const r = await sb.from("htl_hospedagens").insert(h);
     if (r.error) res.conflitos.push(`${h.hospede} (${h.entrada.slice(8, 10)}/${h.entrada.slice(5, 7)}): ${traduzir(r.error.message)}`);

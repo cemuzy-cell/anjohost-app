@@ -72,6 +72,7 @@ import { Route as ReservasAuthRouteImport } from './routes/reservas/auth'
 import { Route as RhIndexRouteImport } from './routes/rh/index'
 import { Route as RhAuthenticatedRouteRouteImport } from './routes/rh/_authenticated/route'
 import { Route as RhAuthRouteImport } from './routes/rh/auth'
+import { Route as ApiAtendimentoChannexRouteImport } from './routes/api/atendimento/channex'
 import { Route as ApiReservasPrecoAutoRouteImport } from './routes/api/reservas/preco-auto'
 import { Route as ApiSiteContatoRouteImport } from './routes/api/site/contato'
 import { Route as ApiWhatsappWebhookRouteImport } from './routes/api/whatsapp/webhook'
@@ -483,6 +484,11 @@ const RhAuthRoute = RhAuthRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => RhRouteRoute,
+} as any)
+const ApiAtendimentoChannexRoute = ApiAtendimentoChannexRouteImport.update({
+  id: '/api/atendimento/channex',
+  path: '/api/atendimento/channex',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiReservasPrecoAutoRoute = ApiReservasPrecoAutoRouteImport.update({
   id: '/api/reservas/preco-auto',
@@ -1099,6 +1105,7 @@ export interface FileRoutesByFullPath {
   '/operacao/': typeof OperacaoIndexRoute
   '/proprietario/': typeof ProprietarioIndexRoute
   '/rh/': typeof RhIndexRoute
+  '/api/atendimento/channex': typeof ApiAtendimentoChannexRoute
   '/api/reservas/preco-auto': typeof ApiReservasPrecoAutoRoute
   '/api/site/contato': typeof ApiSiteContatoRoute
   '/api/whatsapp/webhook': typeof ApiWhatsappWebhookRoute
@@ -1244,6 +1251,7 @@ export interface FileRoutesByTo {
   '/financeiro': typeof FinanceiroIndexRoute
   '/hotel': typeof HotelIndexRoute
   '/inventario': typeof InventarioIndexRoute
+  '/api/atendimento/channex': typeof ApiAtendimentoChannexRoute
   '/api/reservas/preco-auto': typeof ApiReservasPrecoAutoRoute
   '/api/site/contato': typeof ApiSiteContatoRoute
   '/api/whatsapp/webhook': typeof ApiWhatsappWebhookRoute
@@ -1406,6 +1414,7 @@ export interface FileRoutesById {
   '/operacao/': typeof OperacaoIndexRoute
   '/proprietario/': typeof ProprietarioIndexRoute
   '/rh/': typeof RhIndexRoute
+  '/api/atendimento/channex': typeof ApiAtendimentoChannexRoute
   '/api/reservas/preco-auto': typeof ApiReservasPrecoAutoRoute
   '/api/site/contato': typeof ApiSiteContatoRoute
   '/api/whatsapp/webhook': typeof ApiWhatsappWebhookRoute
@@ -1563,6 +1572,7 @@ export interface FileRouteTypes {
     | '/operacao/'
     | '/proprietario/'
     | '/rh/'
+    | '/api/atendimento/channex'
     | '/api/reservas/preco-auto'
     | '/api/site/contato'
     | '/api/whatsapp/webhook'
@@ -1708,6 +1718,7 @@ export interface FileRouteTypes {
     | '/financeiro'
     | '/hotel'
     | '/inventario'
+    | '/api/atendimento/channex'
     | '/api/reservas/preco-auto'
     | '/api/site/contato'
     | '/api/whatsapp/webhook'
@@ -1869,6 +1880,7 @@ export interface FileRouteTypes {
     | '/operacao/'
     | '/proprietario/'
     | '/rh/'
+    | '/api/atendimento/channex'
     | '/api/reservas/preco-auto'
     | '/api/site/contato'
     | '/api/whatsapp/webhook'
@@ -1990,6 +2002,7 @@ export interface RootRouteChildren {
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   VendasRoute: typeof VendasRoute
   HTokenRoute: typeof HTokenRoute
+  ApiAtendimentoChannexRoute: typeof ApiAtendimentoChannexRoute
   ApiReservasPrecoAutoRoute: typeof ApiReservasPrecoAutoRoute
   ApiSiteContatoRoute: typeof ApiSiteContatoRoute
   ApiWhatsappWebhookRoute: typeof ApiWhatsappWebhookRoute
@@ -2450,6 +2463,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/rh/auth'
       preLoaderRoute: typeof RhAuthRouteImport
       parentRoute: typeof RhRouteRoute
+    }
+    '/api/atendimento/channex': {
+      id: '/api/atendimento/channex'
+      path: '/api/atendimento/channex'
+      fullPath: '/api/atendimento/channex'
+      preLoaderRoute: typeof ApiAtendimentoChannexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/reservas/preco-auto': {
       id: '/api/reservas/preco-auto'
@@ -3649,6 +3669,7 @@ const rootRouteChildren: RootRouteChildren = {
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   VendasRoute: VendasRoute,
   HTokenRoute: HTokenRoute,
+  ApiAtendimentoChannexRoute: ApiAtendimentoChannexRoute,
   ApiReservasPrecoAutoRoute: ApiReservasPrecoAutoRoute,
   ApiSiteContatoRoute: ApiSiteContatoRoute,
   ApiWhatsappWebhookRoute: ApiWhatsappWebhookRoute,
