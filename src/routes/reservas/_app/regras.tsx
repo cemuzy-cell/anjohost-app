@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, Plus, Trash2 } from "lucide-react";
@@ -76,7 +77,7 @@ function RegrasPage() {
   }
   async function campoImovel(id: string, campos: Record<string, unknown>) {
     const { error } = await db.from("ch_listings").update(campos).eq("id", id);
-    if (error) toast.error(error.message);
+    if (error) throw new Error(error.message);
     else { toast.success("Salvo"); setIms((l) => (l ?? []).map((x) => (x.id === id ? { ...x, ...campos } as Im : x))); }
   }
 
@@ -175,7 +176,7 @@ function RegrasPage() {
                       <tr key={c.id} className="border-b border-border/60 last:border-0">
                         <td className="px-5 py-2">{channelInfo(c.canal).label}</td>
                         <td className="px-5 py-2 text-right tabular-nums">{c.comissao_pct}%</td>
-                        <td className="px-5 py-2 text-right"><Input className="ml-auto h-8 w-20 text-right" defaultValue={String(c.markup_pct)} onBlur={async (e) => { const v = Number(e.target.value.replace(",", ".")); if (!Number.isFinite(v) || v === c.markup_pct) return; const { error } = await db.from("fin_canais").update({ markup_pct: v }).eq("id", c.id); if (error) toast.error(error.message); else void carregar(); }} /></td>
+                        <td className="px-5 py-2 text-right"><div className="ml-auto w-fit"><CampoSalvar className="h-8 w-20 text-right" valor={String(c.markup_pct)} validar={(t) => (t.trim() === "" || Number.isFinite(Number(t.replace(",", "."))) ? null : "Valor inválido")} onSalvar={async (t) => { const { error } = await db.from("fin_canais").update({ markup_pct: Number(t.replace(",", ".")) || 0 }).eq("id", c.id); if (error) throw new Error(error.message); void carregar(); }} /></div></td>
                         <td className="px-5 py-2 text-right tabular-nums">{brl(preco, 2)}</td>
                         <td className={"px-5 py-2 text-right tabular-nums " + (preco * (1 - c.comissao_pct / 100) < 300 ? "text-destructive" : "text-[#2F8F5B]")}>{brl(preco * (1 - c.comissao_pct / 100), 2)}</td>
                       </tr>
@@ -197,10 +198,10 @@ function RegrasPage() {
                   {ims.filter((i) => i.active).map((i) => (
                     <tr key={i.id} className="border-b border-border/60 last:border-0">
                       <td className="px-4 py-2 font-medium">{i.short_name || i.name}</td>
-                      <td className="px-4 py-2"><Input type="time" className="h-8 w-28" defaultValue={i.hora_entrada_padrao} onBlur={(e) => e.target.value !== i.hora_entrada_padrao && void campoImovel(i.id, { hora_entrada_padrao: e.target.value })} /></td>
-                      <td className="px-4 py-2"><Input type="time" className="h-8 w-28" defaultValue={i.hora_saida_padrao} onBlur={(e) => e.target.value !== i.hora_saida_padrao && void campoImovel(i.id, { hora_saida_padrao: e.target.value })} /></td>
-                      <td className="px-4 py-2"><select defaultValue={i.politica_id ?? ""} onChange={(e) => void campoImovel(i.id, { politica_id: e.target.value || null })} className="h-8 rounded-lg border border-border bg-card px-2 text-xs"><option value="">Padrão</option>{pols.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select></td>
-                      <td className="px-4 py-2"><Input type="date" className="h-8 w-40" defaultValue={i.contrato_fim ?? ""} onBlur={(e) => (e.target.value || null) !== i.contrato_fim && void campoImovel(i.id, { contrato_fim: e.target.value || null })} /></td>
+                      <td className="px-4 py-2"><CampoSalvar type="time" className="h-8 w-28" avisar={false} valor={i.hora_entrada_padrao ?? ""} onSalvar={(v) => campoImovel(i.id, { hora_entrada_padrao: v })} /></td>
+                      <td className="px-4 py-2"><CampoSalvar type="time" className="h-8 w-28" avisar={false} valor={i.hora_saida_padrao ?? ""} onSalvar={(v) => campoImovel(i.id, { hora_saida_padrao: v })} /></td>
+                      <td className="px-4 py-2"><SelectSalvar avisar={false} valor={i.politica_id ?? ""} onSalvar={(v) => campoImovel(i.id, { politica_id: v || null })} className="h-8 rounded-lg border border-border bg-card px-2 text-xs"><option value="">Padrão</option>{pols.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</SelectSalvar></td>
+                      <td className="px-4 py-2"><CampoSalvar type="date" className="h-8 w-40" avisar={false} valor={i.contrato_fim ?? ""} onSalvar={(v) => campoImovel(i.id, { contrato_fim: v || null })} /></td>
                     </tr>
                   ))}
                 </tbody>

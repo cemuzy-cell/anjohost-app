@@ -1,4 +1,5 @@
 import { locale } from "@/lib/i18n";
+import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -187,13 +188,13 @@ function VendasPage() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <select className="h-8 rounded-md border border-input bg-background px-2 text-xs" value={sel.etapa} onChange={(e) => void mudar(sel, { etapa: e.target.value as WaConversa["etapa"] })}>
+                <SelectSalvar className="h-8 rounded-md border border-input bg-background px-2 text-xs" valor={sel.etapa} onSalvar={(v) => mudar(sel, { etapa: v as WaConversa["etapa"] })}>
                   {Object.entries(ETAPA).map(([k, v]) => (
                     <option key={k} value={k}>
                       {v}
                     </option>
                   ))}
-                </select>
+                </SelectSalvar>
                 {sel.estado === "agente" ? (
                   <Button size="sm" variant="outline" onClick={() => void mudar(sel, { estado: "humano" })}>
                     <Hand className="mr-1 h-3.5 w-3.5" /> Assumir

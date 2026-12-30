@@ -1,4 +1,5 @@
 import { locale } from "@/lib/i18n";
+import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -98,14 +99,14 @@ function Chamados() {
                 </div>
               </Link>
               {isSup && t.status !== "concluido" && t.status !== "cancelado" && (
-                <select
-                  className="mt-3 h-9 rounded-md border border-input bg-card px-2 text-sm"
-                  value={t.assigned_to ?? ""}
-                  onChange={(e) => assign.mutate({ id: t.id, to: e.target.value || null })}
+                <div className="mt-3"><SelectSalvar
+                  className="h-9 rounded-md border border-input bg-card px-2 text-sm"
+                  valor={t.assigned_to ?? ""}
+                  avisar={false} onSalvar={(v) => assign.mutateAsync({ id: t.id, to: v || null })}
                 >
                   <option value="">Sem prestador — escolher…</option>
                   {techs.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-                </select>
+                </SelectSalvar></div>
               )}
               {isSup && (t.status === "concluido" || t.status === "cancelado") && t.assigned_to && (
                 <div className="mt-3 text-xs text-muted-foreground">Prestador: {techs.find((p) => p.id === t.assigned_to)?.full_name ?? "—"}</div>

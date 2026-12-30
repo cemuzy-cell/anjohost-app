@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -58,7 +59,7 @@ function Funcionarios() {
 
   async function update(id: string, patch: { cargo?: string; manager_id?: string | null }) {
     const { error } = await supabase.from("profiles").update(patch).eq("id", id);
-    if (error) toast.error(error.message);
+    if (error) throw new Error(error.message);
     qc.invalidateQueries({ queryKey: ["funcionarios"] });
   }
 
@@ -139,17 +140,17 @@ function Funcionarios() {
                   <p className="font-medium">{p.full_name || "—"} {p.roles.includes("master") && <span className="ml-1 rounded bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">MASTER</span>}</p>
                   <p className="text-xs text-muted-foreground">{p.email}</p>
                 </td>
-                <td className="p-3"><input defaultValue={p.cargo ?? ""} onBlur={(e) => e.target.value !== (p.cargo ?? "") && update(p.id, { cargo: e.target.value })} className={sel} /></td>
+                <td className="p-3"><CampoSalvar valor={p.cargo ?? ""} onSalvar={(v) => update(p.id, { cargo: v })} className={sel} /></td>
                 {(["rh", "gestor"] as const).map((r) => (
                   <td key={r} className="p-3">
                     <input type="checkbox" className="h-4 w-4 accent-primary" disabled={!me?.isMaster || p.id === me?.id} checked={p.roles.includes(r)} onChange={(e) => toggleRole(p.id, r, e.target.checked)} />
                   </td>
                 ))}
                 <td className="p-3">
-                  <select value={p.manager_id ?? ""} onChange={(e) => update(p.id, { manager_id: e.target.value || null })} className={sel}>
+                  <SelectSalvar valor={p.manager_id ?? ""} onSalvar={(v) => update(p.id, { manager_id: v || null })} className={sel}>
                     <option value="">—</option>
                     {managers.filter((m) => m.id !== p.id).map((m) => <option key={m.id} value={m.id}>{m.full_name || m.email}</option>)}
-                  </select>
+                  </SelectSalvar>
                 </td>
                 <td className="p-3">{p.face_photo_path ? "✓" : <span className="text-muted-foreground">pendente</span>}</td>
               </tr>

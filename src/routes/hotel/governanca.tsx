@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
@@ -90,9 +91,9 @@ function GovernancaPage() {
                   {tipo && status !== "bloqueado" && <button onClick={() => void mudar(q.id, tipo, "bloqueado")} className="text-[11px] text-muted-foreground underline">bloquear</button>}
                 </div>
                 {tipo ? (
-                  <div className="grid grid-cols-2 gap-2">
-                    <Input className="h-8 text-xs" placeholder="Responsável" defaultValue={g?.responsavel ?? ""} onBlur={(e) => e.target.value !== (g?.responsavel ?? "") && void mudar(q.id, tipo, status, { responsavel: e.target.value })} />
-                    <Input className="h-8 text-xs" placeholder="Observação" defaultValue={g?.observacao ?? ""} onBlur={(e) => e.target.value !== (g?.observacao ?? "") && void mudar(q.id, tipo, status, { observacao: e.target.value })} />
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <CampoSalvar className="h-8 text-xs" placeholder="Responsável" valor={g?.responsavel ?? ""} onSalvar={(v) => mudar(q.id, tipo, status, { responsavel: v })} />
+                    <CampoSalvar className="h-8 text-xs" placeholder="Observação" valor={g?.observacao ?? ""} onSalvar={(v) => mudar(q.id, tipo, status, { observacao: v })} />
                   </div>
                 ) : <span />}
               </li>

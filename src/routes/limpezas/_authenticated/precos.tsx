@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Plus } from "lucide-react";
@@ -86,10 +87,11 @@ function PricesInner() {
                     <tr key={s}>
                       <td className="px-5 py-2 font-medium">{SIZE_LABEL[s]}</td>
                       <td className="px-5 py-2">
-                        <Input key={`${laundry}-${val}`} type="number" step="0.01" className="w-32" defaultValue={val ?? 0}
-                          onBlur={(e) => upsert.mutate(laundry
-                            ? { size: s, cleaning_type: t, price_laundry: +e.target.value }
-                            : { size: s, cleaning_type: t, price: +e.target.value })} />
+                        <div className="w-56"><CampoSalvar key={String(laundry)} type="number" step="0.01" className="w-32" valor={String(val ?? 0)}
+                          validar={(t) => (t.trim() === "" || Number.isFinite(Number(t.replace(",", "."))) ? null : "Valor inválido")}
+                          onSalvar={(v) => upsert.mutateAsync(laundry
+                            ? { size: s, cleaning_type: t, price_laundry: +v.replace(",", ".") }
+                            : { size: s, cleaning_type: t, price: +v.replace(",", ".") })} /></div>
                       </td>
                     </tr>
                   );

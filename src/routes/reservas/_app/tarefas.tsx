@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Check, Clock, Loader2, Play, Plus, Trash2, Zap } from "lucide-react";
@@ -126,10 +127,10 @@ function TarefasPage() {
                       </p>
                       {t.observacao && <p className="mt-0.5 text-xs italic text-muted-foreground">{t.observacao}</p>}
                     </div>
-                    <select value={t.responsavel ?? ""} onChange={(e) => void mudar(t, { responsavel: e.target.value || null })} className={"h-8 max-w-[170px] rounded-lg border px-2 text-xs " + (t.responsavel ? "border-border bg-card" : "border-[#D3A85B]/60 bg-[#D3A85B]/10")}>
+                    <SelectSalvar valor={t.responsavel ?? ""} onSalvar={(v) => mudar(t, { responsavel: v || null })} className={"h-8 max-w-[170px] rounded-lg border px-2 text-xs " + (t.responsavel ? "border-border bg-card" : "border-[#D3A85B]/60 bg-[#D3A85B]/10")}>
                       <option value="">Sem responsável</option>
                       {equipe.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
-                    </select>
+                    </SelectSalvar>
                     <span className={"rounded-full px-2 py-0.5 text-[11px] font-medium " + STATUS[t.status][1]}>{STATUS[t.status][0]}</span>
                     <div className="flex gap-1">
                       {t.status === "pendente" && <Button size="sm" variant="outline" className="gap-1" onClick={() => void mudar(t, { status: "em_andamento" })}><Play className="h-3.5 w-3.5" /> Iniciar</Button>}

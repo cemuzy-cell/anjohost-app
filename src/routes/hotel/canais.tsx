@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, RefreshCw } from "lucide-react";
@@ -103,14 +104,14 @@ function CanaisPage() {
                     {u.quarto.andar && <span className="text-muted-foreground"> · {u.quarto.andar}</span>}
                     <span className="ml-2 text-xs text-muted-foreground">{u.dorm ? "dormitório: anúncio de cama, entra na primeira cama livre" : u.leito ? "cama de dormitório" : "quarto privativo"}</span>
                   </span>
-                  <select className={campo} value={atual} onChange={(e) => void vincular(alvo, id, e.target.value)}>
+                  <SelectSalvar className={campo} valor={atual} onSalvar={(v) => vincular(alvo, id, v)}>
                     <option value="">Sem anúncio (só balcão)</option>
                     {anuncios.map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.short_name || a.name}{usados.has(a.id) && a.id !== atual ? ` (em ${usados.get(a.id)})` : ""}{a.active ? "" : " · inativo"}
                       </option>
                     ))}
-                  </select>
+                  </SelectSalvar>
                 </li>
               );
             })}

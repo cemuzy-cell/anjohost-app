@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { toast } from "sonner";
 import { Loader2, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,7 @@ export function PrecoAuto() {
 
   async function campo(id: string, c: Partial<Im>) {
     const { error } = await db.from("ch_listings").update(c).eq("id", id);
-    if (error) return void toast.error(error.message);
+    if (error) { toast.error(error.message); throw new Error(error.message); }
     setIms((l) => (l ?? []).map((x) => (x.id === id ? { ...x, ...c } : x)));
     toast.success("Salvo");
   }
@@ -79,8 +80,8 @@ export function PrecoAuto() {
                   <td className="px-5 py-2 font-medium">{i.short_name || i.name}</td>
                   <td className="px-3 py-2 tabular-nums">{i.base_price > 0 ? brl(i.base_price) : <span className="text-destructive">sem preço base</span>}</td>
                   <td className="px-3 py-2"><Switch checked={i.preco_auto} disabled={!(i.base_price > 0)} onCheckedChange={(v) => void campo(i.id, { preco_auto: v })} /></td>
-                  <td className="px-3 py-2"><Valor v={i.preco_auto_min} placeholder={i.base_price > 0 ? String(Math.round(i.base_price * 0.6)) : ""} onSalvar={(v) => void campo(i.id, { preco_auto_min: v })} /></td>
-                  <td className="px-3 py-2"><Valor v={i.preco_auto_max} placeholder="sem teto" onSalvar={(v) => void campo(i.id, { preco_auto_max: v })} /></td>
+                  <td className="px-3 py-2"><Valor v={i.preco_auto_min} placeholder={i.base_price > 0 ? String(Math.round(i.base_price * 0.6)) : ""} onSalvar={(v) => campo(i.id, { preco_auto_min: v })} /></td>
+                  <td className="px-3 py-2"><Valor v={i.preco_auto_max} placeholder="sem teto" onSalvar={(v) => campo(i.id, { preco_auto_max: v })} /></td>
                   <td className="px-3 py-2"><Switch checked={i.preco_auto_ia} disabled={!i.preco_auto} onCheckedChange={(v) => void campo(i.id, { preco_auto_ia: v })} /></td>
                 </tr>
               ))}
@@ -110,21 +111,19 @@ export function PrecoAuto() {
   );
 }
 
-function Valor({ v, placeholder, onSalvar }: { v: number | null; placeholder?: string; onSalvar: (v: number | null) => void }) {
+function Valor({ v, placeholder, onSalvar }: { v: number | null; placeholder?: string; onSalvar: (v: number | null) => unknown }) {
   return (
-    <Input
-      type="number"
-      min={0}
-      className="h-8 w-28"
-      placeholder={placeholder}
-      defaultValue={v ?? ""}
-      onBlur={(e) => {
-        const t = e.target.value.trim().replace(",", ".");
-        const n = t === "" ? null : Number(t);
-        if (n !== null && !Number.isFinite(n)) return;
-        if (n === (v == null ? null : Number(v))) return;
-        onSalvar(n);
-      }}
-    />
+    <div className="w-44">
+      <CampoSalvar
+        type="number"
+        min={0}
+        className="h-8 w-28"
+        placeholder={placeholder}
+        avisar={false}
+        valor={v == null ? "" : String(v)}
+        validar={(t) => (t.trim() === "" || Number.isFinite(Number(t.replace(",", "."))) ? null : "Valor inválido")}
+        onSalvar={(t) => onSalvar(t.trim() === "" ? null : Number(t.replace(",", ".")))}
+      />
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import { locale } from "@/lib/i18n";
+import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -107,16 +108,16 @@ function TicketPage() {
             <div className="grid gap-3 border-t pt-3 sm:grid-cols-2">
               <label className="space-y-1 text-sm">
                 <span className="text-muted-foreground">Prestador</span>
-                <select className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm" value={t.assigned_to ?? ""} onChange={(e) => update.mutate({ assigned_to: e.target.value || null })}>
+                <SelectSalvar className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm" valor={t.assigned_to ?? ""} avisar={false} onSalvar={(v) => update.mutateAsync({ assigned_to: v || null })}>
                   <option value="">Sem prestador</option>
                   {techs.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-                </select>
+                </SelectSalvar>
               </label>
               <label className="space-y-1 text-sm">
                 <span className="text-muted-foreground">Situação</span>
-                <select className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm" value={t.status} onChange={(e) => update.mutate({ status: e.target.value, completed_at: e.target.value === "concluido" ? new Date().toISOString() : null })}>
+                <SelectSalvar className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm" valor={t.status} avisar={false} onSalvar={(v) => update.mutateAsync({ status: v, completed_at: v === "concluido" ? new Date().toISOString() : null })}>
                   {TICKET_STATUS.map((s) => <option key={s.k} value={s.k}>{TICKET_STATUS_ONE[s.k]}</option>)}
-                </select>
+                </SelectSalvar>
               </label>
             </div>
           )}

@@ -1,4 +1,5 @@
 import { locale } from "@/lib/i18n";
+import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -129,7 +130,7 @@ function SheetPanel({ isMaster }: { isMaster: boolean }) {
   });
   async function setTab(id: string, tab: string) {
     const { error } = await supabase.from("companies").update({ sheet_tab: tab.trim() || null }).eq("id", id);
-    if (error) toast.error(error.message);
+    if (error) throw new Error(error.message);
     else { toast.success("Salvo"); qc.invalidateQueries({ queryKey: ["companies"] }); }
   }
   const ok = cfg?.last_status?.startsWith("OK");
@@ -171,7 +172,7 @@ function SheetPanel({ isMaster }: { isMaster: boolean }) {
             {companies.map((c) => (
               <tr key={c.id}>
                 <td className="py-1.5 pr-3 font-medium">{c.name}</td>
-                <td className="py-1.5"><Input className="h-8" defaultValue={c.sheet_tab ?? ""} placeholder="—" onBlur={(e) => e.target.value !== (c.sheet_tab ?? "") && setTab(c.id, e.target.value)} /></td>
+                <td className="py-1.5"><CampoSalvar className="h-8" avisar={false} valor={c.sheet_tab ?? ""} placeholder="—" onSalvar={(v) => setTab(c.id, v)} /></td>
               </tr>
             ))}
           </tbody>
@@ -232,20 +233,17 @@ function ApartmentLinks({ companyId }: { companyId: string | null }) {
 
 function Row({ a }: { a: { id: string; name: string; ical_url: string | null; canal_listing_id: string | null; pms_listing_id: string | null; last_sync_at: string | null; last_sync_status: string | null } }) {
   const qc = useQueryClient();
-  const [pms, setPms] = useState(a.pms_listing_id ?? "");
-  const [ical, setIcal] = useState(a.ical_url ?? "");
-  async function save() {
-    if (pms === (a.pms_listing_id ?? "") && ical === (a.ical_url ?? "")) return;
+  async function save(pms: string, ical: string) {
     const { error } = await supabase.rpc("client_update_apartment_sync", { _apt: a.id, _ical: ical, _canal: a.canal_listing_id ?? "", _pms: pms });
-    if (error) toast.error(error.message);
-    else { toast.success("Salvo"); qc.invalidateQueries({ queryKey: ["apartments"] }); }
+    if (error) throw new Error(error.message);
+    qc.invalidateQueries({ queryKey: ["apartments"] });
   }
   const ok = a.last_sync_status?.startsWith("OK");
   return (
     <tr>
       <td className="px-5 py-2 font-medium">{a.name}</td>
-      <td className="px-5 py-2"><Input className="w-48" value={pms} onChange={(e) => setPms(e.target.value)} onBlur={save} /></td>
-      <td className="px-5 py-2"><Input className="min-w-56" placeholder="https://…ics" value={ical} onChange={(e) => setIcal(e.target.value)} onBlur={save} /></td>
+      <td className="px-5 py-2"><div className="w-64"><CampoSalvar className="w-48" valor={a.pms_listing_id ?? ""} onSalvar={(v) => save(v, a.ical_url ?? "")} /></div></td>
+      <td className="px-5 py-2"><CampoSalvar className="min-w-56" placeholder="https://…ics" valor={a.ical_url ?? ""} onSalvar={(v) => save(a.pms_listing_id ?? "", v)} /></td>
       <td className="px-5 py-2 text-xs">
         {a.last_sync_at ? (
           <>

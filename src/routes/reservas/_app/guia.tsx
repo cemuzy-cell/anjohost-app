@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ExternalLink, Loader2, Plus, Trash2 } from "lucide-react";
@@ -142,9 +143,9 @@ function GuiaPage() {
                 {extras.map((e) => (
                   <li key={e.id} className="grid items-center gap-2 px-5 py-3 sm:grid-cols-[auto_1fr_2fr_120px_auto]">
                     <Switch checked={e.ativo} onCheckedChange={async (v) => { await db.from("hosp_extras").update({ ativo: v }).eq("id", e.id); void carregar(); }} />
-                    <Input defaultValue={e.nome} onBlur={async (ev) => ev.target.value !== e.nome && (await db.from("hosp_extras").update({ nome: ev.target.value }).eq("id", e.id), toast.success("Salvo"))} />
-                    <Input defaultValue={e.descricao ?? ""} placeholder="Descrição curta" onBlur={async (ev) => ev.target.value !== (e.descricao ?? "") && (await db.from("hosp_extras").update({ descricao: ev.target.value || null }).eq("id", e.id), toast.success("Salvo"))} />
-                    <Input defaultValue={String(e.preco)} inputMode="decimal" title={brl(e.preco, 2)} onBlur={async (ev) => { const v = Number(ev.target.value.replace(",", ".")); if (Number.isFinite(v) && v !== e.preco) { await db.from("hosp_extras").update({ preco: v }).eq("id", e.id); toast.success("Salvo"); } }} />
+                    <CampoSalvar valor={e.nome} onSalvar={async (v) => { const { error } = await db.from("hosp_extras").update({ nome: v }).eq("id", e.id); if (error) throw new Error(error.message); }} />
+                    <CampoSalvar valor={e.descricao ?? ""} placeholder="Descrição curta" onSalvar={async (v) => { const { error } = await db.from("hosp_extras").update({ descricao: v || null }).eq("id", e.id); if (error) throw new Error(error.message); }} />
+                    <CampoSalvar valor={String(e.preco)} inputMode="decimal" title={brl(e.preco, 2)} validar={(t) => (t.trim() === "" || Number.isFinite(Number(t.replace(",", "."))) ? null : "Valor inválido")} onSalvar={async (v) => { const { error } = await db.from("hosp_extras").update({ preco: Number(v.replace(",", ".")) || 0 }).eq("id", e.id); if (error) throw new Error(error.message); }} />
                     <Button size="icon" variant="ghost" onClick={async () => { await db.from("hosp_extras").delete().eq("id", e.id); void carregar(); }}><Trash2 className="h-4 w-4" /></Button>
                   </li>
                 ))}

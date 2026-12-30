@@ -1,4 +1,5 @@
 import { locale } from "@/lib/i18n";
+import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -228,16 +229,16 @@ function CleaningPage() {
               <div className="mt-4 grid gap-3 border-t pt-4 sm:grid-cols-3">
                 <div className="sm:col-span-1">
                   <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Responsável pela limpeza</p>
-                  <select
+                  <SelectSalvar
                     className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm"
-                    aria-label="Responsável pela limpeza"
-                    value={c.cleaner_id ?? ""}
+                    title="Responsável pela limpeza"
+                    valor={c.cleaner_id ?? ""}
                     disabled={c.status === "cancelada" || c.status === "concluida"}
-                    onChange={(e) => update.mutate({ cleaner_id: e.target.value || null })}
+                    onSalvar={(v) => update.mutateAsync({ cleaner_id: v || null })}
                   >
                     <option value="">Sem responsável</option>
                     <CleaningAssigneeOptions team={team} companyId={apt?.company_id} keepId={c.cleaner_id} isMaster={!!me?.isMaster && !preview} />
-                  </select>
+                  </SelectSalvar>
                 </div>
                 {me?.isMaster && <Info label="Preço" value={brl(c.price)} />}
                 {me?.isMaster &&

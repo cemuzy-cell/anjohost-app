@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { toast } from "sonner";
 import { Loader2, Plus, Send, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -52,7 +53,7 @@ export function RegrasReserva() {
 
   async function campo(id: string, campos: Partial<ImRegra>) {
     const { error } = await db.from("ch_listings").update(campos).eq("id", id);
-    if (error) return void toast.error(error.message);
+    if (error) { toast.error(error.message); throw new Error(error.message); }
     setIms((l) => (l ?? []).map((x) => (x.id === id ? { ...x, ...campos } : x)));
     toast.success("Salvo. Envie para a Channex para valer nos canais.");
   }
@@ -119,16 +120,16 @@ export function RegrasReserva() {
               {ims.map((i) => (
                 <tr key={i.id} className="border-b border-border/60 last:border-0 align-top">
                   <td className="px-4 py-2 font-medium">{i.short_name || i.name}{!i.channex_rate_plan_id && <span className="block text-[11px] font-normal text-muted-foreground">sem Channex</span>}</td>
-                  <td className="px-3 py-2"><Num valor={i.max_guests} onSalvar={(v) => void campo(i.id, { max_guests: v })} /></td>
-                  <td className="px-3 py-2"><Num valor={i.hospedes_incluidos} placeholder={String(i.max_guests ?? "todos")} onSalvar={(v) => void campo(i.id, { hospedes_incluidos: v })} /></td>
+                  <td className="px-3 py-2"><Num valor={i.max_guests} onSalvar={(v) => campo(i.id, { max_guests: v })} /></td>
+                  <td className="px-3 py-2"><Num valor={i.hospedes_incluidos} placeholder={String(i.max_guests ?? "todos")} onSalvar={(v) => campo(i.id, { hospedes_incluidos: v })} /></td>
                   <td className="px-3 py-2">
-                    <Num valor={i.valor_hospede_extra || null} decimal onSalvar={(v) => void campo(i.id, { valor_hospede_extra: v ?? 0 })} />
+                    <Num valor={i.valor_hospede_extra || null} decimal onSalvar={(v) => campo(i.id, { valor_hospede_extra: v ?? 0 })} />
                     {i.valor_hospede_extra > 0 && i.max_guests && <span className="mt-1 block text-[11px] text-muted-foreground">com {i.max_guests}: {brl(Number(i.base_price) + Math.max(0, i.max_guests - (i.hospedes_incluidos ?? i.max_guests)) * i.valor_hospede_extra)}</span>}
                   </td>
-                  <td className="px-3 py-2"><Num valor={i.min_stay} onSalvar={(v) => void campo(i.id, { min_stay: Math.max(1, v ?? 1) })} /></td>
-                  <td className="px-3 py-2"><Num valor={i.max_noites} placeholder="sem limite" onSalvar={(v) => void campo(i.id, { max_noites: v })} /></td>
-                  <td className="px-3 py-2"><Dias valor={i.sem_checkin} onChange={(v) => void campo(i.id, { sem_checkin: v })} /></td>
-                  <td className="px-3 py-2"><Dias valor={i.sem_checkout} onChange={(v) => void campo(i.id, { sem_checkout: v })} /></td>
+                  <td className="px-3 py-2"><Num valor={i.min_stay} onSalvar={(v) => campo(i.id, { min_stay: Math.max(1, v ?? 1) })} /></td>
+                  <td className="px-3 py-2"><Num valor={i.max_noites} placeholder="sem limite" onSalvar={(v) => campo(i.id, { max_noites: v })} /></td>
+                  <td className="px-3 py-2"><DiasSalvar valor={i.sem_checkin} onSalvar={(v) => campo(i.id, { sem_checkin: v })} /></td>
+                  <td className="px-3 py-2"><DiasSalvar valor={i.sem_checkout} onSalvar={(v) => campo(i.id, { sem_checkout: v })} /></td>
                 </tr>
               ))}
             </tbody>
@@ -198,23 +199,21 @@ export function RegrasReserva() {
   );
 }
 
-function Num({ valor, onSalvar, placeholder, decimal }: { valor: number | null; onSalvar: (v: number | null) => void; placeholder?: string; decimal?: boolean }) {
+function Num({ valor, onSalvar, placeholder, decimal }: { valor: number | null; onSalvar: (v: number | null) => unknown; placeholder?: string; decimal?: boolean }) {
   return (
-    <Input
-      type="number"
-      min={0}
-      step={decimal ? "0.01" : "1"}
-      className="h-8 w-24"
-      placeholder={placeholder}
-      defaultValue={valor ?? ""}
-      onBlur={(e) => {
-        const t = e.target.value.trim().replace(",", ".");
-        const v = t === "" ? null : decimal ? Number(t) : Math.round(Number(t));
-        if (v !== null && !Number.isFinite(v)) return;
-        if (v === (valor ?? null)) return;
-        onSalvar(v);
-      }}
-    />
+    <div className="w-40">
+      <CampoSalvar
+        type="number"
+        min={0}
+        step={decimal ? "0.01" : "1"}
+        className="h-8 w-24"
+        placeholder={placeholder}
+        avisar={false}
+        valor={valor == null ? "" : String(valor)}
+        validar={(t) => (t.trim() === "" || Number.isFinite(Number(t.replace(",", "."))) ? null : "Valor inválido")}
+        onSalvar={(t) => { const n = t.trim() === "" ? null : Number(t.replace(",", ".")); return onSalvar(n == null ? null : decimal ? n : Math.round(n)); }}
+      />
+    </div>
   );
 }
 
@@ -229,6 +228,16 @@ function Dias({ valor, onChange }: { valor: number[]; onChange: (v: number[]) =>
           </button>
         );
       })}
+    </div>
+  );
+}
+
+function DiasSalvar({ valor, onSalvar }: { valor: number[]; onSalvar: (v: number[]) => unknown }) {
+  const d = useSalvarDepois(valor, onSalvar, undefined, false);
+  return (
+    <div className="space-y-1.5">
+      <Dias valor={d.rascunho} onChange={d.setRascunho} />
+      {d.botoes}
     </div>
   );
 }

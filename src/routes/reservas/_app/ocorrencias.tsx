@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, Copy, Loader2, MessageCircle, Plus, Sparkles } from "lucide-react";
@@ -110,8 +111,8 @@ function OcorrenciasPage() {
   async function salvarNotas(o: Ocorrencia, notas: string) {
     if (notas === (o.notas ?? "")) return;
     const { error } = await db.from("ocorrencias").update({ notas }).eq("id", o.id);
-    if (error) toast.error(error.message);
-    else void carregar();
+    if (error) throw new Error(error.message);
+    void carregar();
   }
 
   return (
@@ -247,10 +248,8 @@ function Detalhe({
   nome: Map<string, string>;
   reserva: Reserva | null;
   onStatus: (o: Ocorrencia, s: StatusOcorrencia) => void;
-  onNotas: (o: Ocorrencia, n: string) => void;
+  onNotas: (o: Ocorrencia, n: string) => unknown;
 }) {
-  const [notas, setNotas] = useState(o.notas ?? "");
-  useEffect(() => setNotas(o.notas ?? ""), [o.id, o.notas]);
   const p = o.plano;
   const copiar = (t: string) => {
     void navigator.clipboard.writeText(t);
@@ -360,7 +359,7 @@ function Detalhe({
 
       <Cartao titulo="Anotações do caso">
         <div className="p-5">
-          <Textarea rows={4} value={notas} onChange={(e) => setNotas(e.target.value)} onBlur={() => onNotas(o, notas)} placeholder="O que já foi feito, protocolo da plataforma, valores…" />
+          <TextoSalvar rows={4} valor={o.notas ?? ""} onSalvar={(v) => onNotas(o, v)} rotulo="Salvar anotações" placeholder="O que já foi feito, protocolo da plataforma, valores…" />
         </div>
       </Cartao>
     </div>

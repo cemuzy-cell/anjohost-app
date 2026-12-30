@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, Mail, Trash2, UserPlus } from "lucide-react";
@@ -64,7 +65,7 @@ function AcessosPage() {
 
   async function atualizar(m: Membro, mudanca: Partial<Membro>) {
     const { error } = await sb.from("ah_membros").update(mudanca).eq("id", m.id);
-    if (error) return void toast.error(error.message);
+    if (error) throw new Error(error.message);
     setMembros((lista) => (lista ?? []).map((x) => (x.id === m.id ? { ...x, ...mudanca } : x)));
   }
 
@@ -139,21 +140,21 @@ function AcessosPage() {
                   <p className="text-xs text-[#6A6259]">{perfis[m.user_id]?.email ?? "convite enviado"}</p>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <select
-                    value={m.papel}
+                  <SelectSalvar
+                    valor={m.papel}
                     disabled={voce}
-                    onChange={(e) => void atualizar(m, { papel: e.target.value as Membro["papel"] })}
+                    onSalvar={(v) => atualizar(m, { papel: v as Membro["papel"] })}
                     className="h-8 rounded-lg border border-[#D8CFC2] bg-white px-2 text-xs"
                   >
                     <option value="membro">Equipe</option>
                     <option value="admin">Administrador</option>
-                  </select>
+                  </SelectSalvar>
                 </div>
                 <div className="min-w-[220px]">
                   {m.papel === "admin" ? (
                     <p className="text-xs text-[#6A6259]">Todos os blocos: {BLOCOS.filter((b) => contratados.includes(b.id)).map((b) => b.label).join(", ")}</p>
                   ) : (
-                    <BlocosPicker valor={m.blocos} opcoes={contratados} onChange={(b) => void atualizar(m, { blocos: b })} />
+                    <BlocosSalvar valor={m.blocos} opcoes={contratados} onSalvar={(b) => atualizar(m, { blocos: b })} />
                   )}
                 </div>
                 <div className="ml-auto flex items-center gap-3">
@@ -176,5 +177,15 @@ function AcessosPage() {
       )}
       <p className="mt-4 text-xs text-[#6A6259]">Cada pessoa vê só os dados deste cliente. Remover tira o acesso a este cliente, mas não apaga a conta.</p>
     </Painel>
+  );
+}
+
+function BlocosSalvar({ valor, opcoes, onSalvar }: { valor: Bloco[]; opcoes: Bloco[]; onSalvar: (b: Bloco[]) => unknown }) {
+  const d = useSalvarDepois(valor, onSalvar, (a, b) => [...a].sort().join() === [...b].sort().join());
+  return (
+    <div className="space-y-1.5">
+      <BlocosPicker valor={d.rascunho} opcoes={opcoes} onChange={d.setRascunho} />
+      {d.botoes}
+    </div>
   );
 }

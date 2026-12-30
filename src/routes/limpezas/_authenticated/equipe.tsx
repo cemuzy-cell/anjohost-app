@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pencil, Plus } from "lucide-react";
@@ -112,10 +113,10 @@ function Team() {
                   <tr key={p.id}>
                     <td className="p-4 font-medium">{p.full_name ?? "—"}</td>
                     <td className="p-4">
-                      <select className={sel} value={role} disabled={locked} onChange={(e) => setRole.mutate({ userId: p.id, role: e.target.value as AccessProfile | "" })}>
+                      <SelectSalvar className={sel} valor={role} disabled={locked} avisar={false} onSalvar={(v) => setRole.mutateAsync({ userId: p.id, role: v as AccessProfile | "" })}>
                         <option value="">Sem acesso</option>
                         {(Object.keys(PROFILE_LABEL) as AccessProfile[]).filter((r) => isMaster || r === "cleaner" || r === "cleaning_supervisor" || r === role).map((r) => <option key={r} value={r}>{PROFILE_LABEL[r]}</option>)}
-                      </select>
+                      </SelectSalvar>
                     </td>
                     <td className="p-4">
                       {role === "cleaner" || role === "operator" || role === "cleaning_supervisor" ? (
@@ -127,10 +128,10 @@ function Team() {
                           {!companies.length && <span className="text-muted-foreground">Sem empresas vinculadas</span>}
                         </div>
                       ) : role === "client" ? (
-                        <select className={sel} disabled={!isMaster} value={p.company_id ?? ""} onChange={(e) => setCompanyOf.mutate({ userId: p.id, companyId: e.target.value || null })}>
+                        <SelectSalvar className={sel} disabled={!isMaster} valor={p.company_id ?? ""} avisar={false} onSalvar={(v) => setCompanyOf.mutateAsync({ userId: p.id, companyId: v || null })}>
                           <option value="">Selecione…</option>
                           {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                        </select>
+                        </SelectSalvar>
                       ) : <span className="text-muted-foreground">—</span>}
                     </td>
                     {isMaster && <td className="p-4"><Button size="icon" variant="outline" disabled={!accountsLoaded} aria-label={`Editar conta de ${p.full_name ?? "usuário"}`} title="Editar nome, e-mail e senha" onClick={() => setEditing({ id: p.id, name: p.full_name ?? "", email: accounts.find(a => a.id === p.id)?.email ?? "" })}><Pencil className="size-4" /></Button></td>}

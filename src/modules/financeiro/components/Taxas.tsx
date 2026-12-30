@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { channelInfo } from "@/modules/reservas/lib/db";
@@ -56,38 +57,19 @@ export function Taxas({ imoveis, canais, onMudou }: { imoveis: ImovelCfg[]; cana
 }
 
 function Numero({ inicial, sufixo, onSalvar }: { inicial: number; sufixo?: string | undefined; onSalvar: (v: number) => Promise<unknown> }) {
-  const [v, setV] = useState(String(inicial).replace(".", ","));
+  const conv = (t: string) => Number(t.replace(/\./g, "").replace(",", "."));
   return (
-    <div className="relative">
-      <Input
-        inputMode="decimal"
-        value={v}
-        onChange={(e) => setV(e.target.value)}
-        onBlur={async () => {
-          const n = Number(v.replace(/\./g, "").replace(",", "."));
-          if (!Number.isFinite(n) || n < 0) { toast.error("Valor inválido"); setV(String(inicial).replace(".", ",")); return; }
-          if (n === inicial) return;
-          try { await onSalvar(n); toast.success("Salvo"); } catch (e) { toast.error(e instanceof Error ? e.message : "Erro ao salvar"); }
-        }}
-        className={"h-9 text-right tabular-nums " + (sufixo ? "pr-7" : "")}
+    <CampoSalvar
+      sufixo={sufixo}
+      inputMode="decimal"
+        valor={String(inicial).replace(".", ",")}
+        validar={(t) => { const n = conv(t); return Number.isFinite(n) && n >= 0 ? null : "Valor inválido"; }}
+        onSalvar={(t) => onSalvar(conv(t))}
+        className="h-9 text-right tabular-nums"
       />
-      {sufixo && <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">{sufixo}</span>}
-    </div>
   );
 }
 
 function Texto({ inicial, onSalvar }: { inicial: string; onSalvar: (v: string) => Promise<unknown> }) {
-  const [v, setV] = useState(inicial);
-  return (
-    <Input
-      value={v}
-      placeholder="—"
-      onChange={(e) => setV(e.target.value)}
-      onBlur={async () => {
-        if (v.trim() === inicial) return;
-        try { await onSalvar(v.trim()); toast.success("Salvo"); } catch (e) { toast.error(e instanceof Error ? e.message : "Erro ao salvar"); }
-      }}
-      className="h-9"
-    />
-  );
+  return <CampoSalvar valor={inicial} placeholder="—" onSalvar={(v) => onSalvar(v.trim())} className="h-9" />;
 }
