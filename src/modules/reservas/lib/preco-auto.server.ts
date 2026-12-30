@@ -59,7 +59,7 @@ export async function precoAutoCliente(clienteId: string, opts: { forcarIa?: boo
     db().from("ch_rates").select("listing_id,date,price,min_stay,closed").in("listing_id", ids).gte("date", hoje).lte("date", ate),
     db().from("ch_bookings").select("listing_id,check_in,check_out,status,created_at,total").eq("cliente_id", clienteId).neq("status", "cancelada").lt("check_in", ate).gt("check_out", addDays(hoje, -90)),
     db().from("ch_regras_estadia").select("id,nome,imoveis,de,ate,dias_semana,min_noites,ativo").eq("cliente_id", clienteId).eq("ativo", true),
-    db().from("ah_clientes").select("plano").eq("id", clienteId).maybeSingle(),
+    db().from("ah_clientes").select("plano,blocos").eq("id", clienteId).maybeSingle(),
   ]);
   const tarifas = ((rates ?? []) as { listing_id: string; date: string; price: number | null; min_stay: number | null; closed: boolean }[]).map((t) => ({ ...t, price: t.price == null ? null : Number(t.price) }));
   const reservas = (bookings ?? []) as { listing_id: string; check_in: string; check_out: string; status: string; created_at: string; total: number | null }[];
@@ -71,8 +71,8 @@ export async function precoAutoCliente(clienteId: string, opts: { forcarIa?: boo
   // IA opcional (planos com IA): revisa as sugestões das próximas semanas
   let resumoIa = "";
   const comIa = alvo.some((l) => l.preco_auto_ia) || opts.forcarIa;
-  const plano = (cli as { plano?: string } | null)?.plano ?? "basico";
-  if (comIa && plano !== "basico") {
+  const temIa = ((cli as { blocos?: string[] | null } | null)?.blocos ?? []).includes("ia");
+  if (comIa && temIa) {
     try {
       const { chamarIa, provedorIa } = await import("./ia.server");
       if (provedorIa()) {

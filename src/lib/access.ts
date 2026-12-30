@@ -107,14 +107,14 @@ export const TODOS_BLOCOS: Bloco[] = ["operacao", "comercial", "gestao", "financ
 
 /** Blocos de cada plano (o banco aplica a mesma regra). Personalizado: escolhidos a mao. */
 export const BLOCOS_DO_PLANO: Partial<Record<Cliente["plano"], Bloco[]>> = {
-  basico: ["operacao"],
+  basico: ["operacao", "financeiro", "ia"], // Essencial: channel manager, preços, IA de atendimento, faxinas, manutenção e financeiro
   completo: TODOS_BLOCOS,
   interno: TODOS_BLOCOS,
 };
 
 export const PLANOS: Record<Cliente["plano"], string> = {
-  basico: "Básico",
-  completo: "Completo",
+  basico: "Essencial",
+  completo: "Operação",
   personalizado: "Personalizado",
   interno: "Interno",
 };

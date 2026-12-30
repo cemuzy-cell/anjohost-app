@@ -6,9 +6,9 @@ const liberados = (plano: "basico" | "completo", tipo: "temporada" | "hotel" = "
   modulosVisiveis({ cliente_id: "c", cliente_nome: "C", master: false, papel: "admin", tipo, blocos: BLOCOS_DO_PLANO[plano]! }).map((m) => m.id);
 
 describe("planos de acesso", () => {
-  it("Básico tem todos os módulos menos CRM, RH, Financeiro e Comissões, e não tem IA", () => {
-    expect(liberados("basico").sort()).toEqual(["atendimento", "inventario", "limpezas", "operacao", "proprietario", "reservas"]);
-    expect(BLOCOS_DO_PLANO.basico).not.toContain("ia");
+  it("Essencial tem operação, financeiro e IA, sem CRM, RH e Comissões", () => {
+    expect(liberados("basico").sort()).toEqual(["atendimento", "financeiro", "inventario", "limpezas", "operacao", "proprietario", "reservas"]);
+    expect(BLOCOS_DO_PLANO.basico).toContain("ia");
   });
   it("Completo libera tudo, inclusive a IA (menos o módulo do outro tipo de negócio)", () => {
     expect(liberados("completo")).toHaveLength(MODULES.length - 1);

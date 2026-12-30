@@ -11,9 +11,9 @@ type Q = {
   rpc: (f: string, a?: Record<string, unknown>) => Promise<{ data: unknown }>;
 };
 
-export const SEM_IA = "Os agentes de IA fazem parte do plano Completo. Fale com a Anjo Host para mudar de plano.";
+export const SEM_IA = "Os agentes de IA fazem parte dos planos Essencial e Operação. Fale com a Anjo Host para liberar.";
 
-/** O cliente atual tem o bloco de IA (plano Completo)? */
+/** O cliente atual tem o bloco de IA (planos Essencial e Operação)? */
 async function temIa(db: Q): Promise<boolean> {
   const { data } = await db.rpc("tem_bloco", { _bloco: "ia" });
   return data === true;

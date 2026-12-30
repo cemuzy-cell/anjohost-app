@@ -18,7 +18,7 @@ export function BlocoGuard({ modulo, children }: { modulo: string; children: Rea
     return (
       <Aviso
         titulo={`${mod.title} não está no seu acesso`}
-        texto={`Este módulo faz parte do bloco ${blocoLabel(mod.bloco)}. Se a sua empresa já contrata esse bloco, peça ao administrador para liberar para você. Se não, ele faz parte do plano Completo.`}
+        texto={`Este módulo faz parte do bloco ${blocoLabel(mod.bloco)}. Se a sua empresa já contrata esse bloco, peça ao administrador para liberar para você. Se não, ele faz parte do plano Operação.`}
       />
     );
   }
@@ -32,7 +32,7 @@ export function BlocoRequerido({ bloco, titulo, children }: { bloco: Bloco; titu
   return (
     <Aviso
       titulo={`${titulo} não está no seu plano`}
-      texto={`Esta função faz parte do bloco ${blocoLabel(bloco)}, incluído no plano Completo. Fale com a Anjo Host para mudar de plano.`}
+      texto={`Esta função faz parte do bloco ${blocoLabel(bloco)}, incluído no plano Operação. Fale com a Anjo Host para mudar de plano.`}
     />
   );
 }

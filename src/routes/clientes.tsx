@@ -205,7 +205,7 @@ function ClientesPage() {
               </div>
               <Campo label="Blocos contratados">
                 <BlocosPicker valor={BLOCOS_DO_PLANO[form.plano] ?? form.blocos} disabled={!!BLOCOS_DO_PLANO[form.plano]} onChange={(b) => setForm({ ...form, blocos: b })} />
-                {BLOCOS_DO_PLANO[form.plano] && <p className="mt-1.5 text-xs font-medium text-[#1E3D3A]">{form.plano === "basico" ? "Básico: sem CRM, Comissões, RH, Financeiro e IA." : "Completo: acesso a todos os módulos."} Para escolher bloco a bloco, use Personalizado.</p>}
+                {BLOCOS_DO_PLANO[form.plano] && <p className="mt-1.5 text-xs font-medium text-[#1E3D3A]">{form.plano === "basico" ? "Essencial (1 a 4 imóveis): operação, financeiro e agentes de IA; sem CRM, Comissões e RH." : "Operação (5 a 40 imóveis): acesso a todos os módulos."} Para escolher bloco a bloco, use Personalizado.</p>}
                 <p className="mt-1.5 text-xs text-[#6A6259]">{BLOCOS.filter((b) => form.blocos.includes(b.id)).map((b) => b.descricao).join(" · ") || "Nenhum bloco"}</p>
               </Campo>
               <Campo label="Observações"><Textarea rows={2} value={form.observacoes ?? ""} onChange={(e) => setForm({ ...form, observacoes: e.target.value })} /></Campo>
