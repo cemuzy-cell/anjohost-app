@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { CheckSalvar, SwitchSalvar } from "@/components/CampoSalvar";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ArrowLeft, CheckCircle2, ExternalLink, FileText, Trash2, XCircle } from "lucide-react";
@@ -191,7 +192,7 @@ function CourseEditor({ id, data }: { id: string; data: CourseData }) {
     <>
       <PageHeader eyebrow="Editar curso" title={c.title}>
         <label className="flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-sm font-medium">
-          <Switch checked={f.published} onCheckedChange={(v) => { setF({ ...f, published: v }); save.mutate({ published: v }); }} />
+          <SwitchSalvar valor={f.published} onSalvar={async (v) => { await save.mutateAsync({ published: v }); setF({ ...f, published: v }); }} />
           {f.published ? "Publicado" : "Rascunho"}
         </label>
         <Button variant="outline" className="rounded-full" onClick={() => { if (window.confirm("Apagar este curso, o material e as provas?")) del.mutate(); }}><Trash2 className="size-4" /> Apagar</Button>

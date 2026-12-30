@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
+import { CheckSalvar, SwitchSalvar, CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, Mail, Trash2, UserPlus } from "lucide-react";
@@ -159,7 +159,7 @@ function AcessosPage() {
                 </div>
                 <div className="ml-auto flex items-center gap-3">
                   <label className="flex items-center gap-2 text-xs text-[#6A6259]">
-                    <Switch checked={m.ativo} disabled={voce} onCheckedChange={(v) => void atualizar(m, { ativo: v })} /> {m.ativo ? "Ativo" : "Pausado"}
+                    <SwitchSalvar valor={m.ativo} disabled={voce} onSalvar={(v) => atualizar(m, { ativo: v })} rotulo={(v) => (v ? "Ativo" : "Pausado")} />
                   </label>
                   {!voce && (remover === m.id ? (
                     <Button size="sm" variant="destructive" onClick={async () => {

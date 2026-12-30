@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { CheckSalvar, SwitchSalvar } from "@/components/CampoSalvar";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
@@ -173,9 +174,9 @@ function TrainingPage() {
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
-                      <Switch
-                        checked={t.active}
-                        onCheckedChange={(v) => void toggle(t, v)}
+                      <SwitchSalvar
+                        valor={t.active}
+                        onSalvar={async (v) => { await trainingActions.setActive(t.id, v); await refresh(); }}
                         aria-label={t.active ? "Desativar" : "Ativar"}
                       />
                       <Button

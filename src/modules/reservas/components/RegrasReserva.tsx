@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
+import { CheckSalvar, SwitchSalvar, CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { toast } from "sonner";
 import { Loader2, Plus, Send, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -148,7 +148,7 @@ export function RegrasReserva() {
           <ul className="divide-y divide-border">
             {regras.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
-                <Switch checked={r.ativo} onCheckedChange={async (v) => { await db.from("ch_regras_estadia").update({ ativo: v }).eq("id", r.id); void carregar(); }} />
+                <SwitchSalvar valor={r.ativo} onSalvar={async (v) => { const { error } = await db.from("ch_regras_estadia").update({ ativo: v }).eq("id", r.id); if (error) throw new Error(error.message); void carregar(); }} />
                 <div className="flex-1">
                   <p className="font-medium">{r.nome} · mínimo {r.min_noites} noites</p>
                   <p className="text-xs text-muted-foreground">

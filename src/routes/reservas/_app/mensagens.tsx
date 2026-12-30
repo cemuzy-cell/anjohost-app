@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CheckSalvar, SwitchSalvar } from "@/components/CampoSalvar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Check, Copy, Loader2, MessageCircle, Pencil, Plus, SkipForward, Trash2, Wand2 } from "lucide-react";
@@ -148,7 +149,7 @@ function MensagensPage() {
               <ul className="divide-y divide-border">
                 {ms.map((m) => (
                   <li key={m.id} className="flex flex-wrap items-start gap-3 px-5 py-4">
-                    <Switch checked={m.ativo} onCheckedChange={async (v) => { const { error } = await db.from("msg_modelos").update({ ativo: v }).eq("id", m.id); if (error) toast.error(error.message); else void carregar(); }} />
+                    <SwitchSalvar valor={m.ativo} onSalvar={async (v) => { const { error } = await db.from("msg_modelos").update({ ativo: v }).eq("id", m.id); if (error) throw new Error(error.message); void carregar(); }} />
                     <div className="min-w-[240px] flex-1">
                       <p className="font-medium">{m.nome}</p>
                       <p className="text-xs text-muted-foreground">

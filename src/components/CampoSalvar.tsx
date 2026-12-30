@@ -3,6 +3,8 @@ import { Check, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 
 /**
@@ -179,4 +181,30 @@ export function useSalvarDepois<T>(valor: T, onSalvar: (v: T) => unknown, igual:
   }
   const botoes = alterado ? <Botoes salvando={salvando} onSalvar={() => void salvar()} onDesfazer={() => setRascunho(valor)} /> : null;
   return { rascunho, setRascunho, alterado, botoes };
+}
+
+/** Liga/desliga que só grava ao clicar em Salvar. */
+export function SwitchSalvar({ valor, onSalvar, disabled, avisar = true, rotulo, ...rest }: { valor: boolean; onSalvar: (v: boolean) => unknown; disabled?: boolean | undefined; avisar?: boolean; rotulo?: (v: boolean) => ReactNode; "aria-label"?: string }) {
+  const d = useSalvarDepois(valor, onSalvar, (a, b) => a === b, avisar);
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <Switch checked={d.rascunho} disabled={disabled} onCheckedChange={d.setRascunho} aria-label={rest["aria-label"]} className={cn(d.alterado && "ring-2 ring-primary/40")} />
+      {rotulo?.(d.rascunho)}
+      {d.botoes}
+    </span>
+  );
+}
+
+/** Caixa de marcar que só grava ao clicar em Salvar. */
+export function CheckSalvar({ valor, onSalvar, disabled, avisar = true, children, className }: { valor: boolean; onSalvar: (v: boolean) => unknown; disabled?: boolean | undefined; avisar?: boolean; children?: ReactNode; className?: string }) {
+  const d = useSalvarDepois(valor, onSalvar, (a, b) => a === b, avisar);
+  return (
+    <span className={cn("inline-flex items-center gap-2", className)}>
+      <label className="inline-flex items-center gap-2">
+        <Checkbox checked={d.rascunho} disabled={disabled} onCheckedChange={(c) => d.setRascunho(c === true)} className={cn(d.alterado && "ring-2 ring-primary/40")} />
+        {children}
+      </label>
+      {d.botoes}
+    </span>
+  );
 }

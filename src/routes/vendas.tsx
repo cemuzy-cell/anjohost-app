@@ -1,5 +1,5 @@
 import { locale } from "@/lib/i18n";
-import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
+import { CheckSalvar, SwitchSalvar, CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -106,7 +106,7 @@ function VendasPage() {
 
   async function ligar(ativo: boolean) {
     const { error } = await sb.from("wa_config").update({ ativo, updated_at: new Date().toISOString() }).eq("id", 1);
-    if (error) return void toast.error(error.message);
+    if (error) throw new Error(error.message);
     setCfg((c) => (c ? { ...c, ativo } : c));
     toast.success(ativo ? "Agente ligado: ele responde os novos contatos" : "Agente desligado");
   }
@@ -118,7 +118,7 @@ function VendasPage() {
       acoes={
         <div className="flex items-center gap-3">
           <label className="flex items-center gap-2 text-sm">
-            <Switch checked={!!cfg?.ativo} onCheckedChange={(v) => void ligar(v)} disabled={!cfg} /> Agente {cfg?.ativo ? "ligado" : "desligado"}
+            <SwitchSalvar avisar={false} valor={!!cfg?.ativo} onSalvar={(v) => ligar(v)} disabled={!cfg} rotulo={(v) => <>Agente {v ? "ligado" : "desligado"}</>} />
           </label>
           <Button variant="outline" onClick={() => setConfig(true)}>
             <Settings2 className="mr-1.5 h-4 w-4" /> Configurar

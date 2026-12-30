@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { CheckSalvar, SwitchSalvar } from "@/components/CampoSalvar";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -443,11 +444,9 @@ function CheckinsPage() {
               {manager ? (
                 <div className="flex items-center gap-2">
                   <label className="flex items-center gap-2 text-xs font-semibold">
-                    <Switch
-                      checked={c.in_person}
-                      onCheckedChange={(v) =>
-                        assign.mutate({ id: c.id, in_person: v, assigned_to: c.assigned_to })
-                      }
+                    <SwitchSalvar
+                      valor={c.in_person}
+                      onSalvar={(v) => assign.mutateAsync({ id: c.id, in_person: v, assigned_to: c.assigned_to })}
                       aria-label="Check-in presencial"
                     />
                     Presencial

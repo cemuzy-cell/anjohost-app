@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
+import { CheckSalvar, SwitchSalvar, CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -53,7 +53,7 @@ function Funcionarios() {
     const { error } = on
       ? await supabase.from("user_roles").insert({ user_id: userId, role })
       : await supabase.from("user_roles").delete().eq("user_id", userId).eq("role", role);
-    if (error) toast.error("Apenas o master pode alterar perfis.");
+    if (error) throw new Error("Apenas o master pode alterar perfis.");
     qc.invalidateQueries({ queryKey: ["funcionarios"] });
   }
 
@@ -143,7 +143,7 @@ function Funcionarios() {
                 <td className="p-3"><CampoSalvar valor={p.cargo ?? ""} onSalvar={(v) => update(p.id, { cargo: v })} className={sel} /></td>
                 {(["rh", "gestor"] as const).map((r) => (
                   <td key={r} className="p-3">
-                    <input type="checkbox" className="h-4 w-4 accent-primary" disabled={!me?.isMaster || p.id === me?.id} checked={p.roles.includes(r)} onChange={(e) => toggleRole(p.id, r, e.target.checked)} />
+                    <CheckSalvar valor={p.roles.includes(r)} disabled={!me?.isMaster || p.id === me?.id} onSalvar={(v) => toggleRole(p.id, r, v)} />
                   </td>
                 ))}
                 <td className="p-3">

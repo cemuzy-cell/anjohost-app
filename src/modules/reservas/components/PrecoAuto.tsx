@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
+import { CheckSalvar, SwitchSalvar, CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { toast } from "sonner";
 import { Loader2, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -79,10 +79,10 @@ export function PrecoAuto() {
                 <tr key={i.id} className="border-b border-border/60 last:border-0">
                   <td className="px-5 py-2 font-medium">{i.short_name || i.name}</td>
                   <td className="px-3 py-2 tabular-nums">{i.base_price > 0 ? brl(i.base_price) : <span className="text-destructive">sem preço base</span>}</td>
-                  <td className="px-3 py-2"><Switch checked={i.preco_auto} disabled={!(i.base_price > 0)} onCheckedChange={(v) => void campo(i.id, { preco_auto: v })} /></td>
+                  <td className="px-3 py-2"><SwitchSalvar avisar={false} valor={i.preco_auto} disabled={!(i.base_price > 0)} onSalvar={(v) => campo(i.id, { preco_auto: v })} /></td>
                   <td className="px-3 py-2"><Valor v={i.preco_auto_min} placeholder={i.base_price > 0 ? String(Math.round(i.base_price * 0.6)) : ""} onSalvar={(v) => campo(i.id, { preco_auto_min: v })} /></td>
                   <td className="px-3 py-2"><Valor v={i.preco_auto_max} placeholder="sem teto" onSalvar={(v) => campo(i.id, { preco_auto_max: v })} /></td>
-                  <td className="px-3 py-2"><Switch checked={i.preco_auto_ia} disabled={!i.preco_auto} onCheckedChange={(v) => void campo(i.id, { preco_auto_ia: v })} /></td>
+                  <td className="px-3 py-2"><SwitchSalvar avisar={false} valor={i.preco_auto_ia} disabled={!i.preco_auto} onSalvar={(v) => campo(i.id, { preco_auto_ia: v })} /></td>
                 </tr>
               ))}
             </tbody>

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
+import { CheckSalvar, SwitchSalvar, CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pencil, Plus } from "lucide-react";
@@ -121,10 +121,9 @@ function Team() {
                     <td className="p-4">
                       {role === "cleaner" || role === "operator" || role === "cleaning_supervisor" ? (
                         <div className="flex min-w-48 flex-col gap-2">
-                          {companies.map((co) => <label key={co.id} className="flex items-center gap-2 text-xs">
-                            <Checkbox checked={p.companyIds.includes(co.id)} disabled={!isStaff || membership.isPending} onCheckedChange={(checked) => membership.mutate({ userId: p.id, companyId: co.id, checked: checked === true })} />
+                          {companies.map((co) => <CheckSalvar key={co.id} className="text-xs" avisar={false} valor={p.companyIds.includes(co.id)} disabled={!isStaff} onSalvar={(v) => membership.mutateAsync({ userId: p.id, companyId: co.id, checked: v })}>
                             {co.name}
-                          </label>)}
+                          </CheckSalvar>)}
                           {!companies.length && <span className="text-muted-foreground">Sem empresas vinculadas</span>}
                         </div>
                       ) : role === "client" ? (
@@ -154,18 +153,16 @@ function Team() {
             {companies.map((c) => (
               <li key={c.id} className="py-4" aria-label={`Empresa ${c.name}`}>
                 <h3 className="text-sm font-semibold">{c.name}</h3>
-                <label className="mt-2 flex items-center gap-2 text-sm">
-                  <Checkbox checked={c.is_anjohost_cleaning_client} disabled={markCleaningClient.isPending} onCheckedChange={(checked) => markCleaningClient.mutate({ companyId: c.id, checked: checked === true })} />
+                <CheckSalvar className="mt-2 text-sm" avisar={false} valor={c.is_anjohost_cleaning_client} onSalvar={(v) => markCleaningClient.mutateAsync({ companyId: c.id, checked: v })}>
                   Cliente Anjo Host Limpeza
-                </label>
+                </CheckSalvar>
                 {isMaster && <fieldset className="mt-3">
                   <legend className="text-xs font-medium text-muted-foreground">Usuários clientes vinculados</legend>
                   <div className="mt-2 flex flex-col gap-2">
                     {team.filter((person) => person.roles.includes("client")).map((person) => (
-                      <label key={person.id} className="flex items-start gap-2 text-sm">
-                        <Checkbox className="mt-0.5 shrink-0" checked={person.company_id === c.id} disabled={setCompanyOf.isPending} onCheckedChange={(checked) => setCompanyOf.mutate({ userId: person.id, companyId: checked === true ? c.id : null })} />
+                      <CheckSalvar key={person.id} className="text-sm" avisar={false} valor={person.company_id === c.id} onSalvar={(v) => setCompanyOf.mutateAsync({ userId: person.id, companyId: v ? c.id : null })}>
                         <span>{person.full_name ?? "Sem nome"}{person.company_id && person.company_id !== c.id && <span className="block text-xs text-muted-foreground">Vinculado a {companies.find((co) => co.id === person.company_id)?.name ?? "outra empresa"}</span>}</span>
-                      </label>
+                      </CheckSalvar>
                     ))}
                     {!team.some((person) => person.roles.includes("client")) && <p className="text-xs text-muted-foreground">Nenhum usuário cliente cadastrado.</p>}
                   </div>

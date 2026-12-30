@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CheckSalvar, SwitchSalvar } from "@/components/CampoSalvar";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -75,6 +76,7 @@ function RuleRow({ r, onSave }: { r: { id: string; name: string; calc_type: Calc
   const [name, setName] = useState(r.name);
   const [calc, setCalc] = useState<Calc>(r.calc_type);
   const [value, setValue] = useState(String(r.value));
+  const [active, setActive] = useState(r.active);
   return (
     <div className="grid items-center gap-3 rounded-2xl border bg-card p-4 md:grid-cols-12">
       <Input className="md:col-span-5" value={name} onChange={(e) => setName(e.target.value)} />
@@ -86,8 +88,8 @@ function RuleRow({ r, onSave }: { r: { id: string; name: string; calc_type: Calc
       </div>
       <Input className="md:col-span-2" type="number" step="0.01" value={value} onChange={(e) => setValue(e.target.value)} />
       <div className="flex items-center justify-end gap-3 md:col-span-2">
-        <Switch checked={r.active} onCheckedChange={(v) => onSave({ active: v })} aria-label="Ativa" />
-        <Button size="sm" onClick={() => onSave({ name, calc_type: calc, value: Number(value) })}>Salvar</Button>
+        <Switch checked={active} onCheckedChange={setActive} aria-label="Ativa" />
+        <Button size="sm" onClick={() => onSave({ name, calc_type: calc, value: Number(value), active })}>Salvar</Button>
       </div>
     </div>
   );

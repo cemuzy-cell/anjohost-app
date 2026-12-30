@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
+import { CheckSalvar, SwitchSalvar, CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Loader2, Plus, Trash2 } from "lucide-react";
@@ -117,7 +117,7 @@ function RegrasPage() {
               <ul className="divide-y divide-border">
                 {taxas.map((t) => (
                   <li key={t.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
-                    <Switch checked={t.ativo} onCheckedChange={(v) => void salvar("fin_taxas_extras", { id: t.id, ativo: v }, () => {})} />
+                    <SwitchSalvar avisar={false} valor={t.ativo} onSalvar={(v) => salvar("fin_taxas_extras", { id: t.id, ativo: v }, () => {})} />
                     <div className="flex-1"><p className="font-medium">{t.nome}{t.opcional && <span className="ml-2 text-xs text-muted-foreground">(opcional)</span>}</p><p className="text-xs text-muted-foreground">{t.cobranca === "percentual" ? `${t.valor}%` : brl(t.valor, 2)} {COBRANCA[t.cobranca]}{t.cobranca === "por_hospede_noite" && t.a_partir_hospede ? ` a partir do ${t.a_partir_hospede}º` : ""} · {nomeIm(t.imoveis)}</p></div>
                     <Button size="sm" variant="ghost" onClick={() => setTaxa({ ...t })}>Editar</Button>
                     <Button size="icon" variant="ghost" onClick={() => void apagar("fin_taxas_extras", t.id)}><Trash2 className="h-4 w-4" /></Button>
@@ -151,7 +151,7 @@ function RegrasPage() {
               <ul className="divide-y divide-border">
                 {promos.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
-                    <Switch checked={p.ativo} onCheckedChange={(v) => void salvar("promocoes", { id: p.id, ativo: v }, () => {})} />
+                    <SwitchSalvar avisar={false} valor={p.ativo} onSalvar={(v) => salvar("promocoes", { id: p.id, ativo: v }, () => {})} />
                     <div className="flex-1"><p className="font-medium">{p.nome} · {p.desconto_pct}% off</p>
                       <p className="text-xs text-muted-foreground">{TIPOS_PROMO[p.tipo]}{p.tipo === "ultima_hora" ? ` (até ${p.dias ?? 3} dias antes)` : p.tipo === "antecedencia" ? ` (${p.dias ?? 60}+ dias antes)` : p.tipo === "cupom" ? ` · código ${p.codigo}` : ""}{p.de || p.ate ? ` · ${p.de ? dataBR(p.de) : "…"} a ${p.ate ? dataBR(p.ate) : "…"}` : ""}{p.min_noites ? ` · mín. ${p.min_noites} noites` : ""} · {nomeIm(p.imoveis)}</p></div>
                     <Button size="sm" variant="ghost" onClick={() => setPromo({ ...p })}>Editar</Button>

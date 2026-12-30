@@ -1,4 +1,5 @@
 import { locale } from "@/lib/i18n";
+import { CheckSalvar, SwitchSalvar } from "@/components/CampoSalvar";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -350,7 +351,7 @@ function BaseConhecimento() {
                 <p className="mt-0.5 text-muted-foreground">{k.resposta}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{k.listing_id ? nome.get(k.listing_id) ?? "Imóvel" : "Todos os imóveis"}</p>
               </div>
-              <Switch checked={k.ativo} onCheckedChange={async (v) => { await db.from("ia_conhecimento").update({ ativo: v }).eq("id", k.id); void carregar(); }} />
+              <SwitchSalvar valor={k.ativo} onSalvar={async (v) => { const { error } = await db.from("ia_conhecimento").update({ ativo: v }).eq("id", k.id); if (error) throw new Error(error.message); void carregar(); }} />
               <Button size="icon" variant="ghost" onClick={() => setEditar(k)}><Pencil className="h-4 w-4" /></Button>
               <Button size="icon" variant="ghost" onClick={async () => { await db.from("ia_conhecimento").delete().eq("id", k.id); void carregar(); }}><Trash2 className="h-4 w-4" /></Button>
             </li>

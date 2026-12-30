@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { CheckSalvar, SwitchSalvar } from "@/components/CampoSalvar";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Eye, Plus, Trash2 } from "lucide-react";
@@ -102,7 +103,7 @@ function Training() {
                   <p className="text-sm font-semibold">{PERM_LABEL[k].title}</p>
                   <p className="text-xs text-muted-foreground">{PERM_LABEL[k].desc}</p>
                 </div>
-                <Switch checked={perms[k]} onCheckedChange={(v) => { const n = { ...perms, [k]: v }; setPerms(n); save.mutate({ cleaner_perms: n }); }} />
+                <SwitchSalvar valor={perms[k]} onSalvar={async (v) => { const n = { ...perms, [k]: v }; await save.mutateAsync({ cleaner_perms: n }); setPerms(n); }} />
               </li>
             ))}
           </ul>

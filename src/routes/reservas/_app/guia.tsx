@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
+import { CheckSalvar, SwitchSalvar, CampoSalvar, SelectSalvar, TextoSalvar, useSalvarDepois } from "@/components/CampoSalvar";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ExternalLink, Loader2, Plus, Trash2 } from "lucide-react";
@@ -142,7 +142,7 @@ function GuiaPage() {
               <ul className="divide-y divide-border">
                 {extras.map((e) => (
                   <li key={e.id} className="grid items-center gap-2 px-5 py-3 sm:grid-cols-[auto_1fr_2fr_120px_auto]">
-                    <Switch checked={e.ativo} onCheckedChange={async (v) => { await db.from("hosp_extras").update({ ativo: v }).eq("id", e.id); void carregar(); }} />
+                    <SwitchSalvar valor={e.ativo} onSalvar={async (v) => { const { error } = await db.from("hosp_extras").update({ ativo: v }).eq("id", e.id); if (error) throw new Error(error.message); void carregar(); }} />
                     <CampoSalvar valor={e.nome} onSalvar={async (v) => { const { error } = await db.from("hosp_extras").update({ nome: v }).eq("id", e.id); if (error) throw new Error(error.message); }} />
                     <CampoSalvar valor={e.descricao ?? ""} placeholder="Descrição curta" onSalvar={async (v) => { const { error } = await db.from("hosp_extras").update({ descricao: v || null }).eq("id", e.id); if (error) throw new Error(error.message); }} />
                     <CampoSalvar valor={String(e.preco)} inputMode="decimal" title={brl(e.preco, 2)} validar={(t) => (t.trim() === "" || Number.isFinite(Number(t.replace(",", "."))) ? null : "Valor inválido")} onSalvar={async (v) => { const { error } = await db.from("hosp_extras").update({ preco: Number(v.replace(",", ".")) || 0 }).eq("id", e.id); if (error) throw new Error(error.message); }} />
