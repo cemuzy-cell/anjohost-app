@@ -436,9 +436,16 @@ export async function processQueue() {
     porProp.set(prop, [...(porProp.get(prop) ?? []), id]);
   }
   for (const ids of porProp.values()) {
-    const items: AriItem[] = ids.flatMap((id) => {
+    // cada anuncio vira uma faixa so (do primeiro ao ultimo dia alterado) com todos os campos: menos leituras no banco
+    // e menos chamadas; reenviar dias sem mudanca nao altera nada no canal
+    const items: AriItem[] = ids.map((id) => {
       const listing = byId.get(id)!;
-      return [...groups.get(id)!].map(([key, ranges]) => ({ listing, ranges: mergeRanges(ranges), fields: key.split(",") as AriField[] }));
+      const g = [...groups.get(id)!];
+      const todas = g.flatMap(([, ranges]) => ranges);
+      const from = todas.reduce((m, r) => (r.from < m ? r.from : m), todas[0]!.from);
+      const to = todas.reduce((m, r) => (r.to > m ? r.to : m), todas[0]!.to);
+      const fields = [...new Set(g.flatMap(([key]) => key.split(",") as AriField[]))];
+      return { listing, ranges: [{ from, to }], fields };
     });
     const rows = usable.filter((p) => ids.includes(p.listing_id as string));
     try {
