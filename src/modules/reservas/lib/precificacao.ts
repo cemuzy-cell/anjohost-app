@@ -23,7 +23,11 @@ export type Sugestao = {
   motivos: string[];
   ocupacao: number; // 0..1, carteira na data
   origem: "regras" | "ia";
+  antesAcrescimo?: number | undefined; // sugerido antes do acrescimo do periodo (Reveillon, Carnaval...)
 };
+
+/** Acrescimo de um periodo, em % sobre o preco sugerido (regras ou IA). imoveis vazio = todos. */
+export type Acrescimo = { nome: string; de: string; ate: string; pct: number; imoveis?: string[] | null };
 
 export type Regras = {
   fimDeSemana: number; // % sexta e sabado
@@ -326,6 +330,7 @@ export function aplicarIa(sugestoes: Sugestao[], ajustes: AjusteIa[]): Sugestao[
     if (!a) return s;
     return {
       ...s,
+      antesAcrescimo: undefined,
       sugerido: a.preco,
       estadiaSugerida: a.estadia_minima,
       variacao: s.atual > 0 ? Math.round(((a.preco - s.atual) / s.atual) * 100) : 0,
@@ -335,6 +340,28 @@ export function aplicarIa(sugestoes: Sugestao[], ajustes: AjusteIa[]): Sugestao[
   });
 }
 
+
+/**
+ * Aplica os acrescimos dos periodos em cima do sugerido (depois das regras, da IA e do minimo/maximo).
+ * Pode ser chamada de novo sem acumular: parte sempre do sugerido antes do acrescimo.
+ */
+export function aplicarAcrescimos(sugestoes: Sugestao[], acrescimos: Acrescimo[]): Sugestao[] {
+  if (!acrescimos.length) return sugestoes;
+  return sugestoes.map((s) => {
+    const base = s.antesAcrescimo ?? s.sugerido;
+    const motivos = s.motivos.filter((m) => !m.startsWith("Acréscimo "));
+    const a = acrescimos.find((x) => x.de <= s.date && s.date <= x.ate && (!x.imoveis?.length || x.imoveis.includes(s.listing_id)));
+    if (!a) return s.antesAcrescimo == null ? s : { ...s, sugerido: base, antesAcrescimo: undefined, motivos };
+    const sugerido = arred(base * (1 + a.pct / 100));
+    return {
+      ...s,
+      sugerido,
+      antesAcrescimo: base,
+      variacao: s.atual > 0 ? Math.round(((sugerido - s.atual) / s.atual) * 100) : 0,
+      motivos: [...motivos, `Acréscimo ${a.nome} +${a.pct}% sobre o sugerido`],
+    };
+  });
+}
 
 // ---------------------------------------------------------------------------------------------------
 // Preco base pela IA: regiao, comodidades, historico e concorrencia

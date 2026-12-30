@@ -90,3 +90,16 @@ describe("IA", () => {
     expect(m[0]?.estadiaSugerida).toBe(2);
   });
 });
+
+import { aplicarAcrescimos as _acr } from "./precificacao";
+describe("acrescimos por periodo", () => {
+  it("soma o percentual em cima do sugerido sem acumular", () => {
+    const s = { listing_id: "L", date: "2027-02-06", atual: 100, sugerido: 80, estadiaAtual: 1, estadiaSugerida: 3, variacao: 0, motivos: ["Carnaval +60%"], ocupacao: 0, origem: "regras" as const };
+    const a = [{ nome: "Carnaval", de: "2027-02-05", ate: "2027-02-09", pct: 50 }];
+    const r1 = _acr([s], a);
+    expect(r1[0]!.sugerido).toBe(120);
+    expect(_acr(r1, a)[0]!.sugerido).toBe(120);
+    expect(_acr(r1, [])[0]!.sugerido).toBe(120);
+    expect(_acr([{ ...s, date: "2027-02-11" }], a)[0]!.sugerido).toBe(80);
+  });
+});

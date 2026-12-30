@@ -4,10 +4,10 @@ import { toast } from "sonner";
 import { Check, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AvisoIa, Cabecalho, Cartao, Vazio, selectCls } from "@/modules/reservas/components/ReservasNav";
-import { aplicarPrecoBase, aplicarSugestoes, loadListings, loadWindow, type Listing, type Rate } from "@/modules/reservas/lib/db";
+import { aplicarPrecoBase, aplicarSugestoes, loadAcrescimos, loadListings, loadWindow, removeAcrescimo, saveAcrescimo, type AcrescimoRow, type Listing, type Rate } from "@/modules/reservas/lib/db";
 import { addDays, brl, todayKey, WEEKDAYS_SHORT, weekday } from "@/modules/reservas/lib/dates";
 import { dataBR } from "@/modules/reservas/lib/operacao";
-import { aplicarIa, mudou, sugerir, type AnalisePrecoBase, type Sugestao } from "@/modules/reservas/lib/precificacao";
+import { aplicarAcrescimos, aplicarIa, mudou, sugerir, type AnalisePrecoBase, type Sugestao } from "@/modules/reservas/lib/precificacao";
 import { statusIa } from "@/modules/reservas/lib/agente.functions";
 import { analisarPrecos, sugerirPrecoBase } from "@/modules/reservas/lib/agentes.functions";
 
@@ -35,6 +35,9 @@ function PrecosPage() {
   const [base, setBase] = useState<AnalisePrecoBase | null>(null);
   const [calcBase, setCalcBase] = useState(false);
   const [aplicandoBase, setAplicandoBase] = useState(false);
+  const [acrescimos, setAcrescimos] = useState<AcrescimoRow[]>([]);
+  const [novo, setNovo] = useState({ nome: "", de: "", ate: "", pct: "" });
+  const ativos = acrescimos.filter((a) => a.ativo && a.ate >= hoje);
 
   useEffect(() => {
     statusIa()
@@ -51,7 +54,9 @@ function PrecosPage() {
       const { rates: rt, bookings } = await loadWindow(addDays(hoje, -30), dias + 60);
       setRates(rt);
       const alvo = imovel === "todos" ? ls : ls.filter((l) => l.id === imovel);
-      const s = sugerir({
+      const acr = await loadAcrescimos().catch(() => [] as AcrescimoRow[]);
+      setAcrescimos(acr);
+      const s0 = sugerir({
         hoje,
         de: hoje,
         dias,
@@ -60,6 +65,7 @@ function PrecosPage() {
         reservas: bookings,
         carteira: ls.length,
       });
+      const s = aplicarAcrescimos(s0, acr.filter((a) => a.ativo));
       setSugs(s);
       setMarcadas(new Set(s.filter(mudou).map(chave)));
     } catch (e) {
@@ -88,7 +94,7 @@ function PrecosPage() {
       });
       if (!r.ok) return void toast.error(r.error);
       setResumoIa(r.resumo || "A IA revisou e manteve as sugestões.");
-      const novas = aplicarIa(sugs, r.ajustes);
+      const novas = aplicarAcrescimos(aplicarIa(sugs, r.ajustes), ativos);
       setSugs(novas);
       setMarcadas((m) => new Set([...m, ...r.ajustes.map(chave)]));
       toast.success(r.ajustes.length ? `A IA ajustou ${r.ajustes.length} noite(s)` : "A IA manteve as sugestões");
@@ -128,6 +134,29 @@ function PrecosPage() {
       toast.error(e instanceof Error ? e.message : "Não foi possível aplicar");
     } finally {
       setAplicandoBase(false);
+    }
+  }
+
+  async function criarAcrescimo() {
+    const pct = Number(novo.pct.replace(",", "."));
+    if (!novo.nome.trim() || !novo.de || !novo.ate || !(pct > 0)) return void toast.error("Preencha nome, datas e o percentual.");
+    if (novo.ate < novo.de) return void toast.error("A data final precisa ser depois da inicial.");
+    try {
+      await saveAcrescimo({ nome: novo.nome.trim(), de: novo.de, ate: novo.ate, pct });
+      setNovo({ nome: "", de: "", ate: "", pct: "" });
+      toast.success("Acréscimo salvo. As sugestões já consideram o novo percentual.");
+      await carregar();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível salvar");
+    }
+  }
+
+  async function tirarAcrescimo(id: string) {
+    try {
+      await removeAcrescimo(id);
+      await carregar();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível remover");
     }
   }
 
@@ -199,6 +228,33 @@ function PrecosPage() {
           <input type="checkbox" checked={soMudancas} onChange={(e) => setSoMudancas(e.target.checked)} /> Só o que muda
         </label>
       </div>
+
+      <Cartao titulo="Acréscimos por período (% em cima do sugerido)">
+        <div className="space-y-3 px-4 py-3 text-sm">
+          {ativos.length ? (
+            <ul className="divide-y divide-border">
+              {ativos.map((a) => (
+                <li key={a.id} className="flex items-center justify-between gap-3 py-2">
+                  <span>
+                    <span className="font-medium">{a.nome}</span> · {dataBR(a.de)} a {dataBR(a.ate)} · <span className="font-medium text-emerald-700">+{a.pct}%</span>
+                  </span>
+                  <Button size="sm" variant="ghost" onClick={() => void tirarAcrescimo(a.id)}>Remover</Button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted-foreground">Nenhum acréscimo. Use para datas especiais: o preço automático e as sugestões somam o percentual em cima do preço sugerido.</p>
+          )}
+          <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr_1fr_90px_auto]">
+            <input className={selectCls} placeholder="Nome (ex.: Carnaval)" value={novo.nome} onChange={(e) => setNovo({ ...novo, nome: e.target.value })} />
+            <input className={selectCls} type="date" value={novo.de} onChange={(e) => setNovo({ ...novo, de: e.target.value })} />
+            <input className={selectCls} type="date" value={novo.ate} onChange={(e) => setNovo({ ...novo, ate: e.target.value })} />
+            <input className={selectCls} placeholder="%" inputMode="decimal" value={novo.pct} onChange={(e) => setNovo({ ...novo, pct: e.target.value })} />
+            <Button variant="outline" onClick={() => void criarAcrescimo()}>Adicionar</Button>
+          </div>
+          <p className="text-xs text-muted-foreground">As datas são as noites (a última noite é a véspera do check-out).</p>
+        </div>
+      </Cartao>
 
       {base && (
         <Cartao

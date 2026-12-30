@@ -4,7 +4,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { addDays } from "./dates";
-import { aplicarIa, instrucoesPrecificacao, interpretarPrecificacao, mudou, pedidoPrecificacao, sugerir, type Sugestao } from "./precificacao";
+import { aplicarAcrescimos, aplicarIa, instrucoesPrecificacao, interpretarPrecificacao, mudou, pedidoPrecificacao, sugerir, type Acrescimo, type Sugestao } from "./precificacao";
 import { estadiaMinima, type RegraEstadia } from "./regras-reserva";
 
 const db = () => supabaseAdmin as unknown as SupabaseClient;
@@ -103,7 +103,7 @@ export async function precoAutoCliente(clienteId: string, opts: { forcarIa?: boo
 
   // mínimo/máximo do imóvel e regras de estadia mínima (a regra vale, menos em buraco entre reservas)
   const porId = new Map(alvo.map((l) => [l.id, l]));
-  const finais = sugs
+  const limitados = sugs
     .map((s) => {
       const l = porId.get(s.listing_id)!;
       const preco = limitar(s.sugerido, l.preco_auto_min, l.preco_auto_max);
@@ -112,7 +112,11 @@ export async function precoAutoCliente(clienteId: string, opts: { forcarIa?: boo
       const estadia = buraco ? s.estadiaSugerida : Math.max(s.estadiaSugerida, minRegra);
       return { ...s, sugerido: preco, estadiaSugerida: estadia };
     })
-    .filter(mudou);
+  ;
+
+  // acrescimos do periodo (Reveillon, Carnaval...): em cima do sugerido, depois do minimo/maximo
+  const { data: acr } = await db().from("ch_acrescimos").select("nome,de,ate,pct,imoveis").eq("cliente_id", clienteId).eq("ativo", true).gte("ate", hoje);
+  const finais = aplicarAcrescimos(limitados, ((acr ?? []) as Acrescimo[]).map((a) => ({ ...a, pct: Number(a.pct) }))).filter(mudou);
 
   const atual = new Map(tarifas.map((t) => [`${t.listing_id}|${t.date}`, t]));
   const rows = finais.map((s) => {

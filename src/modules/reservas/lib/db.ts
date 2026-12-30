@@ -154,6 +154,25 @@ export async function saveListing(l: Partial<Listing> & { name: string }) {
   fail(error);
 }
 
+export type AcrescimoRow = { id: string; nome: string; de: string; ate: string; pct: number; imoveis: string[] | null; ativo: boolean };
+
+/** Acrescimos por periodo (% em cima do preco sugerido), do cliente atual. */
+export async function loadAcrescimos(): Promise<AcrescimoRow[]> {
+  const { data, error } = await db.from("ch_acrescimos").select("id,nome,de,ate,pct,imoveis,ativo").order("de");
+  fail(error);
+  return ((data ?? []) as AcrescimoRow[]).map((a) => ({ ...a, pct: Number(a.pct) }));
+}
+
+export async function saveAcrescimo(a: { nome: string; de: string; ate: string; pct: number }) {
+  const { error } = await db.from("ch_acrescimos").insert(a);
+  fail(error);
+}
+
+export async function removeAcrescimo(id: string) {
+  const { error } = await db.from("ch_acrescimos").update({ ativo: false }).eq("id", id);
+  fail(error);
+}
+
 /** Grava o preco base (e minimo/maximo do automatico) sugerido pela IA e manda os proximos 500 dias aos canais. */
 export async function aplicarPrecoBase(linhas: { listing_id: string; preco_base: number; minimo: number; maximo: number }[], listings: Listing[]) {
   for (const l of linhas) {
