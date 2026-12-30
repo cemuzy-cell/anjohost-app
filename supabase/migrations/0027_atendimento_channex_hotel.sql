@@ -195,10 +195,10 @@ declare
   total integer := jsonb_array_length(coalesce(p_msgs, '[]'::jsonb));
 begin
   select true into v_existia from public.conversations where source = 'channex' and external_id = p_conv ->> 'external_id';
-  insert into public.conversations (source, channel, external_id, contact_name, cliente_id, listing_name, reservation_code, check_in, check_out, status)
+  insert into public.conversations (source, channel, external_id, contact_name, cliente_id, listing_name, reservation_code, check_in, check_out, status, last_message_at, last_inbound_at)
   values ('channex', v_canal, p_conv ->> 'external_id', nullif(p_conv ->> 'contact_name', ''), p_cliente,
           nullif(p_conv ->> 'listing_name', ''), nullif(p_conv ->> 'reservation_code', ''),
-          nullif(p_conv ->> 'check_in', '')::date, nullif(p_conv ->> 'check_out', '')::date, 'aberta')
+          nullif(p_conv ->> 'check_in', '')::date, nullif(p_conv ->> 'check_out', '')::date, 'aberta', null, null)
   on conflict (source, external_id) do update set
     contact_name = coalesce(nullif(excluded.contact_name, ''), public.conversations.contact_name),
     listing_name = coalesce(excluded.listing_name, public.conversations.listing_name),
