@@ -106,6 +106,14 @@ export function ListingDialog({ listing, onClose, onSaved }: Props) {
               <p className="text-[11px] text-muted-foreground">Ex.: quarto compartilhado com 12 camas = 12</p>
             </div>
           </div>
+          <div className="space-y-1.5">
+            <Label>Região (para a IA de preços)</Label>
+            <Input value={f.regiao ?? ""} placeholder="Ex.: Lençóis/BA, Chapada Diamantina, centro histórico" onChange={(e) => setF({ ...f, regiao: e.target.value })} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Comodidades e diferenciais</Label>
+            <textarea className="min-h-[70px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={f.comodidades ?? ""} placeholder="Ex.: Wi-Fi, cozinha, banheiro privativo, ar-condicionado, vista, café da manhã" onChange={(e) => setF({ ...f, comodidades: e.target.value })} />
+          </div>
           {f.id && (
             <div className="rounded-xl border border-border bg-secondary/50 p-3 text-sm">
               {f.channex_rate_plan_id ? (

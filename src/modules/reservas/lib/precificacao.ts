@@ -3,7 +3,10 @@
 // ocupacao da carteira na data, antecedencia (ultima hora) e buracos entre reservas.
 import { addDays, diffDays, parseKey, range, weekday } from "./dates";
 
-export type ImovelPreco = { id: string; name: string; base_price: number; min_stay: number };
+export type ImovelPreco = {
+  id: string; name: string; base_price: number; min_stay: number;
+  regiao?: string | null; comodidades?: string | null; max_guests?: number | null; unidades?: number | null;
+};
 export type TarifaDia = { listing_id: string; date: string; price: number | null; min_stay: number | null; closed: boolean };
 export type ReservaPreco = { listing_id: string; check_in: string; check_out: string; status: string };
 
@@ -262,6 +265,8 @@ export function instrucoesPrecificacao(): string {
     "Recebe as sugestões feitas por regras (fim de semana, feriados, ocupação da carteira, antecedência, buracos) e revisa.",
     "Ajuste só o que tiver motivo claro nos dados (ritmo de reservas, preço muito fora do histórico, sequência estranha de preços, eventos que as regras não pegaram).",
     "Não invente eventos locais. Se citar um evento, diga que precisa ser confirmado.",
+    "Leve em conta a região e as comodidades de cada imóvel: alta e baixa temporada típicas do destino (ex.: serra/trilhas x praia), feriados e férias escolares, e o padrão do imóvel frente à concorrência local.",
+    "Em hostel, o preço de anúncio de cama é por cama/noite; quarto e espaço inteiro valem pelo quarto.",
     "Nunca sugira preço abaixo de 60% do preço base do imóvel.",
     "Responda SOMENTE com JSON válido, sem texto fora dele, neste formato:",
     '{"resumo":"2 a 4 frases em português sobre a estratégia","ajustes":[{"listing_id":"...","date":"AAAA-MM-DD","preco":123,"estadia_minima":2,"motivo":"curto"}]}',
@@ -275,8 +280,12 @@ export function pedidoPrecificacao(args: { hoje: string; imoveis: ImovelPreco[];
     const im = nomes.get(s.listing_id);
     return `${s.listing_id}|${im?.name ?? ""}|${s.date}|base ${im?.base_price ?? ""}|atual ${s.atual}|sugerido ${s.sugerido}|estadia ${s.estadiaSugerida}|carteira ${Math.round(s.ocupacao * 100)}%|${s.motivos.join("; ")}`;
   });
+  const fichas = args.imoveis
+    .filter((i) => i.regiao || i.comodidades)
+    .map((i) => `${i.id}|${i.name}|${i.regiao ?? ""}|${i.comodidades ?? ""}|hóspedes ${i.max_guests ?? "?"}|unidades ${i.unidades ?? 1}`);
   return [
     `Hoje: ${args.hoje}`,
+    ...(fichas.length ? ["Imóveis (listing_id|nome|região|comodidades|hóspedes|unidades à venda):", ...fichas] : []),
     `Reservas criadas nos últimos 30 dias: ${args.reservasRecentes}`,
     `Diária média das reservas dos últimos 90 dias: ${args.diariaMedia == null ? "sem dados" : args.diariaMedia.toFixed(0)}`,
     "Noites livres (listing_id|imóvel|data|base|atual|sugerido|estadia|ocupação da carteira|motivos):",
@@ -324,4 +333,112 @@ export function aplicarIa(sugestoes: Sugestao[], ajustes: AjusteIa[]): Sugestao[
       origem: "ia",
     };
   });
+}
+
+
+// ---------------------------------------------------------------------------------------------------
+// Preco base pela IA: regiao, comodidades, historico e concorrencia
+// ---------------------------------------------------------------------------------------------------
+
+export type HistoricoPreco = { noites: number; adr: number | null; adrFds: number | null; ocupacao: number | null; porMes: string };
+export type ImovelBase = ImovelPreco & { historico: HistoricoPreco };
+export type PrecoBaseIa = {
+  listing_id: string; preco_base: number; minimo: number; maximo: number; alta: number; baixa: number;
+  fim_de_semana_pct: number; justificativa: string;
+};
+export type AnalisePrecoBase = { resumo: string; temporadas: string; precos: PrecoBaseIa[]; fontes: string[] };
+
+export function instrucoesPrecoBase(): string {
+  return [
+    "Você é o agente de precificação da Anjo Host, especialista em hospedagem de temporada, pousadas e hostels no Brasil.",
+    "Sua tarefa: definir o PREÇO BASE (diária de referência em dia de semana de média temporada), o mínimo, o máximo e os preços de alta e baixa temporada de cada anúncio.",
+    "Use, nesta ordem: 1) o histórico real de diárias e ocupação do próprio anúncio; 2) a região e as comodidades; 3) preços de concorrentes parecidos no mesmo destino, pesquisando na web quando puder.",
+    "O preço base atual pode ser um valor provisório (ex.: 5000 para ninguém reservar) — ignore-o se estiver fora da realidade.",
+    "Em anúncio de cama de dormitório o preço é por cama/noite. Em quarto ou espaço inteiro, pelo quarto/noite; espaço inteiro de dormitório deve ficar abaixo da soma das camas vendidas separadas, mas acima de ~70% dela.",
+    "Ocupação baixa no histórico pede preço competitivo; ocupação alta permite subir.",
+    "Não invente dados. Se usar preço de concorrente, cite o nome e a fonte. Arredonde para múltiplos de 5.",
+    "Responda SOMENTE com JSON válido, sem texto fora dele, neste formato:",
+    '{"resumo":"3 a 5 frases","temporadas":"alta e baixa temporada de cada região, em 1 a 3 frases","precos":[{"listing_id":"...","preco_base":100,"minimo":70,"maximo":200,"alta":140,"baixa":80,"fim_de_semana_pct":15,"justificativa":"curta"}],"fontes":["https://..."]}',
+  ].join("\n");
+}
+
+export function pedidoPrecoBase(args: { hoje: string; imoveis: ImovelBase[] }): string {
+  return [
+    `Hoje: ${args.hoje}`,
+    "Anúncios (listing_id|nome|região|comodidades|hóspedes|unidades à venda|preço base atual|histórico 12 meses: noites vendidas, diária média, diária média sex-sáb, ocupação, diária média por mês):",
+    ...args.imoveis.map((i) => {
+      const h = i.historico;
+      return [
+        i.id, i.name, i.regiao ?? "região não informada", i.comodidades ?? "comodidades não informadas", i.max_guests ?? "?", i.unidades ?? 1, i.base_price,
+        `noites ${h.noites}`, `diária ${h.adr == null ? "-" : h.adr.toFixed(0)}`, `fds ${h.adrFds == null ? "-" : h.adrFds.toFixed(0)}`,
+        `ocupação ${h.ocupacao == null ? "-" : `${h.ocupacao.toFixed(0)}%`}`, h.porMes || "sem histórico",
+      ].join("|");
+    }),
+  ].join("\n");
+}
+
+export function interpretarPrecoBase(bruto: string, imoveis: ImovelPreco[]): AnalisePrecoBase | null {
+  const m = bruto.match(/\{[\s\S]*"precos"[\s\S]*\}/);
+  if (!m) return null;
+  try {
+    const j = JSON.parse(m[0]) as { resumo?: unknown; temporadas?: unknown; precos?: unknown; fontes?: unknown };
+    const ids = new Set(imoveis.map((i) => i.id));
+    const n = (v: unknown) => arred(Number(v) || 0);
+    const precos = (Array.isArray(j.precos) ? j.precos : [])
+      .map((a) => a as Record<string, unknown>)
+      .map((a) => {
+        const base = n(a["preco_base"]);
+        const minimo = Math.min(base, n(a["minimo"]) || arred(base * 0.7));
+        const maximo = Math.max(base, n(a["maximo"]) || arred(base * 2));
+        return {
+          listing_id: String(a["listing_id"] ?? ""),
+          preco_base: base,
+          minimo,
+          maximo,
+          alta: Math.min(maximo, Math.max(base, n(a["alta"]) || base)),
+          baixa: Math.max(minimo, Math.min(base, n(a["baixa"]) || base)),
+          fim_de_semana_pct: Math.max(0, Math.min(60, Math.round(Number(a["fim_de_semana_pct"]) || 0))),
+          justificativa: String(a["justificativa"] ?? "").slice(0, 400),
+        };
+      })
+      .filter((a) => ids.has(a.listing_id) && a.preco_base > 0);
+    const fontes = (Array.isArray(j.fontes) ? j.fontes : []).map(String).filter((u) => /^https?:\/\//.test(u)).slice(0, 10);
+    return { resumo: String(j.resumo ?? "").trim(), temporadas: String(j.temporadas ?? "").trim(), precos, fontes };
+  } catch {
+    return null;
+  }
+}
+
+/** Resume o historico de reservas de um anuncio (ultimos 12 meses) para a IA. */
+export function resumirHistorico(
+  reservas: { check_in: string; check_out: string; total: number | null }[], unidades: number, hoje: string,
+): HistoricoPreco {
+  const ini = Date.parse(hoje) - 365 * 864e5;
+  let noites = 0, receita = 0, nFds = 0, rFds = 0;
+  const mes = new Map<string, [number, number]>();
+  for (const r of reservas) {
+    if (r.total == null) continue;
+    const a = Date.parse(r.check_in), b = Date.parse(r.check_out);
+    const n = Math.round((b - a) / 864e5);
+    if (n <= 0) continue;
+    const diaria = Number(r.total) / n;
+    for (let i = 0; i < n; i++) {
+      const t = a + i * 864e5;
+      if (t < ini || t >= Date.parse(hoje)) continue;
+      const d = new Date(t);
+      noites++; receita += diaria;
+      if (d.getUTCDay() === 5 || d.getUTCDay() === 6) { nFds++; rFds += diaria; }
+      const k = d.toISOString().slice(5, 7);
+      const v = mes.get(k) ?? [0, 0];
+      mes.set(k, [v[0] + 1, v[1] + diaria]);
+    }
+  }
+  const porMes = [...mes.entries()].sort().map(([k, [q, v]]) => `${k}:${(v / q).toFixed(0)}(${q})`).join(" ");
+  return {
+    noites,
+    adr: noites ? receita / noites : null,
+    adrFds: nFds ? rFds / nFds : null,
+    ocupacao: noites ? (noites / (365 * Math.max(1, unidades))) * 100 : null,
+    porMes,
+  };
 }

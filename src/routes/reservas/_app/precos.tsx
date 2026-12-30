@@ -4,12 +4,12 @@ import { toast } from "sonner";
 import { Check, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AvisoIa, Cabecalho, Cartao, Vazio, selectCls } from "@/modules/reservas/components/ReservasNav";
-import { aplicarSugestoes, loadListings, loadWindow, type Listing, type Rate } from "@/modules/reservas/lib/db";
+import { aplicarPrecoBase, aplicarSugestoes, loadListings, loadWindow, type Listing, type Rate } from "@/modules/reservas/lib/db";
 import { addDays, brl, todayKey, WEEKDAYS_SHORT, weekday } from "@/modules/reservas/lib/dates";
 import { dataBR } from "@/modules/reservas/lib/operacao";
-import { aplicarIa, mudou, sugerir, type Sugestao } from "@/modules/reservas/lib/precificacao";
+import { aplicarIa, mudou, sugerir, type AnalisePrecoBase, type Sugestao } from "@/modules/reservas/lib/precificacao";
 import { statusIa } from "@/modules/reservas/lib/agente.functions";
-import { analisarPrecos } from "@/modules/reservas/lib/agentes.functions";
+import { analisarPrecos, sugerirPrecoBase } from "@/modules/reservas/lib/agentes.functions";
 
 export const Route = createFileRoute("/reservas/_app/precos")({
   head: () => ({ meta: [{ title: "Preços IA · Reservas · Anjo Host" }] }),
@@ -32,6 +32,9 @@ function PrecosPage() {
   const [analisando, setAnalisando] = useState(false);
   const [aplicando, setAplicando] = useState(false);
   const [soMudancas, setSoMudancas] = useState(true);
+  const [base, setBase] = useState<AnalisePrecoBase | null>(null);
+  const [calcBase, setCalcBase] = useState(false);
+  const [aplicandoBase, setAplicandoBase] = useState(false);
 
   useEffect(() => {
     statusIa()
@@ -96,6 +99,38 @@ function PrecosPage() {
     }
   }
 
+  async function pedirPrecoBase() {
+    setCalcBase(true);
+    try {
+      const alvo = imovel === "todos" ? listings : listings.filter((l) => l.id === imovel);
+      const r = await sugerirPrecoBase({ data: { ids: alvo.map((l) => l.id) } });
+      if (!r.ok) return void toast.error(r.error);
+      setBase(r);
+      toast.success(`Preço base sugerido para ${r.precos.length} imóvel(is)`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "A IA não respondeu");
+    } finally {
+      setCalcBase(false);
+    }
+  }
+
+  async function aplicarBase() {
+    if (!base) return;
+    setAplicandoBase(true);
+    try {
+      const n = await aplicarPrecoBase(base.precos, listings);
+      toast.success(`Preço base, mínimo e máximo gravados em ${n} imóvel(is) e enviados aos canais`);
+      const ls = await loadListings();
+      setListings(ls);
+      setBase(null);
+      await carregar();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível aplicar");
+    } finally {
+      setAplicandoBase(false);
+    }
+  }
+
   async function aplicar() {
     if (!selecionadas.length) return void toast.error("Marque as noites que quer aplicar.");
     setAplicando(true);
@@ -131,6 +166,9 @@ function PrecosPage() {
         descricao="O agente olha as noites livres e sugere preço e estadia mínima: fim de semana, feriados, Réveillon, Carnaval, ocupação da carteira, última hora e buracos entre reservas. Você revisa e aplica; o calendário e os canais conectados são atualizados."
         acoes={
           <>
+            <Button variant="outline" onClick={pedirPrecoBase} disabled={calcBase || !listings.length || provedor === null}>
+              {calcBase ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1.5 h-4 w-4" />} Preço base pela IA
+            </Button>
             <Button variant="outline" onClick={pedirIa} disabled={analisando || !sugs.length || provedor === null}>
               {analisando ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Sparkles className="mr-1.5 h-4 w-4" />} Revisar com IA
             </Button>
@@ -161,6 +199,63 @@ function PrecosPage() {
           <input type="checkbox" checked={soMudancas} onChange={(e) => setSoMudancas(e.target.checked)} /> Só o que muda
         </label>
       </div>
+
+      {base && (
+        <Cartao
+          titulo="Preço base sugerido pela IA"
+          acao={
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={() => setBase(null)}>Descartar</Button>
+              <Button size="sm" onClick={aplicarBase} disabled={aplicandoBase}>
+                {aplicandoBase ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Check className="mr-1.5 h-4 w-4" />} Aplicar preço base
+              </Button>
+            </div>
+          }
+        >
+          <div className="space-y-2 px-4 pt-3 text-sm text-muted-foreground">
+            <p>{base.resumo}</p>
+            {base.temporadas && <p><span className="font-medium text-foreground">Temporadas:</span> {base.temporadas}</p>}
+          </div>
+          <div className="overflow-x-auto">
+            <table className="mt-3 w-full text-sm">
+              <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <tr className="border-b border-border">
+                  <th className="px-4 py-2">Imóvel</th>
+                  <th className="px-2 py-2 text-right">Atual</th>
+                  <th className="px-2 py-2 text-right">Base</th>
+                  <th className="px-2 py-2 text-right">Baixa</th>
+                  <th className="px-2 py-2 text-right">Alta</th>
+                  <th className="px-2 py-2 text-right">Mín. / máx.</th>
+                  <th className="px-2 py-2 text-right">Sex-sáb</th>
+                  <th className="px-2 py-2">Por quê</th>
+                </tr>
+              </thead>
+              <tbody>
+                {base.precos.map((p) => {
+                  const l = listings.find((x) => x.id === p.listing_id);
+                  return (
+                    <tr key={p.listing_id} className="border-b border-border/60 last:border-0 align-top">
+                      <td className="px-4 py-2 font-medium">{l ? l.short_name || l.name : "—"}</td>
+                      <td className="px-2 py-2 text-right text-muted-foreground">{l ? brl(Number(l.base_price)) : "—"}</td>
+                      <td className="px-2 py-2 text-right font-medium">{brl(p.preco_base)}</td>
+                      <td className="px-2 py-2 text-right">{brl(p.baixa)}</td>
+                      <td className="px-2 py-2 text-right">{brl(p.alta)}</td>
+                      <td className="whitespace-nowrap px-2 py-2 text-right">{brl(p.minimo)} / {brl(p.maximo)}</td>
+                      <td className="px-2 py-2 text-right">+{p.fim_de_semana_pct}%</td>
+                      <td className="px-2 py-2 text-xs text-muted-foreground">{p.justificativa}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {base.fontes.length > 0 && (
+            <p className="px-4 py-3 text-xs text-muted-foreground">
+              Fontes: {base.fontes.map((u, i) => <a key={u} href={u} target="_blank" rel="noreferrer" className="underline">{i ? ", " : ""}{new URL(u).hostname}</a>)}
+            </p>
+          )}
+        </Cartao>
+      )}
 
       {resumoIa && (
         <div className="mb-4 rounded-2xl border border-border bg-secondary/50 p-4 text-sm">

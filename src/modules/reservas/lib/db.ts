@@ -39,6 +39,10 @@ export type Listing = {
   min_stay: number;
   max_guests: number | null;
   unidades?: number | null;
+  regiao?: string | null;
+  comodidades?: string | null;
+  preco_auto_min?: number | null;
+  preco_auto_max?: number | null;
   active: boolean;
   sort_order: number;
   channex_room_type_id: string | null;
@@ -109,7 +113,7 @@ export function translate(msg: string): string {
 export async function loadListings(): Promise<Listing[]> {
   const { data, error } = await db
     .from("ch_listings")
-    .select("id,name,short_name,base_price,min_stay,max_guests,unidades,active,sort_order,channex_room_type_id,channex_rate_plan_id,hospedes_incluidos,valor_hospede_extra,max_noites,sem_checkin,sem_checkout")
+    .select("id,name,short_name,base_price,min_stay,max_guests,unidades,regiao,comodidades,preco_auto_min,preco_auto_max,active,sort_order,channex_room_type_id,channex_rate_plan_id,hospedes_incluidos,valor_hospede_extra,max_noites,sem_checkin,sem_checkout")
     .eq("active", true)
     .order("sort_order")
     .order("name");
@@ -142,10 +146,27 @@ export async function saveListing(l: Partial<Listing> & { name: string }) {
     min_stay: l.min_stay ?? 1,
     max_guests: l.max_guests ?? null,
     unidades: Math.max(1, Number(l.unidades) || 1),
+    regiao: l.regiao?.trim() || null,
+    comodidades: l.comodidades?.trim() || null,
   };
   const q = l.id ? db.from("ch_listings").update(payload).eq("id", l.id) : db.from("ch_listings").insert(payload);
   const { error } = await q;
   fail(error);
+}
+
+/** Grava o preco base (e minimo/maximo do automatico) sugerido pela IA e manda os proximos 500 dias aos canais. */
+export async function aplicarPrecoBase(linhas: { listing_id: string; preco_base: number; minimo: number; maximo: number }[], listings: Listing[]) {
+  for (const l of linhas) {
+    const { error } = await db.from("ch_listings").update({ base_price: l.preco_base, preco_auto_min: l.minimo, preco_auto_max: l.maximo }).eq("id", l.listing_id);
+    fail(error);
+  }
+  const hoje = new Date().toISOString().slice(0, 10);
+  const atualizados = listings.map((l) => {
+    const n = linhas.find((x) => x.listing_id === l.id);
+    return n ? { ...l, base_price: n.preco_base } : l;
+  });
+  void notifyChannex(atualizados, linhas.map((l) => ({ listingId: l.listing_id, from: hoje, to: addDays(hoje, 499), fields: ["rate"] as AriChange["fields"] })), "preco-base-ia");
+  return linhas.length;
 }
 
 export async function archiveListing(id: string) {

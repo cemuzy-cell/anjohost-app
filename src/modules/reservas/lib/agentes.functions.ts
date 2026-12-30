@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { addDays } from "./dates";
-import { instrucoesPrecificacao, interpretarPrecificacao, pedidoPrecificacao, type AnaliseIa, type ImovelPreco, type Sugestao } from "./precificacao";
+import { instrucoesPrecoBase, instrucoesPrecificacao, interpretarPrecoBase, interpretarPrecificacao, pedidoPrecoBase, pedidoPrecificacao, resumirHistorico, type AnaliseIa, type AnalisePrecoBase, type ImovelPreco, type Sugestao } from "./precificacao";
 import { TIPOS_OCORRENCIA, instrucoesOcorrencia, interpretarOcorrencia, pedidoOcorrencia, type Plano, type TipoOcorrencia } from "./ocorrencias";
 import { CANAIS_ANUNCIO, instrucoesAnuncio, interpretarAnuncio, pedidoAnuncio, type CanalAnuncio, type Revisao } from "./anuncio";
 import type { ImagemIa } from "./ia.server";
@@ -47,6 +47,9 @@ export const analisarPrecos = createServerFn({ method: "POST" })
       if (!(await temIa(db))) return { ok: false, error: SEM_IA };
       const hoje = hojeSP();
       const ids = data.imoveis.map((i) => i.id);
+      const { data: fichas } = await db.from("ch_listings").select("id,regiao,comodidades,max_guests,unidades").in("id", ids);
+      const porId = new Map(((fichas ?? []) as { id: string; regiao: string | null; comodidades: string | null; max_guests: number | null; unidades: number | null }[]).map((f) => [f.id, f]));
+      data.imoveis = data.imoveis.map((i) => ({ ...i, ...(porId.get(i.id) ? { regiao: porId.get(i.id)!.regiao, comodidades: porId.get(i.id)!.comodidades, max_guests: porId.get(i.id)!.max_guests, unidades: porId.get(i.id)!.unidades } : {}) }));
       const [recentes, passadas] = await Promise.all([
         db.from("ch_bookings").select("id", { count: "exact", head: true }).in("listing_id", ids).gte("created_at", `${addDays(hoje, -30)}T00:00:00`),
         db.from("ch_bookings").select("check_in,check_out,total").in("listing_id", ids).neq("status", "cancelada").gte("check_in", addDays(hoje, -90)).lt("check_in", hoje),
@@ -72,6 +75,48 @@ export const analisarPrecos = createServerFn({ method: "POST" })
       return { ok: true, ...r };
     } catch (e) {
       console.error("analisarPrecos:", e);
+      return erro(e);
+    }
+  });
+
+// ---------- preco base (regiao, comodidades, historico e concorrencia) ----------
+
+type LinhaAnuncio = { id: string; name: string; short_name: string | null; base_price: number; min_stay: number; max_guests: number | null; unidades: number | null; regiao: string | null; comodidades: string | null };
+
+export const sugerirPrecoBase = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { ids: string[] }) => ({ ids: (d.ids ?? []).slice(0, 30) }))
+  .handler(async ({ data, context }): Promise<({ ok: true } & AnalisePrecoBase) | Falha> => {
+    try {
+      if (!data.ids.length) return { ok: false, error: "Escolha ao menos um imóvel." };
+      const db = context.supabase as unknown as Q;
+      if (!(await temIa(db))) return { ok: false, error: SEM_IA };
+      const hoje = hojeSP();
+      const [ls, bs] = await Promise.all([
+        db.from("ch_listings").select("id,name,short_name,base_price,min_stay,max_guests,unidades,regiao,comodidades").in("id", data.ids),
+        db.from("ch_bookings").select("listing_id,check_in,check_out,total").in("listing_id", data.ids).neq("status", "cancelada").gte("check_out", addDays(hoje, -366)).lt("check_in", hoje).limit(5000),
+      ]);
+      const anuncios = (ls.data ?? []) as LinhaAnuncio[];
+      if (!anuncios.length) return { ok: false, error: "Imóveis não encontrados." };
+      const reservas = (bs.data ?? []) as { listing_id: string; check_in: string; check_out: string; total: number | null }[];
+      const imoveis = anuncios.map((l) => ({
+        id: l.id, name: l.short_name || l.name, base_price: Number(l.base_price), min_stay: l.min_stay,
+        max_guests: l.max_guests, unidades: l.unidades, regiao: l.regiao, comodidades: l.comodidades,
+        historico: resumirHistorico(reservas.filter((r) => r.listing_id === l.id), Math.max(1, l.unidades ?? 1), hoje),
+      }));
+      const { chamarIa, provedorIa } = await import("./ia.server");
+      const bruto = await chamarIa(
+        paraIdioma(instrucoesPrecoBase(), await idiomaDoCliente(db)),
+        pedidoPrecoBase({ hoje, imoveis }),
+        4000,
+        [],
+        provedorIa() === "anthropic" ? 4 : 0,
+      );
+      const r = interpretarPrecoBase(bruto, imoveis);
+      if (!r || !r.precos.length) return { ok: false, error: "A IA não conseguiu montar os preços. Tente de novo." };
+      return { ok: true, ...r };
+    } catch (e) {
+      console.error("sugerirPrecoBase:", e);
       return erro(e);
     }
   });

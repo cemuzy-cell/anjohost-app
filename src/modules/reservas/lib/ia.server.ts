@@ -11,7 +11,8 @@ export function provedorIa(): "anthropic" | "lovable" | null {
 
 export type ImagemIa = { media_type: "image/jpeg" | "image/png" | "image/webp"; data: string }; // base64 sem prefixo
 
-export async function chamarIa(sistema: string, usuario: string, maxTokens = 1200, imagens: ImagemIa[] = []): Promise<string> {
+/** buscasWeb > 0 deixa o modelo pesquisar na web (so com a chave da Anthropic) antes de responder. */
+export async function chamarIa(sistema: string, usuario: string, maxTokens = 1200, imagens: ImagemIa[] = [], buscasWeb = 0): Promise<string> {
   const p = provedorIa();
   if (!p) throw new IaIndisponivel("A IA ainda não está ligada: falta a chave ANTHROPIC_API_KEY nos segredos do Cloudflare.");
 
@@ -27,6 +28,7 @@ export async function chamarIa(sistema: string, usuario: string, maxTokens = 120
         model: process.env["IA_MODELO"] || "claude-haiku-4-5-20251001",
         max_tokens: maxTokens,
         system: sistema,
+        ...(buscasWeb > 0 ? { tools: [{ type: "web_search_20250305", name: "web_search", max_uses: buscasWeb }] } : {}),
         messages: [
           {
             role: "user",

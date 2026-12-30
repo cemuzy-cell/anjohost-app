@@ -22,6 +22,10 @@ type ImAuto = {
   preco_auto_max: number | null;
   preco_auto_ia: boolean;
   channex_rate_plan_id: string | null;
+  regiao?: string | null;
+  comodidades?: string | null;
+  max_guests?: number | null;
+  unidades?: number | null;
 };
 
 function hojeSP(): string {
@@ -42,7 +46,7 @@ export async function precoAutoCliente(clienteId: string, opts: { forcarIa?: boo
   const ate = addDays(hoje, DIAS);
   const { data: ls, error } = await db()
     .from("ch_listings")
-    .select("id,name,short_name,base_price,min_stay,cliente_id,preco_auto,preco_auto_min,preco_auto_max,preco_auto_ia,channex_rate_plan_id")
+    .select("id,name,short_name,base_price,min_stay,cliente_id,preco_auto,preco_auto_min,preco_auto_max,preco_auto_ia,channex_rate_plan_id,regiao,comodidades,max_guests,unidades")
     .eq("cliente_id", clienteId)
     .eq("active", true);
   if (error) throw new Error(error.message);
@@ -60,7 +64,7 @@ export async function precoAutoCliente(clienteId: string, opts: { forcarIa?: boo
   const tarifas = ((rates ?? []) as { listing_id: string; date: string; price: number | null; min_stay: number | null; closed: boolean }[]).map((t) => ({ ...t, price: t.price == null ? null : Number(t.price) }));
   const reservas = (bookings ?? []) as { listing_id: string; check_in: string; check_out: string; status: string; created_at: string; total: number | null }[];
   const regras = (regrasData ?? []) as RegraEstadia[];
-  const imoveis = alvo.map((l) => ({ id: l.id, name: l.short_name || l.name, base_price: l.base_price, min_stay: l.min_stay }));
+  const imoveis = alvo.map((l) => ({ id: l.id, name: l.short_name || l.name, base_price: l.base_price, min_stay: l.min_stay, regiao: l.regiao ?? null, comodidades: l.comodidades ?? null, max_guests: l.max_guests ?? null, unidades: l.unidades ?? null }));
 
   let sugs: Sugestao[] = sugerir({ hoje, de: hoje, dias: DIAS, imoveis, tarifas, reservas, carteira: todos.length });
 
